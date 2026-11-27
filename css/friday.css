@@ -1,0 +1,82 @@
+/* F.R.I.D.A.Y. — assistant panel. Uses the Lamplight tokens; the arc reactor is sky (cool core) + amber (spinning ring). */
+.arc{ display:block; width:100%; height:100%; fill:none; stroke:none; overflow:visible; }
+.arc .arc-o{ fill:none; stroke:var(--sky); stroke-width:2; opacity:.9; }
+.arc .arc-d{ fill:none; stroke:var(--accent); stroke-width:2.6; stroke-dasharray:6.2 5; stroke-linecap:round; }
+.arc .arc-spin{ transform-origin:24px 24px; animation:arcspin 14s linear infinite; }
+.arc .arc-t{ fill:none; stroke:var(--sky); stroke-width:1.5; stroke-linejoin:round; opacity:.7; }
+.arc .arc-c{ fill:var(--sky); animation:arcpulse 2.6s ease-in-out infinite; }
+.arc.spinning .arc-spin{ animation-duration:1.3s; }
+@keyframes arcspin{ to{ transform:rotate(360deg); } }
+@keyframes arcpulse{ 50%{ opacity:.45; } }
+
+/* app-bar button */
+.abtn.frbtn svg.arc{ width:28px; height:28px; stroke:none; fill:none; }
+.abtn.frbtn[aria-expanded="true"]{ box-shadow:inset 0 0 0 1.5px var(--sky); }
+
+/* panel */
+.frpanel{ position:fixed; inset:0; z-index:65; display:flex; justify-content:flex-end; align-items:stretch; visibility:hidden; background:rgba(0,0,0,0); transition:background-color .2s ease-in, visibility 0s .22s; }
+.frpanel.on{ visibility:visible; background:var(--scrim); transition:background-color .28s ease-out, visibility 0s; }
+.fr-card{ position:relative; width:100%; height:100dvh; display:flex; flex-direction:column; background:var(--bg); padding-top:var(--safe-t); transform:translateY(6%); opacity:0; transition:transform .22s ease-in, opacity .18s; overflow:hidden; }
+.frpanel.on .fr-card{ transform:none; opacity:1; transition:transform .32s cubic-bezier(.2,.8,.2,1), opacity .22s; }
+@media (min-width:900px){
+  .fr-card{ width:440px; border-left:1px solid var(--line-strong); box-shadow:var(--e3); transform:translateX(24px); }
+  .frpanel.on .fr-card{ transform:none; }
+}
+
+.fr-head{ display:flex; align-items:center; gap:10px; padding:12px max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left)); }
+.fr-logo{ width:44px; height:44px; flex:none; }
+.fr-id{ flex:1; min-width:0; }
+.fr-id h2{ margin:0; font-size:1.05rem; font-weight:800; letter-spacing:.22em; color:var(--text); line-height:1.1; }
+.fr-id small{ display:flex; align-items:center; gap:6px; margin-top:3px; color:var(--sky); font-size:.66rem; font-weight:700; letter-spacing:.12em; }
+.fr-dot{ width:7px; height:7px; border-radius:50%; background:var(--ok); animation:arcpulse 2s ease-in-out infinite; }
+.fr-ib{ position:relative; width:40px; height:40px; flex:none; padding:0; display:grid; place-items:center; border:0; border-radius:50%; background:var(--s1); color:var(--text2); box-shadow:inset 0 0 0 1px var(--line-strong); cursor:pointer; }
+.fr-ib::after{ content:""; position:absolute; inset:-4px; border-radius:50%; }
+.fr-ib svg{ width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+.fr-ib.on, .fr-ib[aria-pressed="true"]{ color:var(--accent-text); box-shadow:inset 0 0 0 1.5px var(--accent-text); }
+.fr-ib:not([aria-pressed="true"]) .fr-wave{ opacity:.3; }
+.fr-ib.fr-mic.on{ color:var(--on-err); background:var(--err); animation:arcpulse 1s ease-in-out infinite; box-shadow:none; }
+
+.fr-scan{ position:relative; height:2px; overflow:hidden; background:var(--line); flex:none; }
+.fr-scan::after{ content:""; position:absolute; inset:0 auto 0 0; width:35%; background:linear-gradient(90deg,transparent,var(--sky),transparent); animation:frscan 3.4s linear infinite; }
+@keyframes frscan{ from{ transform:translateX(-100%); } to{ transform:translateX(290%); } }
+
+.fr-msgs{ flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; display:flex; flex-direction:column; gap:14px; padding:16px max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left)); }
+.fr-m{ display:flex; gap:10px; max-width:94%; }
+.fr-m.fresh{ animation:frin .3s cubic-bezier(.2,.8,.2,1); }
+@keyframes frin{ from{ opacity:0; transform:translateY(8px); } }
+.fr-u{ align-self:flex-end; flex-direction:row-reverse; }
+.fr-av{ width:30px; height:30px; flex:none; margin-top:2px; }
+.fr-b{ min-width:0; display:flex; flex-direction:column; gap:8px; }
+.fr-t{ padding:11px 14px; border-radius:6px 18px 18px 18px; background:var(--s1); border:1px solid var(--line); border-left:3px solid var(--sky); line-height:1.55; font-size:.95rem; color:var(--text); overflow-wrap:anywhere; -webkit-user-select:text; user-select:text; }
+.fr-u .fr-t{ border-radius:18px 6px 18px 18px; background:var(--accent-soft); border:1px solid var(--line); border-right:3px solid var(--accent); border-left:1px solid var(--line); }
+.fr-t b{ color:var(--text); } .fr-t code{ background:var(--s3); padding:1px 6px; border-radius:5px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.88em; } .fr-t s{ color:var(--text3); } .fr-t i{ color:var(--text2); }
+.fr-chips{ display:flex; flex-wrap:wrap; gap:8px; }
+.fr-chip{ position:relative; min-height:36px; padding:0 14px; border-radius:18px; border:1px solid var(--accent-text); background:transparent; color:var(--accent-text); font:inherit; font-size:.86rem; font-weight:700; cursor:pointer; }
+.fr-chip::after, .fr-q::after{ content:""; position:absolute; inset:-4px; }
+.fr-chip:active, .fr-q:active{ transform:scale(.96); }
+.fr-chip.used{ opacity:.45; border-style:dashed; cursor:default; }
+.fr-dots{ display:inline-flex; gap:4px; align-items:center; height:1.2em; } .fr-dots i{ width:6px; height:6px; border-radius:50%; background:var(--sky); animation:frdot 1s ease-in-out infinite; } .fr-dots i:nth-child(2){ animation-delay:.15s; } .fr-dots i:nth-child(3){ animation-delay:.3s; }
+@keyframes frdot{ 0%,100%{ opacity:.25; transform:translateY(0); } 50%{ opacity:1; transform:translateY(-3px); } }
+
+.fr-quick{ flex:none; display:flex; gap:8px; overflow-x:auto; padding:6px max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left)); scrollbar-width:none; }
+.fr-quick::-webkit-scrollbar{ display:none; }
+.fr-q{ position:relative; flex:none; min-height:34px; padding:0 14px; border-radius:17px; border:1px solid var(--line-strong); background:var(--s1); color:var(--text2); font:inherit; font-size:.82rem; font-weight:600; cursor:pointer; }
+.fr-form{ flex:none; display:flex; align-items:flex-end; gap:8px; padding:8px max(16px,env(safe-area-inset-right)) calc(12px + var(--safe-b)) max(16px,env(safe-area-inset-left)); border-top:1px solid var(--line); background:var(--bg); }
+.fr-form textarea{ flex:1; min-width:0; min-height:44px; max-height:120px; resize:none; padding:11px 16px; border-radius:22px; border:1px solid var(--line-input); background:var(--s1); color:var(--text); font:inherit; font-size:16px; line-height:1.35; }
+.fr-form textarea:focus{ outline:2px solid var(--sky); outline-offset:1px; }
+.fr-send{ width:44px; height:44px; flex:none; border:0; border-radius:50%; background:var(--accent); color:var(--on-accent); display:grid; place-items:center; cursor:pointer; box-shadow:0 3px 0 var(--accent-ledge); }
+.fr-send:active{ transform:translateY(2px); box-shadow:none; } .fr-send:disabled{ opacity:.5; }
+.fr-send svg{ width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
+
+/* Home briefing card */
+.frhome{ display:flex; align-items:center; gap:12px; padding:12px 14px; margin:0 0 14px; border:1px solid var(--line); border-left:3px solid var(--sky); border-radius:16px; background:var(--s1); }
+.frhome-i{ width:40px; height:40px; flex:none; }
+.frhome-t{ flex:1; min-width:0; } .frhome-t small{ display:block; color:var(--sky); font-size:.66rem; font-weight:800; letter-spacing:.2em; } .frhome-t p{ margin:2px 0 0; font-size:.9rem; line-height:1.4; color:var(--text2); }
+.frhome-go{ position:relative; flex:none; min-height:36px; padding:0 14px; border-radius:18px; border:1px solid var(--accent-text); background:transparent; color:var(--accent-text); font:inherit; font-size:.84rem; font-weight:700; cursor:pointer; }
+.frhome-go::after{ content:""; position:absolute; inset:-4px; }
+@media (max-width:360px){ .frhome{ flex-wrap:wrap; } .frhome-t{ flex-basis:60%; } }
+
+@media (prefers-reduced-motion:reduce){
+  .arc .arc-spin, .arc .arc-c, .fr-dot, .fr-scan::after, .fr-dots i, .fr-m.fresh, .fr-ib.fr-mic.on{ animation:none; }
+  .fr-card, .frpanel.on .fr-card{ transition-duration:.01s; transform:none; }
+}

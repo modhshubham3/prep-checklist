@@ -246,6 +246,7 @@
     const tt = el("div"); tt.append(el("small", null, when.toUpperCase()), el("h1", null, "Aaj"));
     const sp = el("span", "spill"); sp.append(P.icon("flame"), document.createTextNode(P.streak() + " din")); top.append(tt, sp);
     host.appendChild(top);
+    if(window.Friday && Friday.homeCard) host.appendChild(Friday.homeCard());
 
     // the one primary action: today's 30 minutes = a lesson, a problem, a decision
     const tasks = [
