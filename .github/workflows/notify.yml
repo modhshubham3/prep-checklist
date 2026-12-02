@@ -3,6 +3,9 @@ name: Study notifications
 # One question every IST hour; every 4th hour a 2-question quiz instead. GitHub's scheduler is best-effort (a
 # "hourly" cron was observed running only every 5-10 hours), so this fires every 10 minutes and the server sends at
 # most once per IST hour (the rest answer "already sent this hour"). The :03 offset avoids the busy top of the hour.
+# The old hourly schedule ran only 2 to 3 times a day (5 to 12 hour gaps in this workflow's run list); whether every 10 minutes does
+# better is not known yet. Treat this as a BACKUP and put a real timer on /api/cron?tick=1 (no secret needed; see the README and the
+# "Server ka timer" card on the Alerts screen), which shows when the timer last ran, whoever it was.
 # The server skips quiet hours (23:00 to 07:00 IST) by itself. The run goes RED when no phone is registered or none
 # received the push, so a silent failure becomes visible.
 # Needs two repository secrets: APP_URL (https://prep-checklist.vercel.app) and CRON_SECRET.

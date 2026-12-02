@@ -20,7 +20,8 @@ const redis = async cmd => {
   if (c === "LRANGE") return (store.list[k] || []).slice(a, b + 1);
   throw new Error("unexpected redis " + c);
 };
-const webpush = { setVapidDetails() {}, sendNotification: async sub => { if (/gone/.test(sub.endpoint)) { const e = new Error("gone"); e.statusCode = 410; throw e; } } };
+const pushed = [];                       // the payloads that reached a phone, for the button checks
+const webpush = { setVapidDetails() {}, sendNotification: async (sub, payload) => { if (/gone/.test(sub.endpoint)) { const e = new Error("gone"); e.statusCode = 410; throw e; } pushed.push(JSON.parse(payload)); } };
 const load = Module._load;
 Module._load = function (req, ...rest) {
   if (req === "web-push") return webpush;
@@ -100,6 +101,70 @@ const run = async () => {
   await reset({});
   r = await fire("2026-12-02T07:45:00Z");
   ok("no phones: reports total 0 (workflow turns red)", r.push.total === 0 && r.push.sent === 0);
+
+  /* ---- a pause of a few hours ("1 ghanta chup") ---- */
+  const soon = Date.now() + 2 * 3600000;
+  ok("snoozeUntil: within 12 hours accepted, further ignored, 0 clears", N.clean({ snoozeUntil: soon }, base).snoozeUntil === soon && N.clean({ snoozeUntil: Date.now() + 20 * 3600000 }, base).snoozeUntil === 0 && N.clean({ snoozeUntil: 0 }, Object.assign({}, base, { snoozeUntil: soon })).snoozeUntil === 0);
+  ok("nextAt after a snooze starts from its end (snooze to 15:20 IST, hourly -> 16:00 IST)", N.istHour(N.nextAt(T("2026-12-02T07:45:00Z"), Object.assign({}, base, { snoozeUntil: T("2026-12-02T09:50:00Z") }))) === 16);
+  store.hash.pushsubs = {}; store.hash.pushmeta = {};
+  const P = sub("ok-P"); await post({ subscription: P });
+  await reset({ snoozeUntil: T("2026-12-02T09:50:00Z") }); pushed.length = 0;
+  r = await fire("2026-12-02T07:45:00Z");
+  ok("snoozed: nothing sent", /^snoozed/.test(r.skipped) && pushed.length === 0);
+  r = await fire("2026-12-02T10:15:00Z");                 // after the snooze ended (15:45 IST)
+  ok("after the snooze ends it sends again", r.push && r.push.sent === 1);
+  let sn = await post({ action: "snooze", subscription: P, hours: 99 });
+  ok("snooze button: pauses for at most 12 hours", sn.settings.snoozeUntil > Date.now() && sn.settings.snoozeUntil <= Date.now() + 12 * 3600000 + 1000);
+  ok("unsnooze clears it", (await post({ action: "unsnooze", subscription: P })).settings.snoozeUntil === 0);
+  ok("a stranger cannot snooze", (await post({ action: "snooze", subscription: sub("stranger"), hours: 1 })).registered === false && (await N.getSettings()).snoozeUntil === 0);
+
+  /* ---- the timer: anyone may ask "send what is due" (tick), and nothing more ---- */
+  const tickCall = async (iso, query) => { const real = Date.now; Date.now = () => T(iso); try { return await call(cron, { headers: {}, query: query || { tick: "1" } }); } finally { Date.now = real; } };
+  await reset({});
+  ok("no secret and no tick: locked", (await call(cron, { headers: {}, query: {} }))._c === 401);
+  ok("a wrong secret is still locked", (await call(cron, { headers: { authorization: "Bearer nope" }, query: {} }))._c === 401);
+  r = await tickCall("2026-12-02T07:45:00Z");
+  ok("tick: sends what is due (13 IST question)", r.push && r.push.sent === 1 && r.kind === "question");
+  ok("tick records when the timer ran", store.str.tickat === String(T("2026-12-02T07:45:00Z")));
+  ok("a second tick inside 45 seconds does nothing", (await tickCall("2026-12-02T07:45:10Z")).skipped === "abhi-abhi chala");
+  delete store.str["tick:lock"];
+  ok("a later tick in the same hour: already sent (no double send)", (await tickCall("2026-12-02T07:55:00Z")).skipped === "already sent this hour");
+  await reset({ on: false });
+  ok("a tick cannot force: still paused", (await tickCall("2026-12-02T07:45:00Z", { tick: "1", force: "1" })).skipped === "paused");
+  await reset({});
+  ok("a tick cannot choose a kind (13 IST is not a quiz hour)", (await tickCall("2026-12-02T07:45:00Z", { tick: "1", kind: "quiz" })).kind === "question");
+  await reset({});
+  r = await fire("2026-12-02T07:45:00Z");
+  ok("the secret route records the timer too and needs no lock", store.str.tickat === String(T("2026-12-02T07:45:00Z")) && r.push.sent === 1);
+  ok("status shows when the timer last ran", (await post({ action: "status", subscription: P })).tick === T("2026-12-02T07:45:00Z"));
+
+  /* ---- buttons on the notification ---- */
+  await reset({}); pushed.length = 0;
+  await fire("2026-12-02T07:45:00Z");
+  const qmsg = pushed[0], QS = require(path.join(__dirname, "..", "api", "_questions.json"));
+  ok("question carries its id and two buttons: Aata hai / Nahi aata", QS.some(x => x.id === qmsg.qid) && qmsg.actions.map(a => a.action).join() === "haan,naa" && qmsg.kind === "question");
+  await reset({}); pushed.length = 0;
+  await fire("2026-12-02T06:45:00Z");
+  ok("quiz carries two buttons: open / 1 ghanta chup", pushed[0].kind === "quiz" && pushed[0].actions.map(a => a.action).join() === "open,snooze");
+
+  /* ---- a mark from a button: into the synced progress, newest wins, nothing else touched ---- */
+  const SYNC = "S".repeat(24), q0 = QS[0].id, q1 = QS[1].id;
+  ok("without a sync code the button says so (it opens the card instead)", (await post({ action: "mark", subscription: P, qid: q0, v: "haan" })).nosync === true);
+  await post({ subscription: P, sync: SYNC });
+  store.str["prep:" + SYNC] = JSON.stringify({ e: { ["a:" + q1]: { v: "haan", t: 5 }, ["a:" + q0]: { v: "thoda", t: 1 } }, n: { x: { s: "my note", t: 3 } }, x: { "j:1": { t: 2, c: "Acme" } } });
+  ok("mark: ok", (await post({ action: "mark", subscription: P, qid: q0, v: "naa" })).ok === true);
+  let rec = JSON.parse(store.str["prep:" + SYNC]);
+  ok("mark: the question is marked, newer than before", rec.e["a:" + q0].v === "naa" && rec.e["a:" + q0].t > 1);
+  ok("mark: other marks, notes and records untouched", rec.e["a:" + q1].v === "haan" && rec.n.x.s === "my note" && rec.x["j:1"].c === "Acme");
+  rec.e["a:" + q0] = { v: "haan", t: Date.now() + 60000 }; store.str["prep:" + SYNC] = JSON.stringify(rec);
+  await post({ action: "mark", subscription: P, qid: q0, v: "naa" });
+  ok("mark: a newer mark made in the app is not overwritten", JSON.parse(store.str["prep:" + SYNC]).e["a:" + q0].v === "haan");
+  ok("mark: an unknown question or value is refused", (await post({ action: "mark", subscription: P, qid: "nosuchid", v: "haan" }))._c === 400 && (await post({ action: "mark", subscription: P, qid: q0, v: "x" }))._c === 400);
+  ok("mark: a stranger cannot mark", (await post({ action: "mark", subscription: sub("stranger"), qid: q0, v: "naa" })).registered === false);
+  store.str["prep:" + SYNC] = JSON.stringify({ ["a:" + q1]: { v: "haan", t: 5 } });          // the old shape: a bare marks map
+  await post({ action: "mark", subscription: P, qid: q0, v: "naa" });
+  rec = JSON.parse(store.str["prep:" + SYNC]);
+  ok("mark: an old-shape record is upgraded without losing marks", rec.e["a:" + q1].v === "haan" && rec.e["a:" + q0].v === "naa");
 
   console.log(bad ? "\n" + bad + " check(s) FAILED" : "\nOK — all notification checks passed");
   process.exit(bad ? 1 : 0);

@@ -1,5 +1,5 @@
 // What the Alerts screen controls, kept in Redis (a leading underscore keeps Vercel from exposing this as a route):
-//   notif_settings  one JSON object: { on, every, quizEvery, quietFrom, quietTo }   (IST hours)
+//   notif_settings  one JSON object: { on, every, quizEvery, quietFrom, quietTo, snoozeUntil }   (IST hours; snoozeUntil is epoch ms, 0 = none)
 //   notif_log       the last LOG_MAX send attempts, newest first
 //   pushmeta        per phone: { added, seen, label }  (the subscription itself lives in "pushsubs")
 const { redis } = require("./_redis");
@@ -11,7 +11,7 @@ const QUIZ = [0, 2, 3, 4, 6];          // a quiz instead of a question when the 
 const int = (v, d) => { const n = parseInt(v, 10); return Number.isFinite(n) ? n : d; };
 const isHour = n => Number.isInteger(n) && n >= 0 && n <= 23;
 // QUIET_FROM / QUIET_TO env vars still set the starting values
-const defaults = () => ({ on: true, every: 1, quizEvery: 4, quietFrom: int(process.env.QUIET_FROM, 23), quietTo: int(process.env.QUIET_TO, 7) });
+const defaults = () => ({ on: true, every: 1, quizEvery: 4, quietFrom: int(process.env.QUIET_FROM, 23), quietTo: int(process.env.QUIET_TO, 7), snoozeUntil: 0 });
 
 // Only known keys with allowed values get through; everything else is ignored.
 function clean(raw, base) {
@@ -21,6 +21,8 @@ function clean(raw, base) {
   if (QUIZ.includes(r.quizEvery)) out.quizEvery = r.quizEvery;
   if (isHour(r.quietFrom)) out.quietFrom = r.quietFrom;
   if (isHour(r.quietTo)) out.quietTo = r.quietTo;
+  // a pause of a few hours (the "1 ghanta chup" button): 0 clears it; nothing further than half a day ahead is accepted
+  if (Number.isFinite(r.snoozeUntil) && r.snoozeUntil >= 0 && r.snoozeUntil <= Date.now() + 13 * 3600 * 1000) out.snoozeUntil = Math.floor(r.snoozeUntil);
   return out;
 }
 async function getSettings() {
@@ -39,10 +41,11 @@ const istHour = ms => new Date(ms + IST).getUTCHours();
 // quietFrom > quietTo wraps midnight (23 to 7); equal means no quiet hours
 const isQuiet = (h, s) => (s.quietFrom > s.quietTo ? (h >= s.quietFrom || h < s.quietTo) : (h >= s.quietFrom && h < s.quietTo));
 const due = (h, s) => s.on && !isQuiet(h, s) && h % s.every === 0;
-// Start of the next IST hour at which a notification is due (epoch ms), or null when paused.
+const isSnoozed = (s, now) => (s.snoozeUntil || 0) > now;
+// Start of the next IST hour at which a notification is due (epoch ms), or null when paused. A snooze moves the start to its end.
 function nextAt(now, s) {
   if (!s.on) return null;
-  let t = (Math.floor((now + IST) / HOUR) + 1) * HOUR - IST;
+  let t = (Math.floor((Math.max(now, s.snoozeUntil || 0) + IST) / HOUR) + 1) * HOUR - IST;
   for (let i = 0; i < 48; i++, t += HOUR) if (due(istHour(t), s)) return t;
   return null;
 }
@@ -75,4 +78,4 @@ async function deviceMeta() {
   return out;
 }
 
-module.exports = { EVERY, QUIZ, defaults, clean, getSettings, saveSettings, istHour, isQuiet, due, nextAt, logSend, readLog, clearLog, labelOf, touchDevice, dropDevice, deviceMeta };
+module.exports = { EVERY, QUIZ, defaults, clean, getSettings, saveSettings, istHour, isQuiet, isSnoozed, due, nextAt, logSend, readLog, clearLog, labelOf, touchDevice, dropDevice, deviceMeta };

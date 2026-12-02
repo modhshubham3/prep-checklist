@@ -4,7 +4,10 @@
 //   - every 4th hour (8, 12, 16, 20 IST): a quiz of 2 questions instead; tapping it opens the quiz
 //   - quiet hours (default 23:00 to 07:00 IST): nothing
 // Frequency, quiz cadence, quiet hours and pause come from the Alerts screen (api/_notif.js); every send is logged there.
-// ?kind=question|quiz forces one for a test; ?force=1 ignores quiet hours.
+// ?kind=question|quiz forces one for a test; ?force=1 ignores quiet hours (both need the secret).
+// ?tick=1 needs no secret, for an outside pinger (cron-job.org, UptimeRobot, a Google Apps Script trigger): GitHub's scheduler runs a few times
+// a day, not every 10 minutes, so the real timer should be one of those. A tick only asks "send what is due now": it cannot force or choose
+// anything, the once-per-IST-hour claim below keeps it from sending twice, and at most one real run happens per 45 seconds.
 const { redis, configured: redisOk } = require("./_redis");
 const { sendPush, configured: pushOk } = require("./_push");
 const QUESTIONS = require("./_questions.json");
@@ -43,14 +46,19 @@ async function loadMarks() {
 
 module.exports = async function (req, res) {
   const secret = process.env.CRON_SECRET;
-  if (!secret || (req.headers.authorization || "") !== "Bearer " + secret) return res.status(401).json({ error: "locked" });
+  const authed = !!secret && (req.headers.authorization || "") === "Bearer " + secret;
+  const tick = !authed && ((req.query || {}).tick === "1" || (req.query || {}).tick === "true");
+  if (!authed && !tick) return res.status(401).json({ error: "locked" });
   if (!redisOk() || !pushOk()) return res.status(503).json({ error: "storage ya VAPID keys set nahi hain" });
 
-  const q = req.query || {};
+  const q = authed ? (req.query || {}) : {};              // a tick never forces and never picks a kind
+  if (tick && !(await redis(["SET", "tick:lock", "1", "NX", "EX", "45"]))) return res.status(200).json({ ok: true, skipped: "abhi-abhi chala" });
+  try { await redis(["SET", "tickat", String(Date.now())]); } catch (e) {}   // the Alerts screen shows when the timer last ran
   const cfg = await N.getSettings();                       // set from the Alerts screen; QUIET_FROM / QUIET_TO env give the defaults
   const hour = N.istHour(Date.now());
   if (!q.force) {
     if (!cfg.on) return res.status(200).json({ ok: true, skipped: "paused", istHour: hour });
+    if (N.isSnoozed(cfg, Date.now())) return res.status(200).json({ ok: true, skipped: "snoozed until " + new Date(cfg.snoozeUntil).toISOString(), istHour: hour });
     if (N.isQuiet(hour, cfg)) return res.status(200).json({ ok: true, skipped: "quiet hours", istHour: hour });
     if (hour % cfg.every !== 0) return res.status(200).json({ ok: true, skipped: "not this hour (every " + cfg.every + " h)", istHour: hour });
   }
@@ -72,11 +80,14 @@ module.exports = async function (req, res) {
     if (kind === "quiz") {
       const two = pick(2, recent, x => !NO_QUIZ.test(x.g), marks);
       ids = two.map(x => x.id);
-      msg = { title: "Quiz time: 2 sawaal", body: two.map((x, i) => (i + 1) + ") " + clip(x.p || x.q, 90)).join("\n"), url: "/?quiz=" + ids.join(","), tag: "quiz" };
+      msg = { title: "Quiz time: 2 sawaal", body: two.map((x, i) => (i + 1) + ") " + clip(x.p || x.q, 90)).join("\n"), url: "/?quiz=" + ids.join(","), tag: "quiz", kind: "quiz",
+        actions: [{ action: "open", title: "Quiz kholo" }, { action: "snooze", title: "1 ghanta chup" }] };
     } else {
       const one = pick(1, recent, null, marks)[0];
       ids = [one.id];
-      msg = { title: "Prep: " + clip(one.g, 40), body: clip(one.p || one.q, 140), url: "/?q=" + one.id, tag: "question" };
+      // the buttons mark the question without opening the app ("Aata hai" / "Nahi aata": what the hourly pick already favours or avoids)
+      msg = { title: "Prep: " + clip(one.g, 40), body: clip(one.p || one.q, 140), url: "/?q=" + one.id, tag: "question", kind: "question", qid: one.id,
+        actions: [{ action: "haan", title: "Aata hai \u2713" }, { action: "naa", title: "Nahi aata" }] };
     }
     const r = await sendPush(msg);
     await N.logSend({ t: Date.now(), src: test ? "manual" : "cron", kind, istHour: hour, title: msg.title, sent: r.sent, failed: r.failed, removed: r.removed, total: r.total, err: r.errors && r.errors[0] });
