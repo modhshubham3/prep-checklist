@@ -55,7 +55,16 @@ module.exports = async function (req, res) {
   if (!q.force && quiet(hour)) return res.status(200).json({ ok: true, skipped: "quiet hours", istHour: hour });
 
   const kind = q.kind === "quiz" || q.kind === "question" ? q.kind : (hour % 4 === 0 ? "quiz" : "question");
+  // GitHub's scheduler is best-effort (runs arrive late or get dropped), so the workflow calls this every 10 minutes and
+  // the first call in each IST hour wins; the rest answer "already sent". A manual test (?kind= / ?force=1) never uses up the hour.
+  const test = !!(q.force || q.kind);
+  const slot = "cron_slot:" + new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 13);
+  let claimed = false;
   try {
+    if (!test) {
+      claimed = !!(await redis(["SET", slot, "1", "NX", "EX", "7200"]));
+      if (!claimed) return res.status(200).json({ ok: true, skipped: "already sent this hour", istHour: hour });
+    }
     const recent = new Set((await redis(["LRANGE", "recent", 0, RECENT - 1])) || []);
     const marks = await loadMarks();
     let msg, ids;
@@ -70,8 +79,10 @@ module.exports = async function (req, res) {
     }
     const r = await sendPush(msg);
     if (r.sent > 0) { await redis(["LPUSH", "recent", ...ids]); await redis(["LTRIM", "recent", 0, RECENT - 1]); }
+    else if (claimed && r.total > 0) await redis(["DEL", slot]);   // phones exist but every send failed: the next run retries this hour
     return res.status(200).json({ ok: true, kind, istHour: hour, ids, push: r });
   } catch (e) {
+    if (claimed) { try { await redis(["DEL", slot]); } catch (x) {} }
     return res.status(500).json({ error: e.message });
   }
 };

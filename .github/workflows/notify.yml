@@ -1,11 +1,14 @@
 name: Study notifications
 
-# One question every hour; every 4th hour a 2-question quiz instead. Runs at :30 UTC, which is
-# the top of the hour in IST. The server skips quiet hours (23:00 to 07:00 IST) by itself.
+# One question every IST hour; every 4th hour a 2-question quiz instead. GitHub's scheduler is best-effort (a
+# "hourly" cron was observed running only every 5-10 hours), so this fires every 10 minutes and the server sends at
+# most once per IST hour (the rest answer "already sent this hour"). The :03 offset avoids the busy top of the hour.
+# The server skips quiet hours (23:00 to 07:00 IST) by itself. The run goes RED when no phone is registered or none
+# received the push, so a silent failure becomes visible.
 # Needs two repository secrets: APP_URL (https://prep-checklist.vercel.app) and CRON_SECRET.
 on:
   schedule:
-    - cron: "30 * * * *"
+    - cron: "3-59/10 * * * *"
   workflow_dispatch: {}
 
 jobs:
@@ -20,4 +23,8 @@ jobs:
           if [ -z "$APP_URL" ] || [ -z "$CRON_SECRET" ]; then echo "APP_URL or CRON_SECRET secret is missing"; exit 1; fi
           code=$(curl -sS -o out.json -w "%{http_code}" -m 60 -H "Authorization: Bearer $CRON_SECRET" "$APP_URL/api/cron")
           cat out.json; echo
-          test "$code" = "200"
+          test "$code" = "200" || exit 1
+          jq -e '(.skipped != null) or ((.push.sent // 0) > 0)' out.json > /dev/null || {
+            echo "::error::No phone received the notification (push.sent=0, devices=$(jq -r '.push.total // "?"' out.json)). Open the app > Me > Notification ON, then Test."
+            exit 1
+          }

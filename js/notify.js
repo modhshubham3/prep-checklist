@@ -85,7 +85,7 @@
   supported && navigator.serviceWorker.ready.then(() => getSub()).then(s => {
     mark(s);
     // Tell the server which sync record is yours, so notifications favour your weak topics.
-    if(s && syncCode()) api({ subscription: s.toJSON(), sync: syncCode() }).catch(() => {});
+    if(s) api({ subscription: s.toJSON(), sync: syncCode() }).catch(() => {});   // idempotent: heals a phone the server dropped
   }).catch(() => {});
 
   /* ---- quiz launch card ---- */
