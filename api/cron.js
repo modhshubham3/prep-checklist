@@ -3,10 +3,12 @@
 //   - an ordinary hour: one question; tapping it opens that question's card
 //   - every 4th hour (8, 12, 16, 20 IST): a quiz of 2 questions instead; tapping it opens the quiz
 //   - quiet hours (default 23:00 to 07:00 IST): nothing
+// Frequency, quiz cadence, quiet hours and pause come from the Alerts screen (api/_notif.js); every send is logged there.
 // ?kind=question|quiz forces one for a test; ?force=1 ignores quiet hours.
 const { redis, configured: redisOk } = require("./_redis");
 const { sendPush, configured: pushOk } = require("./_push");
 const QUESTIONS = require("./_questions.json");
+const N = require("./_notif");
 
 const RECENT = 220;                                  // do not repeat a question for this many sends
 const NO_QUIZ = /coding round/i;                     // hand-written code is hard to answer in a quick quiz
@@ -39,22 +41,21 @@ async function loadMarks() {
   } catch (e) { return null; }
 }
 
-function istHour(now) { return new Date(now.getTime() + 5.5 * 3600 * 1000).getUTCHours(); }
-function quiet(h) {
-  const from = parseInt(process.env.QUIET_FROM || "23", 10), to = parseInt(process.env.QUIET_TO || "7", 10);
-  return from > to ? (h >= from || h < to) : (h >= from && h < to);
-}
-
 module.exports = async function (req, res) {
   const secret = process.env.CRON_SECRET;
   if (!secret || (req.headers.authorization || "") !== "Bearer " + secret) return res.status(401).json({ error: "locked" });
   if (!redisOk() || !pushOk()) return res.status(503).json({ error: "storage ya VAPID keys set nahi hain" });
 
   const q = req.query || {};
-  const hour = istHour(new Date());
-  if (!q.force && quiet(hour)) return res.status(200).json({ ok: true, skipped: "quiet hours", istHour: hour });
+  const cfg = await N.getSettings();                       // set from the Alerts screen; QUIET_FROM / QUIET_TO env give the defaults
+  const hour = N.istHour(Date.now());
+  if (!q.force) {
+    if (!cfg.on) return res.status(200).json({ ok: true, skipped: "paused", istHour: hour });
+    if (N.isQuiet(hour, cfg)) return res.status(200).json({ ok: true, skipped: "quiet hours", istHour: hour });
+    if (hour % cfg.every !== 0) return res.status(200).json({ ok: true, skipped: "not this hour (every " + cfg.every + " h)", istHour: hour });
+  }
 
-  const kind = q.kind === "quiz" || q.kind === "question" ? q.kind : (hour % 4 === 0 ? "quiz" : "question");
+  const kind = q.kind === "quiz" || q.kind === "question" ? q.kind : (cfg.quizEvery > 0 && hour % cfg.quizEvery === 0 ? "quiz" : "question");
   // GitHub's scheduler is best-effort (runs arrive late or get dropped), so the workflow calls this every 10 minutes and
   // the first call in each IST hour wins; the rest answer "already sent". A manual test (?kind= / ?force=1) never uses up the hour.
   const test = !!(q.force || q.kind);
@@ -78,6 +79,7 @@ module.exports = async function (req, res) {
       msg = { title: "Prep: " + clip(one.g, 40), body: clip(one.p || one.q, 140), url: "/?q=" + one.id, tag: "question" };
     }
     const r = await sendPush(msg);
+    await N.logSend({ t: Date.now(), src: test ? "manual" : "cron", kind, istHour: hour, title: msg.title, sent: r.sent, failed: r.failed, removed: r.removed, total: r.total, err: r.errors && r.errors[0] });
     if (r.sent > 0) { await redis(["LPUSH", "recent", ...ids]); await redis(["LTRIM", "recent", 0, RECENT - 1]); }
     else if (claimed && r.total > 0) await redis(["DEL", slot]);   // phones exist but every send failed: the next run retries this hour
     return res.status(200).json({ ok: true, kind, istHour: hour, ids, push: r });

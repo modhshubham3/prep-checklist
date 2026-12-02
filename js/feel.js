@@ -44,7 +44,7 @@
   }
 
   /* ---- sheets (Settings, Sync, Bell): Esc closes, Tab stays inside, the page behind is inert, focus goes back to the opener ---- */
-  const SHEETS = [["settings", "setclose", "mebtn"], ["syncsheet", "syncclose", "mebtn"], ["notifysheet", "nclose", "bellbtn"]];
+  const SHEETS = [["settings", "setclose", "mebtn"], ["syncsheet", "syncclose", "mebtn"]];
   const FOCUSABLE = 'button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),a[href],summary,[tabindex]:not([tabindex="-1"])';
   const visible = n => !!(n.offsetWidth || n.offsetHeight || n.getClientRects().length) && getComputedStyle(n).visibility !== "hidden";
   const was = {}, order = [], inerted = new Set();

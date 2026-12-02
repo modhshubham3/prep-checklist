@@ -255,3 +255,28 @@
 /* Python Academy tab: the academy page (py/academy.html) runs in an iframe and keeps its own styles and progress. */
 #platform #m-py{ padding:0; overflow:hidden; }
 .py-frame{ display:block; width:100%; height:100%; border:0; background:var(--bg, transparent); }
+
+/* Alerts screen (js/alerts.js) */
+.al-status{ border-left:6px solid var(--rule); }
+.al-status.al-ok{ border-left-color:var(--done); }
+.al-status.al-warn{ border-left-color:#d4a017; }
+.al-status.al-bad{ border-left-color:var(--miss); }
+.al-head{ display:flex; align-items:center; gap:10px; font-size:1.05rem; }
+.al-dot{ width:12px; height:12px; border-radius:50%; background:var(--rule); flex:none; }
+.al-ok .al-dot{ background:var(--done); } .al-warn .al-dot{ background:#d4a017; } .al-bad .al-dot{ background:var(--miss); }
+.al-detail{ margin:8px 0 12px; color:var(--ink-soft); }
+.al-glance{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:12px 0; }
+.al-glance div{ background:var(--card); border:1px solid var(--rule); border-radius:14px; padding:10px 12px; min-width:0; }
+.al-glance b{ display:block; font-size:1rem; overflow-wrap:anywhere; }
+.al-glance span{ font-size:.78rem; color:var(--ink-soft); }
+.al-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 0; border-top:1px solid var(--rule); }
+.al-row:first-of-type{ border-top:0; }
+.al-lab{ display:flex; flex-direction:column; min-width:0; }
+.al-lab small{ color:var(--ink-soft); font-size:.8rem; }
+.al-log.bad .al-lab span{ color:var(--miss); }
+.al-sel{ font:inherit; min-height:44px; border-radius:12px; border:1px solid var(--rule); background:var(--card); color:var(--ink); padding:0 10px; max-width:48%; }
+.al-acts{ display:flex; flex-wrap:wrap; gap:10px; margin:8px 0 6px; }
+.al-tag{ font-size:.72rem; font-weight:800; letter-spacing:.04em; color:var(--pen); white-space:nowrap; }
+.al-help summary{ cursor:pointer; font-weight:700; min-height:44px; display:flex; align-items:center; }
+.al-help ul{ margin:4px 0 0; padding-left:20px; color:var(--ink-soft); }
+.al-help li{ margin:6px 0; }
