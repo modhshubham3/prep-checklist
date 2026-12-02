@@ -1,0 +1,59 @@
+{
+ "n": 76,
+ "week": 5,
+ "title": "Linux aur SSH basics (on-prem servers)",
+ "minutes": 30,
+ "why": "Job mein on-prem Dell/Lenovo servers hain, aur wahan scripts chalane ke liye SSH aur Linux commands aani chahiye. Agar sirf ek banda server access jaanta hai to 'script one person pe depend karti hai' wali problem wahi se aati hai. Is lesson se tum khud login, file copy aur permissions samajh paoge.",
+ "explain": [
+  "SSH ek secure remote login hai: tum apne laptop se server ke terminal mein pahunchte ho. Command hoti hai `ssh user@host`. JavaScript mein jaise `npm run` local chalta hai, yahan commands remote machine pe chalti hain. Real server se connect yahan nahi kar sakte, isliye code sirf commands banata aur files check karta hai.",
+  "Login password se bhi ho sakta hai, par key pair behtar hai: private key tumhare paas rehti hai, public key server ke `~/.ssh/authorized_keys` mein. Private key kabhi share ya GitHub pe mat daalo. Ssh private key ki permissions loose ho (group/others ko access) to use refuse kar deta hai, isliye `chmod 600` zaroori hai.",
+  "Linux permissions teen groups ke hain: owner, group, others, aur har ek ke liye read(4), write(2), execute(1). 600 matlab sirf owner read+write. `ls -l` mein ye `-rw-------` dikhta hai. Python mein `os.stat` aur `stat.S_IMODE` se same mode padh sakte ho (octal number, 0o600).",
+  "`~/.ssh/config` mein host alias bana lo (HostName, User, Port, IdentityFile), phir sirf `ssh grocery-srv` likhna padta hai. Ye file team ke saath document karo, taaki koi bhi naya banda same tarah connect kar sake. Ye 'ek insaan pe dependency' kam karta hai.",
+  "File copy ke liye `scp` hai (server se local ya local se server). Dhyan rahe: `ssh` mein port `-p` hota hai, `scp` mein `-P` (capital). Remote command mein space wale path ho to quoting zaroori hai, isliye Python mein `shlex.quote` use karo. Output mein quote ke andar quote isliye dikhta hai ki remote command ek argument bankar dobara quote hoti hai.",
+  "Useful Linux commands: `ls -l`, `cd`, `cat`, `tail -f` (log follow), `grep`, `ps`, `df -h` (disk), `sudo`. Server pe kaam karte waqt pehle chhote read-only commands chalao, aur kuch delete ya restart karne se pehle team se pucho. Exact flags apne server ke `man` page se verify karo."
+ ],
+ "code": "import os, stat, shlex, tempfile, subprocess, pathlib\n\n# 1) Linux permissions: SSH private key must be 600, warna ssh refuse karta hai\nd = pathlib.Path(tempfile.mkdtemp())\nkey = d / \"id_ed25519\"\nkey.write_text(\"fake-private-key\\n\")\nos.chmod(key, 0o600)\nmode = stat.S_IMODE(key.stat().st_mode)\nprint(\"mode:\", oct(mode), stat.filemode(key.stat().st_mode))\nprint(\"key safe?\", mode & 0o077 == 0)  # group/others ko koi access nahi\n\n# 2) ~/.ssh/config jaisa text parse karna (host alias -> settings)\ncfg = \"\"\"Host grocery-srv\n    HostName 192.168.1.50\n    User deploy\n    Port 22\n    IdentityFile /home/me/.ssh/id_ed25519\n\"\"\"\nhosts, cur = {}, None\nfor line in cfg.splitlines():\n    k, _, v = line.strip().partition(\" \")\n    if k == \"Host\":\n        cur = hosts.setdefault(v, {})\n    elif k:\n        cur[k] = v\nprint(hosts[\"grocery-srv\"][\"User\"], hosts[\"grocery-srv\"][\"HostName\"])\n\n# 3) ssh / scp commands safely banana (shlex.quote = shell injection se bachav)\nh = hosts[\"grocery-srv\"]\nremote_file = \"/var/log/app/etl run.log\"  # space wala path\nssh_cmd = [\"ssh\", \"-i\", h[\"IdentityFile\"], \"-p\", h[\"Port\"],\n           f'{h[\"User\"]}@{h[\"HostName\"]}', \"tail -n 20 \" + shlex.quote(remote_file)]\nprint(shlex.join(ssh_cmd))\n# scp: server se local copy\nprint(shlex.join([\"scp\", \"-P\", h[\"Port\"], f'{h[\"User\"]}@{h[\"HostName\"]}:/data/report.csv', \".\"]))\n\n# 4) Local Linux command Python se chalana (ssh nahi, sirf ls)\nr = subprocess.run([\"ls\", \"-l\", str(key)], capture_output=True, text=True)\nprint(r.returncode, r.stdout.split()[0])",
+ "runnable": true,
+ "output": "mode: 0o600 -rw-------\nkey safe? True\ndeploy 192.168.1.50\nssh -i /home/me/.ssh/id_ed25519 -p 22 deploy@192.168.1.50 'tail -n 20 '\"'\"'/var/log/app/etl run.log'\"'\"''\nscp -P 22 deploy@192.168.1.50:/data/report.csv .\n0 -rw-------",
+ "exercise": {
+  "task": "Ek function is_key_safe(path) likho jo True de agar file ke group aur others ke paas koi permission nahi hai. 644 aur 600 dono pe test karo.",
+  "hint": "stat.S_IMODE(os.stat(path).st_mode) lo, phir `& 0o077` check karo (0o077 = group + others bits).",
+  "solution": "import os, stat, tempfile, pathlib\ndef is_key_safe(path):\n    mode = stat.S_IMODE(os.stat(path).st_mode)\n    return mode & 0o077 == 0\np = pathlib.Path(tempfile.mkdtemp()) / \"k\"\np.write_text(\"x\")\nos.chmod(p, 0o644); print(is_key_safe(p))\nos.chmod(p, 0o600); print(is_key_safe(p))"
+ },
+ "quiz": [
+  {
+   "q": "Private key file ke liye sahi permission kaun si hai?",
+   "options": [
+    "777",
+    "644",
+    "600",
+    "666"
+   ],
+   "answer": 2,
+   "why": "600 matlab sirf owner read+write; ssh loose permissions refuse karta hai."
+  },
+  {
+   "q": "ssh aur scp mein port flag kaise alag hai?",
+   "options": [
+    "Dono mein -p",
+    "ssh mein -p, scp mein -P",
+    "ssh mein -P, scp mein -p",
+    "Dono mein -P"
+   ],
+   "answer": 1,
+   "why": "Lesson ke mutabiq ssh -p hai aur scp -P (capital)."
+  },
+  {
+   "q": "Remote path mein space ho to Python mein kya use karein?",
+   "options": [
+    "shlex.quote",
+    "float()",
+    "os.chmod",
+    "json.dumps"
+   ],
+   "answer": 0,
+   "why": "shlex.quote path ko shell ke liye safe single argument bana deta hai."
+  }
+ ],
+ "takeaway": "SSH key ko chmod 600 rakho, ~/.ssh/config mein host alias document karo, aur remote paths shlex.quote se safe banao."
+}

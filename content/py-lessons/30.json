@@ -1,0 +1,58 @@
+{
+ "n": 30,
+ "week": 2,
+ "title": "Local fake server se API client test karna",
+ "minutes": 30,
+ "why": "Job mein 7 saal ka data finance API se aayega, aur real API pe test karna slow, risky aur kabhi-kabhi paid hota hai. Fake local server se tum retry, error aur timeout logic bina network ke test kar sakte ho. Isse 'script sirf ek bande pe depend karti hai' wali problem bhi kam hoti hai, kyunki tests batate hain code kaam kar raha hai ya nahi.",
+ "explain": [
+  "JavaScript mein tum shayad msw ya nock use karte ho API mock karne ke liye, ya Express ka chhota server test mein chala dete ho. Python mein same idea hai: standard library ka http.server ek real HTTP server hai jo tumhare machine pe chalta hai, aur tumhara client usse bilkul real API ki tarah baat karta hai.",
+  "Trick yeh hai ki client function ko base_url parameter se lo, hardcode mat karo. Production mein base_url real API ka hoga, test mein 'http://127.0.0.1:<port>' jo fake server ka hai. Port 0 dene se OS khud ek free port de deta hai, to tests parallel mein bhi clash nahi karte (srv.server_port se port milta hai).",
+  "Server ko daemon thread mein chalate hain (threading.Thread(..., daemon=True)), taaki main code aage badh sake aur program band hone pe thread apne aap khatam ho jaye. Test ke end mein srv.shutdown() call karo. Pytest mein yeh normally fixture mein hota hai, par idea wahi hai.",
+  "Fake server se tum failures bhi simulate kar sakte ho jo real API se maangna mushkil hai: pehli do calls pe 503, phir success. Upar ke code mein counter se yeh hota hai, aur client ka retry logic prove ho jata hai. Dhyan rahe: 5xx (server error) pe retry karna theek hai, par 4xx (jaise 404 ya 401) pe retry nahi karte, kyunki wahan galti hamari request mein hai.",
+  "Finance data ke liye amount ko float mein mat lo. Fake API paise ko integer mein bhej rahi hai, aur client Decimal se rupees banata hai. Yeh sab bina kisi network ya API key ke chalta hai, to CI (GitHub Actions) mein bhi same test chalega. Yeh sirf ek tarika hai; requests/httpx ke liye alag mocking libraries bhi hoti hain, par local server sabse kam magic wala hai."
+ ],
+ "code": "import json, threading\nfrom decimal import Decimal\nfrom http.server import BaseHTTPRequestHandler, HTTPServer\nfrom urllib.request import urlopen\nfrom urllib.error import HTTPError\n\n# Fake finance API: /sales?month=2020-01 -> amounts in paise (int)\ncalls = {\"n\": 0}\n\nclass FakeAPI(BaseHTTPRequestHandler):\n    def do_GET(self):\n        calls[\"n\"] += 1\n        if \"month=2020-02\" in self.path and calls[\"n\"] < 3:\n            self.send_response(503)          # simulate flaky server\n            self.end_headers()\n            return\n        body = json.dumps({\"month\": self.path.split(\"=\")[1],\n                           \"sales_paise\": [12050, 9999, 50]}).encode()\n        self.send_response(200)\n        self.send_header(\"Content-Type\", \"application/json\")\n        self.end_headers()\n        self.wfile.write(body)\n    def log_message(self, *a):               # keep test output quiet\n        pass\n\ndef start_fake():\n    srv = HTTPServer((\"127.0.0.1\", 0), FakeAPI)   # port 0 = free port\n    threading.Thread(target=srv.serve_forever, daemon=True).start()\n    return srv\n\n# The client under test: takes base_url, so tests can point it at the fake\ndef fetch_month(base_url, month, retries=3):\n    for attempt in range(retries):\n        try:\n            with urlopen(f\"{base_url}/sales?month={month}\") as r:\n                data = json.load(r)\n            total = sum(Decimal(p) for p in data[\"sales_paise\"]) / 100\n            return total                      # Decimal rupees\n        except HTTPError as e:\n            if e.code < 500 or attempt == retries - 1:\n                raise                         # 4xx or out of retries\n    \nsrv = start_fake()\nbase = f\"http://127.0.0.1:{srv.server_port}\"\n\nprint(\"Jan:\", fetch_month(base, \"2020-01\"))\ncalls[\"n\"] = 0\nprint(\"Feb (after 2 x 503):\", fetch_month(base, \"2020-02\"), \"calls:\", calls[\"n\"])\nsrv.shutdown()\n",
+ "runnable": true,
+ "output": "Jan: 220.99\nFeb (after 2 x 503): 220.99 calls: 3",
+ "exercise": {
+  "task": "Ek fake server banao jo hamesha 404 return kare. Phir ek get_with_retry(url, retries=3) likho jo 5xx pe retry kare. Prove karo ki 404 pe client sirf 1 baar hit karta hai aur HTTPError raise karta hai.",
+  "hint": "Handler mein hits naam ki list mein har request ka path append karo. HTTPError ka e.code dekho: agar e.code < 500 hai to turant raise karo.",
+  "solution": "import threading\nfrom http.server import BaseHTTPRequestHandler, HTTPServer\nfrom urllib.request import urlopen\nfrom urllib.error import HTTPError\n\nhits = []\nclass H(BaseHTTPRequestHandler):\n    def do_GET(self):\n        hits.append(self.path)\n        self.send_response(404)\n        self.end_headers()\n    def log_message(self, *a):\n        pass\n\nsrv = HTTPServer((\"127.0.0.1\", 0), H)\nthreading.Thread(target=srv.serve_forever, daemon=True).start()\n\ndef get_with_retry(url, retries=3):\n    for attempt in range(retries):\n        try:\n            return urlopen(url).read()\n        except HTTPError as e:\n            if e.code < 500 or attempt == retries - 1:\n                raise\n\ntry:\n    get_with_retry(f\"http://127.0.0.1:{srv.server_port}/x\")\nexcept HTTPError as e:\n    print(\"raised\", e.code, \"hits:\", len(hits))\n    assert e.code == 404 and len(hits) == 1   # 4xx must NOT be retried\nsrv.shutdown()\n"
+ },
+ "quiz": [
+  {
+   "q": "Fake server start karte waqt port 0 dene ka fayda kya hai?",
+   "options": [
+    "Server sirf localhost pe nahi chalta",
+    "OS ek free port de deta hai, to tests ke port clash nahi hote",
+    "Server ka response fast ho jata hai",
+    "Server HTTPS use karne lagta hai"
+   ],
+   "answer": 1,
+   "why": "Port 0 ka matlab OS free port chunta hai, aur srv.server_port se wo mil jata hai."
+  },
+  {
+   "q": "Client function ko test ke liye easily fake server pe point karne ke liye kya karna chahiye?",
+   "options": [
+    "base_url ko function parameter bana do",
+    "URL ko global constant mein hardcode karo",
+    "Real API ko call karke result copy karo",
+    "Har test mein requests library uninstall karo"
+   ],
+   "answer": 0,
+   "why": "base_url parameter hone se production mein real URL aur test mein local fake URL de sakte hain."
+  },
+  {
+   "q": "Retry logic mein kis status pe retry nahi karna chahiye?",
+   "options": [
+    "503",
+    "500",
+    "404",
+    "502"
+   ],
+   "answer": 2,
+   "why": "4xx matlab request mein galti hai, retry se wahi galti repeat hogi; 5xx server-side hota hai to retry ka matlab banta hai."
+  }
+ ],
+ "takeaway": "Client mein base_url parameter rakho, test mein local fake server chalao, aur retry sirf 5xx pe karo."
+}

@@ -1,0 +1,58 @@
+{
+ "n": 60,
+ "week": 4,
+ "title": "monkeypatch aur unittest.mock",
+ "minutes": 25,
+ "why": "Tumhare scripts API se 7 saal ka data khinchte hain. Tests mein real API ya real server call karna slow, risky aur unreliable hai. monkeypatch aur mock se tum fake API bana ke poora logic bina network ke test kar sakte ho, jisse 'script ek aadmi pe depend' wali problem kam hoti hai.",
+ "explain": [
+  "Problem: daily_total() andar se fetch_sales() call karta hai, jo network jaata hai. Test mein hum real API nahi chahte. Solution: test ke dauran us function ko fake se badal do. JavaScript mein yeh jest.spyOn / jest.mock jaisa hai.",
+  "monkeypatch pytest ka fixture hai. monkeypatch.setattr(obj, 'name', fake) se attribute badalta hai, setenv se environment variable, setitem se dict. Test khatam hote hi sab apne aap purana ho jaata hai (undo). Code mein humne pytest.MonkeyPatch.context() use kiya taaki bina pytest test ke bhi chal sake.",
+  "unittest.mock (Python stdlib) mein Mock object hota hai jo yaad rakhta hai ki use kaise call kiya gaya. return_value se fixed jawab, side_effect se exception ya alag-alag jawab. assert_called_once_with(...) aur call_args_list se check karo ki sahi arguments se call hua. Yeh jest.fn() jaisa hai.",
+  "patch ya patch.object ek context manager hai jo with block ke andar naam ko Mock se replace karta hai. Sabse badi galti: patch wahan karo jahan naam LOOKUP hota hai, jahan define hua wahan nahi. Agar module B ne 'from A import fetch' kiya, to B.fetch patch karo, A.fetch nahi.",
+  "Paise ka dhyan: fake data mein amount string ('10.50') rakho aur Decimal se jodo, float nahi. Warning: zyada mocking se test sirf mock ko test karne lagta hai, asli behaviour nahi. Sirf boundary (network, time, env) ko fake karo, apna business logic nahi."
+ ],
+ "code": "import os, sys\nfrom decimal import Decimal\nfrom unittest.mock import Mock, patch\nimport pytest\n\nthis = sys.modules[__name__]   # is file ka module object (patch target)\n\n# --- code under test: network wala function ---\ndef fetch_sales(day):\n    raise RuntimeError(\"real network call, tests mein nahi chalna chahiye\")\n\ndef daily_total(day):\n    rows = fetch_sales(day)  # module-level name, isliye patch ho sakta hai\n    return sum((Decimal(r[\"amount\"]) for r in rows), Decimal(\"0\"))\n\ndef api_url():\n    return os.environ.get(\"API_URL\", \"https://prod.example.com\")\n\n# 1) monkeypatch: function / env var temporarily replace\n# (pytest test mein \"monkeypatch\" fixture milta hai; yahan direct use kiya)\nwith pytest.MonkeyPatch.context() as mp:\n    mp.setattr(this, \"fetch_sales\",\n               lambda day: [{\"amount\": \"10.50\"}, {\"amount\": \"4.25\"}])\n    mp.setenv(\"API_URL\", \"http://localhost:9999\")\n    print(\"total:\", daily_total(\"2027-01-18\"))\n    print(\"url:\", api_url())\nprint(\"after monkeypatch url:\", api_url())   # automatic undo\n\n# 2) unittest.mock: Mock calls ko record karta hai\nfake = Mock(return_value=[{\"amount\": \"100.00\"}])\nwith patch.object(this, \"fetch_sales\", fake):\n    print(\"total2:\", daily_total(\"2027-01-19\"))\nfake.assert_called_once_with(\"2027-01-19\")\nprint(\"calls:\", fake.call_args_list)\n\n# 3) side_effect: failure simulate karo\nfailing = Mock(side_effect=TimeoutError(\"api down\"))\nwith patch.object(this, \"fetch_sales\", failing):\n    try:\n        daily_total(\"2027-01-20\")\n    except TimeoutError as e:\n        print(\"caught:\", e)\n",
+ "runnable": true,
+ "output": "total: 14.75\nurl: http://localhost:9999\nafter monkeypatch url: https://prod.example.com\ntotal2: 100.00\ncalls: [call('2027-01-19')]\ncaught: api down",
+ "exercise": {
+  "task": "total_with_retry(fetch, day) likho: fetch pehli baar TimeoutError de to ek baar dobara try kare, phir Decimal mein total return kare. Mock(side_effect=[TimeoutError(), rows]) se test karo ki fetch 2 baar call hua.",
+  "hint": "Mock(side_effect=[...]) list mein exception instance ho to wo raise hota hai, warna value return hoti hai. Call count ke liye fetch.call_count.",
+  "solution": "from unittest.mock import Mock\nfrom decimal import Decimal\n\ndef total_with_retry(fetch, day):\n    try:\n        rows = fetch(day)\n    except TimeoutError:\n        rows = fetch(day)   # ek retry\n    return sum((Decimal(r[\"amount\"]) for r in rows), Decimal(\"0\"))\n\nfetch = Mock(side_effect=[TimeoutError(\"down\"), [{\"amount\": \"5.00\"}, {\"amount\": \"2.50\"}]])\nassert total_with_retry(fetch, \"d\") == Decimal(\"7.50\")\nassert fetch.call_count == 2\nprint(\"ok\", total_with_retry(Mock(return_value=[{\"amount\": \"1.00\"}]), \"d\"))\n"
+ },
+ "quiz": [
+  {
+   "q": "monkeypatch fixture se kiya gaya badlav kab undo hota hai?",
+   "options": [
+    "Test khatam hone par apne aap",
+    "Jab tum manually restore() call karo",
+    "Kabhi nahi, permanent rehta hai",
+    "Sirf jab test fail ho"
+   ],
+   "answer": 0,
+   "why": "monkeypatch har test ke baad sab changes automatically wapas kar deta hai."
+  },
+  {
+   "q": "Mock(side_effect=TimeoutError('api down')) call karne par kya hoga?",
+   "options": [
+    "None return hoga",
+    "TimeoutError raise hoga",
+    "return_value wapas aayega",
+    "Mock khud delete ho jaayega"
+   ],
+   "answer": 1,
+   "why": "side_effect mein exception ho to call par wahi raise hota hai."
+  },
+  {
+   "q": "Agar module B mein 'from A import fetch' hai, to kahan patch karna chahiye?",
+   "options": [
+    "A.fetch",
+    "B.fetch",
+    "Dono mein zaroori",
+    "Kahin nahi, patch kaam nahi karta"
+   ],
+   "answer": 1,
+   "why": "Patch wahan karo jahan naam lookup hota hai, yaani B ke namespace mein."
+  }
+ ],
+ "takeaway": "Network, time aur env ko fake karo (monkeypatch/Mock), apna business logic nahi; aur patch wahan karo jahan naam use hota hai."
+}

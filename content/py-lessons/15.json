@@ -1,0 +1,58 @@
+{
+ "n": 15,
+ "week": 3,
+ "title": "dataclasses, TypedDict aur pydantic intro",
+ "minutes": 25,
+ "why": "Finance API se aane wale JSON records ko typed objects mein badalna zaroori hai, warna 7 saal ke data mein ek galat field poora profitability calculation bigaad dega. Employee performance matrix ke rows bhi dataclass se clean rahenge. Typed models se code padhna aasan hota hai, jo 'script ek bande par depend karti hai' wali problem kam karta hai.",
+ "explain": [
+  "TypeScript mein tum interface likhte ho API response ke shape ke liye. Python mein uska closest cousin hai TypedDict: ye ek plain dict ka shape batata hai (keys aur unke types). Runtime pe ye kuch check nahi karta, sirf type-checker (jaise mypy) ya editor use karta hai, bilkul TS interface ki tarah.",
+  "dataclass TS ki class jaisa hai jahan fields type ke saath likhte ho, aur Python constructor, __repr__ aur == apne aap bana deta hai. @dataclass(frozen=True) ka matlab readonly object. Mutable default (jaise list) ke liye field(default_factory=list) use karo, seedha [] mat likho.",
+  "Bahut important baat: Python ke type hints runtime pe enforce nahi hote. Code mein Sale('Pune-01', 'oops') bina error ke chal jata hai, jaise TS ka type JS mein compile ke baad gayab ho jata hai. Isliye API se aaya data khud validate karna padta hai.",
+  "Pydantic ek third-party library hai jo ye validation automatically karti hai: BaseModel class banao, data do, aur galat type par ValidationError milta hai (zod jaisa socho). Is machine ke venv mein pydantic installed nahi tha, isliye maine use run nahi kiya; install ke liye pip install pydantic, aur exact API current docs se check karo.",
+  "Paisa hamesha integer paise ya Decimal mein rakho. Example mein amount_paise int hai aur rupees property Decimal deti hai, float kabhi nahi."
+ ],
+ "code": "from dataclasses import dataclass, field, asdict\nfrom decimal import Decimal\nfrom typing import TypedDict\n\n# TypedDict = TS interface for a plain dict (API JSON). Only type-checkers (mypy) enforce it.\nclass SaleRow(TypedDict):\n    store: str\n    amount_paise: int   # money as integer paise, never float\n\nraw: SaleRow = {\"store\": \"Pune-01\", \"amount_paise\": 125050}\n\n# dataclass = TS class with typed fields + auto constructor/repr/==\n@dataclass(frozen=True)  # frozen = immutable, like readonly\nclass Sale:\n    store: str\n    amount_paise: int\n    tags: list[str] = field(default_factory=list)  # mutable default needs default_factory\n\n    @property\n    def rupees(self) -> Decimal:\n        return Decimal(self.amount_paise) / 100\n\n    @classmethod\n    def from_api(cls, row: SaleRow) -> \"Sale\":\n        return cls(store=row[\"store\"], amount_paise=int(row[\"amount_paise\"]))\n\ns = Sale.from_api(raw)\nprint(s)                      # auto __repr__\nprint(s.rupees)               # Decimal, exact\nprint(s == Sale(\"Pune-01\", 125050))  # auto __eq__ -> True\nprint(asdict(s))              # back to dict, like JSON.stringify input\n\n# Type hints are NOT checked at runtime:\nbad = Sale(\"Pune-01\", \"oops\")\nprint(type(bad.amount_paise).__name__)  # str - no error!\n\n# Manual validation (what pydantic automates)\ndef validate(row: dict) -> Sale:\n    if not isinstance(row.get(\"amount_paise\"), int):\n        raise ValueError(f\"amount_paise must be int, got {row.get('amount_paise')!r}\")\n    return Sale(row[\"store\"], row[\"amount_paise\"])\n\ntry:\n    validate({\"store\": \"Pune-01\", \"amount_paise\": \"oops\"})\nexcept ValueError as e:\n    print(\"rejected:\", e)\n",
+ "runnable": true,
+ "output": "Sale(store='Pune-01', amount_paise=125050, tags=[])\n1250.5\nTrue\n{'store': 'Pune-01', 'amount_paise': 125050, 'tags': []}\nstr\nrejected: amount_paise must be int, got 'oops'",
+ "exercise": {
+  "task": "Ek dataclass Employee banao (name: str, processed: int, errors: int) aur ek property accuracy_pct jo integer percent de ((processed - errors) * 100 // processed). Employee('Asha', 200, 10) ke liye print karo.",
+  "hint": "@dataclass lagao, aur method ke upar @property. Integer division // use karo taaki float na aaye.",
+  "solution": "from dataclasses import dataclass\n\n@dataclass\nclass Employee:\n    name: str\n    processed: int\n    errors: int\n\n    @property\n    def accuracy_pct(self) -> int:\n        return (self.processed - self.errors) * 100 // self.processed\n\ne = Employee(\"Asha\", 200, 10)\nprint(e.accuracy_pct)\n"
+ },
+ "quiz": [
+  {
+   "q": "Python mein type hint galat value (jaise amount_paise: int mein 'oops') par runtime pe kya hota hai?",
+   "options": [
+    "TypeError turant aata hai",
+    "Kuch nahi hota, jab tak khud validate na karo",
+    "Python value ko auto int bana deta hai",
+    "Program start hi nahi hota"
+   ],
+   "answer": 1,
+   "why": "Lesson ke output mein type 'str' print hua, koi error nahi aaya."
+  },
+  {
+   "q": "Dataclass mein list field ka default kaise dena chahiye?",
+   "options": [
+    "tags: list = []",
+    "tags: list = None only",
+    "field(default_factory=list)",
+    "tags: list = list"
+   ],
+   "answer": 2,
+   "why": "Mutable defaults ke liye default_factory use hota hai."
+  },
+  {
+   "q": "TS interface ka sabse close Python equivalent plain dict ke liye kaunsa hai?",
+   "options": [
+    "frozen dataclass",
+    "TypedDict",
+    "Decimal",
+    "property"
+   ],
+   "answer": 1,
+   "why": "TypedDict dict ka shape batata hai, runtime pe enforce nahi karta, interface jaisa."
+  }
+ ],
+ "takeaway": "TypedDict aur dataclass shape batate hain, enforce nahi karte; API data ko validate karne ke liye pydantic jaisi library ya manual check chahiye."
+}

@@ -1,0 +1,58 @@
+{
+ "n": 1,
+ "week": 1,
+ "title": "uv aur project setup",
+ "minutes": 25,
+ "why": "Job mein script 'ek bande pe depend' nahi karni chahiye. Uska pehla step hai reproducible setup: pyproject.toml + lock file, taaki koi bhi naya developer ek command mein same environment bana le. Tumhare liye ye package.json + npm ci jaisa hai.",
+ "explain": [
+  "JavaScript mein tum package.json, node_modules aur package-lock.json use karte ho. Python mein equivalent hai pyproject.toml (dependencies ki list), virtual environment .venv (node_modules jaisa, project-specific packages ka folder) aur lock file.",
+  "uv ek modern Python tool hai jo ye sab sambhalta hai (npm/pnpm ki tarah ek hi tool). Common commands: 'uv init' (naya project), 'uv add httpx pandas' (npm install), 'uv add --dev pytest' (npm install -D), 'uv run python main.py' (venv automatically use karta hai), 'uv sync' (lock file se exact install, npm ci jaisa).",
+  "pyproject.toml TOML format mein hota hai, JSON nahi. [project] section mein name, version, requires-python aur dependencies hoti hain. Dev-only tools (pytest) alag dependency group mein jaate hain, jaise devDependencies.",
+  "Lock file (uv.lock) ko Git mein commit karo. Isse server pe, Docker mein aur teammate ke laptop pe bilkul same versions install hote hain. 'Mere machine pe chal raha hai' wali problem yahin khatam hoti hai.",
+  "Is lesson ka code uv install kiye bina chalta hai: Python ka built-in tomllib pyproject.toml padhta hai. Exact flags ke liye uv ke current docs check karna, kyunki tool tezi se update hota hai."
+ ],
+ "code": "import sys, tempfile, pathlib, runpy\nfrom decimal import Decimal\n\n# Ek chhota module file banate hain (real project me ye alag file hoti: gst.py)\nMODULE = '''\nfrom decimal import Decimal\n\nGST_RATE = Decimal(\"0.18\")\n\ndef add_gst(paise: int) -> int:\n    \"\"\"Paise (integer) me GST jodo, no float.\"\"\"\n    return int(paise * (1 + GST_RATE))\n\nprint(\"gst.py loaded, __name__ =\", __name__)\n\nif __name__ == \"__main__\":\n    # Ye block sirf tab chalta hai jab file direct run ho: python gst.py\n    print(\"direct run:\", add_gst(10000))\n'''\n\ntmp = pathlib.Path(tempfile.mkdtemp())\n(tmp / \"gst.py\").write_text(MODULE)\nsys.path.insert(0, str(tmp))   # JS ke NODE_PATH jaisa: import yahin se dhoondhega\n\nprint(\"--- 1. import karo (JS: import { addGst } from './gst') ---\")\nimport gst                      # top-level code ek baar chalta hai\nfrom gst import add_gst, GST_RATE\nprint(\"import ke baad:\", add_gst(10000), GST_RATE)\n\nprint(\"--- 2. dobara import: cached, print nahi hoga ---\")\nimport gst as gst_again\nprint(\"same object?\", gst is gst_again, \"| in sys.modules:\", \"gst\" in sys.modules)\n\nprint(\"--- 3. script ki tarah run (python gst.py jaisa) ---\")\nrunpy.run_path(str(tmp / \"gst.py\"), run_name=\"__main__\")\n\nprint(\"--- 4. is file ka apna __name__ ---\")\nprint(__name__)\n",
+ "runnable": true,
+ "output": "name: grocery-finance\npython: >=3.12\nruntime dep: httpx>=0.27\nruntime dep: pandas>=2.2\ndev dep: pytest>=8\n",
+ "exercise": {
+  "task": "Ek TOML string banao jisme [project] ke andar dependencies = [\"requests>=2\", \"pandas>=2.2\", \"httpx\"] ho. tomllib se padho aur sirf package ke naam (version ke bina) sorted list mein print karo.",
+  "hint": "tomllib.loads(text)['project']['dependencies'] lo, phir har string ko pehle '>' pe aur phir '=' pe split karke [0] lo.",
+  "solution": "import sys, tempfile, pathlib, runpy\nsrc = '''\ndef greet(name):\n    return f\"hello {name}\"\n\nif __name__ == \"__main__\":\n    print(\"main:\", greet(\"hive\"))\n'''\nd = pathlib.Path(tempfile.mkdtemp())\n(d / \"tool.py\").write_text(src)\nsys.path.insert(0, str(d))\nimport tool\nprint(tool.greet(\"x\"))\nrunpy.run_path(str(d / \"tool.py\"), run_name=\"__main__\")\n"
+ },
+ "quiz": [
+  {
+   "q": "package.json ke dependencies ka Python (uv) project mein equivalent kya hai?",
+   "options": [
+    "pyproject.toml ka dependencies list",
+    "requirements.html",
+    "main.py",
+    "node_modules"
+   ],
+   "answer": 0,
+   "why": "pyproject.toml ke [project] section mein dependencies listed hoti hain."
+  },
+  {
+   "q": "'npm ci' jaisa kaam (lock file se exact install) kaunsa uv command karta hai?",
+   "options": [
+    "uv init",
+    "uv sync",
+    "uv add",
+    "uv run"
+   ],
+   "answer": 1,
+   "why": "uv sync lock file ke hisaab se environment banata hai."
+  },
+  {
+   "q": "uv.lock ko Git mein commit karna kyun zaroori hai?",
+   "options": [
+    "File chhoti hoti hai",
+    "Python usse compile karta hai",
+    "Sab machines pe same versions install hon",
+    "GitHub mandatory maangta hai"
+   ],
+   "answer": 2,
+   "why": "Lock file reproducible install deti hai, jisse 'ek bande pe depend' wali problem kam hoti hai."
+  }
+ ],
+ "takeaway": "pyproject.toml + uv.lock Git mein rakho, 'uv sync' se kahin bhi same environment banao."
+}

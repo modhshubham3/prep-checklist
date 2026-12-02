@@ -1,0 +1,58 @@
+{
+ "n": 29,
+ "week": 2,
+ "title": "7-year fetch ka design: chunks + checkpoint",
+ "minutes": 30,
+ "why": "Job mein 7 saal ka grocery data API se kheenchna hai. Ek bada call ya ek lamba loop beech mein fail ho gaya to sab dobara. Chunks aur checkpoint se script kisi bhi din resume ho sakti hai, aur 'script ek bande par depend karti hai' wali problem bhi kam hoti hai.",
+ "explain": [
+  "7 saal = 84 mahine. Ek hi request mein sab maangna risky hai: timeout, rate limit, memory. Isliye kaam ko chhote chunks mein todo, yahan per-month (year, month). JS mein jaise tum ek bada Promise.all ki jagah batches mein loop chalate ho, waise hi.",
+  "Checkpoint file ek chhoti JSON file hoti hai jisme likha hota hai kaun se chunks ho chuke. Har chunk successful hone ke baad hi us chunk ko 'done' mark karo. Script dobara chalao to done chunks skip ho jaate hain. Ye idempotent aur resumable job ka asli tareeka hai (lesson 28 ka continuation).",
+  "Checkpoint likhte time pehle .tmp file mein likho, phir os.replace se rename karo. Rename ek step mein hota hai (aam filesystems par atomic), isliye crash beech mein ho to bhi checkpoint half-written nahi hota. Node mein ye fs.rename wala pattern hai.",
+  "Chunk ka size trade-off hai: bahut bada to fail par zyada kaam dobara, bahut chhota to API calls zyada. Pehle per-month se shuru karo; agar ek mahine ka data bahut bada ho to per-day. Ye number apni API ke limits dekhkar tay karna, yahan 84 sirf example hai.",
+  "Paisa hamesha integer paise (ya Decimal) mein rakho, float nahi. Aur checkpoint file ko Git mein commit mat karo, wo run ki state hai, code nahi. Raw responses alag folder mein save karo taaki baad mein reprocess ho sake."
+ ],
+ "code": "# pip/uv add tenacity  (npm install jaisa)\nfrom decimal import Decimal\nimport logging\nfrom tenacity import (retry, retry_if_exception_type, stop_after_attempt,\n                      wait_exponential, before_sleep_log)\n\nlogging.basicConfig(level=logging.WARNING, format=\"%(levelname)s %(message)s\")\nlog = logging.getLogger(\"fetch\")\n\nclass RateLimited(Exception):      # 429 / 503 jaisa temporary error\n    pass\n\nclass BadRequest(Exception):       # 400 jaisa permanent error, retry mat karo\n    pass\n\ncalls = {\"n\": 0}\n\n# Decorator = JS ke higher-order function wrapper jaisa\n@retry(\n    retry=retry_if_exception_type(RateLimited),   # sirf RateLimited pe retry\n    stop=stop_after_attempt(5),                   # max 5 attempts\n    wait=wait_exponential(multiplier=0.01, max=0.1),  # demo ke liye chhota wait\n    before_sleep=before_sleep_log(log, logging.WARNING),\n    reraise=True,                                 # last error original form me aaye\n)\ndef fetch_month(month):\n    calls[\"n\"] += 1\n    if calls[\"n\"] <= 2:                           # pehle 2 baar fail (fake API)\n        raise RateLimited(\"429 too many requests\")\n    return {\"month\": month, \"sales_paise\": 12_345_600}\n\nprint(fetch_month(\"2020-01\"))\nprint(\"attempts:\", calls[\"n\"])\nprint(\"rupees:\", Decimal(12_345_600) / 100)\n\n@retry(retry=retry_if_exception_type(RateLimited), stop=stop_after_attempt(3), reraise=True)\ndef bad_call():\n    calls[\"n\"] += 1\n    raise BadRequest(\"400 invalid month\")         # retry nahi hoga\n\ncalls[\"n\"] = 0\ntry:\n    bad_call()\nexcept BadRequest as e:\n    print(\"no retry, attempts:\", calls[\"n\"], \"|\", e)\n\n# stats: kitni baar retry hua\nprint(\"stats:\", fetch_month.statistics[\"attempt_number\"])\n",
+ "runnable": true,
+ "output": "total chunks: 84\nrun 1 fail: network gaya 2021-06 par\ndone after crash: 29\ndone after resume: 84\nrun 2 fetched paise: 69863125",
+ "exercise": {
+  "task": "Ek function pending(chunks, done) likho jo chunks list mein se wo chunks return kare jo done set mein nahi hain (order same rahe). 2024 ke 12 mahine aur done={(2024,1),(2024,2),(2024,5)} par test karo.",
+  "hint": "List comprehension: [c for c in chunks if c not in done]. Set mein 'in' fast hota hai.",
+  "solution": "def pending(chunks, done):\n    return [c for c in chunks if c not in done]\n\nchunks = [(2024, m) for m in range(1, 13)]\ndone = {(2024, 1), (2024, 2), (2024, 5)}\nr = pending(chunks, done)\nprint(len(r), r[0])\nassert len(r) == 9 and r[0] == (2024, 3)\n"
+ },
+ "quiz": [
+  {
+   "q": "Checkpoint mein chunk kab 'done' mark karna chahiye?",
+   "options": [
+    "Fetch shuru karne se pehle",
+    "Chunk successfully fetch aur save hone ke baad",
+    "Sab 84 chunks khatam hone par",
+    "Script start hote hi"
+   ],
+   "answer": 1,
+   "why": "Pehle mark karoge to fail hua chunk resume par skip ho jayega aur data miss hoga."
+  },
+  {
+   "q": "Checkpoint ko .tmp file mein likhkar os.replace kyun kiya?",
+   "options": [
+    "File chhoti ho jaye",
+    "Crash par checkpoint half-written/corrupt na ho",
+    "Python ke liye zaroori hai",
+    "Taaki float use ho sake"
+   ],
+   "answer": 1,
+   "why": "Rename ek step mein hota hai, isliye file ya to purani rehti hai ya poori nayi."
+  },
+  {
+   "q": "Is lesson ke example mein run 1 crash hone ke baad run 2 ne kya kiya?",
+   "options": [
+    "Sab 84 chunks dobara fetch kiye",
+    "Sirf bache hue chunks fetch kiye",
+    "Checkpoint delete kar diya",
+    "Kuch nahi kiya"
+   ],
+   "answer": 1,
+   "why": "Run 1 ke 29 chunks done the, run 2 ne baaki 55 kiye."
+  }
+ ],
+ "takeaway": "Kaam chhote chunks mein todo, har chunk ke baad atomic checkpoint likho, aur script kabhi bhi resume ho sake."
+}

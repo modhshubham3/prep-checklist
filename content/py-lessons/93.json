@@ -1,0 +1,58 @@
+{
+ "n": 93,
+ "week": 7,
+ "title": "First week playbook: access, questions, legacy code",
+ "minutes": 30,
+ "why": "Naye job mein pehle hafte ki impression aur speed isi se banti hai. Tumhari company ko 'script ek bande pe depend karti hai' ka darr hai, toh legacy script padhna aur uske risks pehchanna tumhara pehla asli kaam hoga.",
+ "explain": [
+  "Day 1-2: Access ki list banao aur ek-ek karke maango: GitHub repo (read pehle, write baad mein), finance API ka sandbox key, server/VPN access, Docker registry, aur docs ya wiki. Secrets kabhi chat ya email mein mat lo; company ka secret manager ya .env process poocho. Jo access mila aur jo pending hai, uski ek chhoti tracking list rakho.",
+  "Questions pehle se tayyar rakho: Script kab aur kahan chalti hai (cron, server)? Output kaun use karta hai? Kaun si cheez kabhi toh toot chuki hai? Original author kaun hai aur kya woh abhi available hai? Kya 7 saal ka data kahin backup hai? Jawab seedha likh lo, yaad ke bharose mat raho.",
+  "Legacy code padhne ka tareeka: pehle chalane ki koshish mat karo, pehle map banao. Entry point (JS mein package.json ke scripts jaisa, yahan main() ya `if __name__ == '__main__'`), functions ki list, imports, environment variables, aur hard-coded paths dekho. Python ka ast module code ko tree mein todta hai, bilkul jaise JS mein Babel ya ESLint parser karta hai.",
+  "Risk signals dhoondo jo 'ek insaan pe depend' wali problem dikhate hain: kisi ka personal path (C:/Users/ravi), hard-coded URL, secrets code mein, TODO/FIXME, aur money ke liye float. Finance mein float galat hota hai; Decimal ya integer paise use hota hai. Abhi inhe fix mat karo, bas list banao.",
+  "Hafte ke end tak ek chhoti summary likho: kya samajh aaya, kya risky hai, aur 2-3 safe pehle improvements (jaise README, .env.example, ek test). Chhota PR sabse acha first impression hota hai. Poocha hua sawal kamzori nahi, pehle hafte mein expected hai."
+ ],
+ "code": "import ast, re\n\n# Legacy script ka sample (real job mein ye file repo se aayegi)\nLEGACY = '''\nimport os, requests, pandas as pd\nAPI = \"https://erp.example.com/v1\"          # hard-coded URL\ndef pull(year):\n    key = os.environ[\"ERP_KEY\"]             # secret env se\n    r = requests.get(f\"{API}/sales?y={year}\", headers={\"k\": key})\n    return r.json()\ndef margin(rev, cost):\n    return rev * 0.18 - cost                # TODO: float money?\ndef main():\n    for y in range(2019, 2026):\n        df = pd.DataFrame(pull(y))\n        df.to_csv(\"C:/Users/ravi/out_%d.csv\" % y)   # personal path\n'''\n\ntree = ast.parse(LEGACY)\nfuncs, imports, env = [], set(), []\nfor node in ast.walk(tree):\n    if isinstance(node, ast.FunctionDef):\n        funcs.append(node.name)\n    elif isinstance(node, ast.Import):\n        imports |= {a.name for a in node.names}\n    elif isinstance(node, ast.Subscript) and \"environ\" in ast.dump(node):\n        env.append(ast.literal_eval(node.slice))\n\nprint(\"Functions :\", funcs)\nprint(\"Imports   :\", sorted(imports))\nprint(\"Env vars  :\", env)\n\n# Risk scan: \"one person pe depend\" wale signals\nrisks = {\n    \"hard-coded user path\": r\"C:/Users/\\w+\",\n    \"TODO/FIXME\": r\"TODO|FIXME\",\n    \"float literal (money?)\": r\"\\d+\\.\\d+\",\n}\nfor name, pat in risks.items():\n    for i, line in enumerate(LEGACY.splitlines(), 1):\n        if re.search(pat, line):\n            print(f\"RISK {name} @ line {i}: {line.strip()[:45]}\")",
+ "runnable": true,
+ "output": "Functions : ['pull', 'margin', 'main']\nImports   : ['os', 'pandas', 'requests']\nEnv vars  : ['ERP_KEY']\nRISK hard-coded user path @ line 13: df.to_csv(\"C:/Users/ravi/out_%d.csv\" % y)   #\nRISK TODO/FIXME @ line 9: return rev * 0.18 - cost                # TOD\nRISK float literal (money?) @ line 9: return rev * 0.18 - cost                # TOD",
+ "exercise": {
+  "task": "Ek chhoti source string mein har function ke andar jo dusre functions call hote hain unka dict banao (call map). Legacy code mein 'kaun kisko bulata hai' samajhne ke kaam aata hai.",
+  "hint": "ast.parse(src).body mein FunctionDef nodes lo, phir har function mein ast.walk se ast.Call dhoondo aur c.func.id padho.",
+  "solution": "import re\ndef check_numbers(summary, allowed):\n    return sorted(set(re.findall(r\"\\d+\", summary)) - set(allowed))\nprint(check_numbers(\"Asha 12 min, 99% acc\", [\"12\", \"98\"]))"
+ },
+ "quiz": [
+  {
+   "q": "Legacy script milne par sabse pehle kya karna chahiye?",
+   "options": [
+    "Seedha production pe chala dena",
+    "Pehle code ka map banana: functions, imports, env vars, paths",
+    "Poora rewrite karna",
+    "Sab TODO delete karna"
+   ],
+   "answer": 1,
+   "why": "Pehle samjho, phir badlo; map banane se risk dikhte hain."
+  },
+  {
+   "q": "Python ka kaunsa module code ko tree mein todkar functions aur imports nikalne deta hai?",
+   "options": [
+    "re",
+    "os",
+    "ast",
+    "json"
+   ],
+   "answer": 2,
+   "why": "ast.parse source ko syntax tree banata hai, JS ke Babel parser jaisa."
+  },
+  {
+   "q": "'C:/Users/ravi/out.csv' jaisa path legacy code mein kya darshata hai?",
+   "options": [
+    "Achhi practice",
+    "Ek insaan pe dependency ka risk",
+    "Docker ka setting",
+    "Decimal ka use"
+   ],
+   "answer": 1,
+   "why": "Personal path matlab script sirf us bande ki machine pe chalti hai."
+  }
+ ],
+ "takeaway": "Pehle hafte mein access maango, sawal likho, legacy code ka map banao, aur risks ki list ke saath ek chhota safe PR do."
+}

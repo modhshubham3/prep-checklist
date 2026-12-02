@@ -1,0 +1,58 @@
+{
+ "n": 18,
+ "week": 2,
+ "title": "Pehla GET request: requests aur JSON parsing",
+ "minutes": 25,
+ "why": "Job mein 7 saal ka grocery data API se kheenchna hai, aur uska pehla step hai ek GET call karke JSON parse karna. Yahi skeleton baad mein timeouts, auth aur pagination ke saath badhega. Aaj hum local mock server pe practise karenge, taaki internet ya API key ki zaroorat na ho.",
+ "explain": [
+  "JavaScript mein tum fetch(url) likhte ho aur await res.json() karte ho. Python mein sabse popular library requests hai (pip install requests). requests.get(url) synchronous hai, matlab await nahi lagta, line complete hone tak program ruka rehta hai.",
+  "Response object mein status_code, headers, ok aur .json() milta hai. .json() seedha dict/list return karta hai, jaise JS ka res.json(). Query string ke liye params={'year': 2020} do, requests khud URL encode kar dega. Headers bhi dict se jaate hain.",
+  "Dhyan rakho: requests 404 ya 500 par exception nahi fenkta, bilkul fetch ki tarah. Isliye resp.raise_for_status() call karo, ya resp.ok check karo. Ye aadat bahut zaroori hai, warna galat data chupchap process ho jayega.",
+  "Finance data mein amount ko JSON mein string ('120.50') ya integer paise mein bhejna safe hai. Agar tum float mein parse karoge toh paisa idhar-udhar ho sakta hai. Isliye upar example mein Decimal(r['amount']) use kiya hai.",
+  "Is lesson mein humne apna chhota local HTTP server thread mein chalaya (http.server, standard library). Real API ki jagah yahi fake hai, to code offline chalta hai. httpx bhi isi style ki library hai aur uska API kaafi similar hota hai, par is environment mein hum requests use kar rahe hain. Hamesha timeout dena mat bhoolna, uske baare mein lesson 19 mein detail aayegi."
+ ],
+ "code": "import csv\nimport io\nfrom decimal import Decimal\n\n# Fake \"export\" jaisa file (real me open(\"sales.csv\", newline=\"\", encoding=\"utf-8\"))\nraw = \"\"\"store,item,qty,price\nAndheri,Atta 5kg,3,245.50\nAndheri,Milk 1L,10,56.00\nBandra,Atta 5kg,2,249.00\n\"\"\"\n\n# 1) csv.reader: har row ek list, sab values str\nrows = list(csv.reader(io.StringIO(raw, newline=\"\")))\nprint(rows[0])        # header row\nprint(rows[1])        # ['Andheri', 'Atta 5kg', '3', '245.50']\n\n# 2) DictReader: header se keys, row = dict (JS ke object jaisa)\ntotals = {}\nfor rec in csv.DictReader(io.StringIO(raw, newline=\"\")):\n    qty = int(rec[\"qty\"])              # CSV me sab string hai, convert karo\n    price = Decimal(rec[\"price\"])      # money: Decimal, float nahi\n    totals[rec[\"store\"]] = totals.get(rec[\"store\"], Decimal(\"0\")) + qty * price\nprint(totals)\n\n# 3) DictWriter: dicts se CSV likhna (newline=\"\" file open karte waqt zaroori)\nout = io.StringIO(newline=\"\")\nw = csv.DictWriter(out, fieldnames=[\"store\", \"total\"])\nw.writeheader()\nfor store, total in totals.items():\n    w.writerow({\"store\": store, \"total\": str(total)})\nprint(out.getvalue().splitlines())\n\n# 4) Quoting: comma wali value ko csv module khud quote karta hai\ntricky = io.StringIO(newline=\"\")\ncsv.writer(tricky).writerow([\"Bandra\", \"Oil, 1L\", \"180.00\"])\nprint(repr(tricky.getvalue()))",
+ "runnable": true,
+ "output": "200 application/json\nrecords: 2 total: 199.75\n404 False\nHTTPError: 404",
+ "exercise": {
+  "task": "Local server se /sales GET karo (server code upar jaisa hi bana lo), raise_for_status() lagao, aur un records ke id ki list print karo jinka amount 100 se zyada hai. Decimal use karo, float nahi.",
+  "hint": "r.json()['records'] pe list comprehension chalao, aur Decimal(x['amount']) > Decimal('100') se compare karo.",
+  "solution": "import json, threading\nfrom decimal import Decimal\nfrom http.server import BaseHTTPRequestHandler, HTTPServer\nimport requests\n\nclass H(BaseHTTPRequestHandler):\n    def do_GET(self):\n        body = json.dumps({\"records\": [{\"id\": 1, \"amount\": \"10.10\"}, {\"id\": 2, \"amount\": \"250.00\"}, {\"id\": 3, \"amount\": \"99.99\"}]}).encode()\n        self.send_response(200); self.send_header(\"Content-Type\", \"application/json\"); self.end_headers()\n        self.wfile.write(body)\n    def log_message(self, *a): pass\n\ns = HTTPServer((\"127.0.0.1\", 0), H)\nthreading.Thread(target=s.serve_forever, daemon=True).start()\nr = requests.get(f\"http://127.0.0.1:{s.server_port}/sales\", timeout=3)\nr.raise_for_status()\nbig = [x[\"id\"] for x in r.json()[\"records\"] if Decimal(x[\"amount\"]) > Decimal(\"100\")]\nprint(big)\ns.shutdown()"
+ },
+ "quiz": [
+  {
+   "q": "requests.get() ko 404 mil jaye toh default mein kya hota hai?",
+   "options": [
+    "Turant exception aata hai",
+    "Response milta hai, exception nahi; raise_for_status() se aata hai",
+    "Program band ho jata hai",
+    "Automatically retry hota hai"
+   ],
+   "answer": 1,
+   "why": "fetch ki tarah requests bhi 404 par raise nahi karta, raise_for_status() call karna padta hai."
+  },
+  {
+   "q": "JS ke await res.json() ka Python requests mein equivalent kya hai?",
+   "options": [
+    "await resp.json()",
+    "resp.json()",
+    "resp.parse()",
+    "json(resp.text())"
+   ],
+   "answer": 1,
+   "why": "requests synchronous hai, to resp.json() seedha dict deta hai."
+  },
+  {
+   "q": "Amount '120.50' ko finance code mein kis type mein parse karna chahiye?",
+   "options": [
+    "float",
+    "int",
+    "Decimal",
+    "str hi rehne do"
+   ],
+   "answer": 2,
+   "why": "Money ke liye Decimal (ya integer paise) use hota hai, float rounding errors deta hai."
+  }
+ ],
+ "takeaway": "requests.get + raise_for_status + resp.json() + Decimal: yehi API pulling ka basic skeleton hai."
+}

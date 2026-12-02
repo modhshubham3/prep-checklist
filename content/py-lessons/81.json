@@ -1,0 +1,58 @@
+{
+ "n": 81,
+ "week": 6,
+ "title": "LLM errors, retries, rate limits",
+ "minutes": 25,
+ "why": "Job mein 7 saal ke records LLM se classify honge, hazaron calls. Beech mein 429 (rate limit) ya 5xx aana normal hai. Retry logic na ho to poori batch raat ko beech mein mar jayegi aur 'script ek bande pe depend hai' wali problem aur badhegi.",
+ "explain": [
+  "LLM API ek network service hai, to fail hoti hai. Teen tarah ke errors yaad rakho: 429 rate limit (bahut fast calls bheji), 5xx server error (unki taraf ki temporary dikkat), aur 4xx jaise bad request (tumhari galti, jaise prompt bahut lamba). Pehle do retry karne layak hain, teesra nahi.",
+  "Retry ka simple rule: fail hua to thoda ruko, phir dobara try karo, aur har baar zyada ruko. Isko exponential backoff kehte hain: 0.5s, 1s, 2s... Ye JS mein bhi wahi hai: try/catch ke andar for loop aur await sleep(ms). Python mein try/except aur time.sleep.",
+  "Agar server Retry-After header bheje (429 mein aksar hota hai), to apna guess mat lagao, wahi seconds ruko. Production mein backoff mein thoda random jitter bhi jodte hain taaki sab workers ek saath dobara na takraye. Header exact kis naam se milta hai ye tumhare SDK/provider ke docs mein check karna.",
+  "Hamesha max_tries rakho. Infinite retry se script atak jaati hai aur bill/limit aur kharab hoti hai. Limit ke baad error upar uthao ya record ko 'failed' mark karke aage badho, taaki batch ek record pe ruk na jaye.",
+  "Testing ke liye real API ki zarurat nahi: FakeLLM jo pehle se likhe errors fek de. Neeche sleep ko parameter banaya hai, isliye test turant chalta hai (fake sleep) aur real code mein time.sleep pass hota hai. Real SDKs mein aksar built-in retries hote hain, unka setting docs mein dekho, double retry mat karo."
+ ],
+ "code": "# Runbook ko data se generate karo aur lint karo: har step me command + expected result + rollback ho\nfrom decimal import Decimal\n\nrunbook = {\n    \"title\": \"Nightly sales pull fail ho gaya\",\n    \"owner\": \"finance-automation team\",\n    \"when\": \"Alert: nightly_pull exit code != 0\",\n    \"steps\": [\n        {\"do\": \"Last log dekho\", \"cmd\": \"tail -n 50 logs/nightly.log\",\n         \"expect\": \"Error line milegi (timeout ya 401)\", \"rollback\": \"\"},\n        {\"do\": \"Sirf fail hui date dobara chalao\", \"cmd\": \"python pull.py --date 2026-12-01\",\n         \"expect\": \"rows_loaded > 0\", \"rollback\": \"python pull.py --undo 2026-12-01\"},\n    ],\n}\n\nREQUIRED = [\"title\", \"owner\", \"when\", \"steps\"]\n\ndef lint(rb):\n    problems = []\n    for key in REQUIRED:\n        if not rb.get(key):\n            problems.append(f\"missing section: {key}\")\n    for i, s in enumerate(rb.get(\"steps\", []), 1):\n        for k in (\"cmd\", \"expect\"):\n            if not s.get(k):\n                problems.append(f\"step {i}: '{k}' khali hai\")\n    return problems\n\ndef render(rb):\n    lines = [f\"# Runbook: {rb['title']}\", f\"Owner: {rb['owner']}\", f\"Trigger: {rb['when']}\", \"\"]\n    for i, s in enumerate(rb[\"steps\"], 1):\n        lines.append(f\"{i}. {s['do']}\")\n        lines.append(f\"   - Run: `{s['cmd']}`\")\n        lines.append(f\"   - Expect: {s['expect']}\")\n        if s[\"rollback\"]:\n            lines.append(f\"   - Rollback: `{s['rollback']}`\")\n    return \"\\n\".join(lines)\n\nprint(\"problems:\", lint(runbook))\nprint(render(runbook))\n\n# Bad runbook: ek step me expected result nahi\nbad = {\"title\": \"x\", \"owner\": \"\", \"when\": \"alert\", \"steps\": [{\"do\": \"run\", \"cmd\": \"make go\", \"expect\": \"\"}]}\nprint(\"bad problems:\", lint(bad))\n\n# Money example: runbook me amount paise (int) me likho, float me nahi\ntotal_paise = 125050 + 4999\nprint(\"Expected total:\", Decimal(total_paise) / 100, \"INR\")\n",
+ "runnable": true,
+ "output": "try 1 failed (ServerError), wait 0.5s\ntry 2 failed (RateLimitError), wait 3s\ncategory=GROCERY for: Rs 450 Big Bazaar\ntotal calls: 3\nno retry, calls = 1 | prompt too long\ngave up after 3 calls",
+ "exercise": {
+  "task": "backoff_delay(attempt, base=0.5, cap=8) function likho jo 'full jitter' return kare: 0 aur min(cap, base*2**(attempt-1)) ke beech ka random float. Check karo ki attempt 1 se 7 tak delay kabhi 8 se zyada nahi.",
+  "hint": "random.uniform(0, upper) use karo, upper = min(cap, base * 2 ** (attempt - 1)).",
+  "solution": "def lint_rollback(rb):\n    # Jis step me cmd \"delete\" ya \"load\" hai, uska rollback hona chahiye\n    out = []\n    for i, s in enumerate(rb[\"steps\"], 1):\n        if any(w in s[\"cmd\"] for w in (\"delete\", \"load\", \"pull\")) and not s.get(\"rollback\"):\n            out.append(f\"step {i}: rollback missing\")\n    return out\nrb = {\"steps\": [{\"cmd\": \"python pull.py\", \"rollback\": \"\"}, {\"cmd\": \"ls\", \"rollback\": \"\"}]}\nprint(lint_rollback(rb))\n"
+ },
+ "quiz": [
+  {
+   "q": "Kaun sa error retry karna chahiye?",
+   "options": [
+    "400 bad request (prompt too long)",
+    "429 rate limit",
+    "Apne code ka TypeError",
+    "Invalid JSON jo tumne khud bheja"
+   ],
+   "answer": 1,
+   "why": "429 temporary hai; baaki hamari galti hain, retry se theek nahi honge."
+  },
+  {
+   "q": "Server Retry-After 3 seconds bataye to kya karna chahiye?",
+   "options": [
+    "0.5s ruk ke retry",
+    "Seedha 3 seconds (server ka bataya) ruko",
+    "Retry band kar do",
+    "Bina ruke 10 baar try karo"
+   ],
+   "answer": 1,
+   "why": "Server ka diya wait time apne guess se behtar hai."
+  },
+  {
+   "q": "max_tries kyun zaruri hai?",
+   "options": [
+    "Python mandatory maangta hai",
+    "Infinite retry script ko atka deta hai",
+    "Isse API fast ho jati hai",
+    "Isse jitter lagta hai"
+   ],
+   "answer": 1,
+   "why": "Limit ke baad error uthao ya record fail mark karo, batch na ruke."
+  }
+ ],
+ "takeaway": "Temporary errors (429/5xx) pe backoff ke saath limited retry, 4xx pe turant fail, aur sleep ko inject karo taaki test tez rahe."
+}

@@ -1,0 +1,58 @@
+{
+ "n": 10,
+ "week": 1,
+ "title": "Files with pathlib aur with open",
+ "minutes": 25,
+ "why": "Is job mein 7 saal ka grocery data files mein save aur read hoga (raw API responses, CSV, logs). pathlib aur with open sahi aate hon toh script kisi ek bande par depend nahi karegi, koi bhi folder structure samajh sakta hai.",
+ "explain": [
+  "JS mein tum fs.readFileSync aur path.join use karte ho. Python mein pathlib.Path ek object hai jo path ko represent karta hai: Path('data') / 'raw' / 'a.csv'. Yahan '/' operator path jodta hai, aur Windows/Linux dono par sahi chalta hai.",
+  "Path ke methods: .exists(), .mkdir(parents=True, exist_ok=True) (mkdir -p jaisa), .glob('*.csv') (files dhundna), .name, .stem, .suffix, .read_text(), .write_text(). Chhoti files ke liye read_text/write_text kaafi hain.",
+  "with open(path, 'w', encoding='utf-8') as fh: ... ek context manager hai. Block khatam hote hi file apne aap close ho jaati hai, error aaye tab bhi (JS ke try/finally + close jaisa, par automatic). Mode: 'r' read, 'w' write (purana content mita deta hai), 'a' append.",
+  "Badi file ho (7 saal ka data) toh poori file memory mein mat laao. 'for line in fh' line-by-line padhta hai, memory kam lagti hai. Hamesha encoding='utf-8' likho, warna machine ke default par depend karoge.",
+  "Missing file par FileNotFoundError aata hai; ise try/except se pakad sakte ho (exceptions ka lesson aage aayega). Paisa hamesha integer paise mein rakho, float mein nahi."
+ ],
+ "code": "from pathlib import Path\nimport tempfile\n\n# Temp folder, taaki real data na chhede\nbase = Path(tempfile.mkdtemp()) / \"data\" / \"raw\"\nbase.mkdir(parents=True, exist_ok=True)   # mkdir -p jaisa\n\n# \"/\" operator se path jodte hain (path.join ki zaroorat nahi)\nf = base / \"sales_2024.csv\"\nprint(f.name, f.stem, f.suffix)           # name, stem, extension\n\n# Write: with block khatam hote hi file auto-close\nwith open(f, \"w\", encoding=\"utf-8\") as fh:\n    fh.write(\"store,amount_paise\\n\")\n    fh.write(\"Pune,125050\\n\")\n    fh.write(\"Delhi,98000\\n\")\n\n# Path ka shortcut: read_text / write_text\nPath(base / \"note.txt\").write_text(\"hello\\n\", encoding=\"utf-8\")\n\n# Read: line by line (memory-friendly, badi file par bhi chalega)\ntotal = 0\nwith open(f, encoding=\"utf-8\") as fh:\n    header = next(fh).strip()\n    for line in fh:\n        store, amt = line.strip().split(\",\")\n        total += int(amt)                 # integer paise, float nahi\nprint(header, \"| total paise:\", total)\n\n# Append mode: purani file mein jodna\nwith open(f, \"a\", encoding=\"utf-8\") as fh:\n    fh.write(\"Goa,1000\\n\")\n\n# Folder listing: glob se files dhundo\nfor p in sorted(base.glob(\"*.csv\")):\n    print(p.name, p.stat().st_size, \"bytes\")\nprint(f.exists(), (base / \"nope.csv\").exists())\n\n# Missing file par error\ntry:\n    open(base / \"nope.csv\")\nexcept FileNotFoundError as e:\n    print(\"FileNotFoundError:\", type(e).__name__)\n",
+ "runnable": true,
+ "output": "sales_2024.csv sales_2024 .csv\nstore,amount_paise | total paise: 223050\nsales_2024.csv 52 bytes\nTrue False\nFileNotFoundError: FileNotFoundError",
+ "exercise": {
+  "task": "Ek temp folder mein 2 .log files aur 1 .txt file banao. Har .log file mein jin lines ka start 'ERROR' se hota hai unko gino aur total print karo (sirf .log files padho).",
+  "hint": "Path.glob('*.log') se files lo, har ek ko with open se kholo, aur sum(1 for line in fh if line.startswith('ERROR')) use karo.",
+  "solution": "from pathlib import Path\nimport tempfile\nd = Path(tempfile.mkdtemp())\nfor n in (\"a.log\", \"b.log\"):\n    (d / n).write_text(\"ok\\nERROR x\\nok\\nERROR y\\n\")\n(d / \"c.txt\").write_text(\"ERROR z\\n\")\ncount = 0\nfor p in d.glob(\"*.log\"):\n    with open(p, encoding=\"utf-8\") as fh:\n        count += sum(1 for line in fh if line.startswith(\"ERROR\"))\nprint(count)\n"
+ },
+ "quiz": [
+  {
+   "q": "Path('data') / 'raw' / 'a.csv' mein '/' kya karta hai?",
+   "options": [
+    "Divide karta hai",
+    "Path ke hisse jodta hai",
+    "Folder delete karta hai",
+    "Sirf string banata hai jo kaam nahi karta"
+   ],
+   "answer": 1,
+   "why": "Path object ka / operator path join karta hai, OS-safe."
+  },
+  {
+   "q": "with open(...) as fh: ka main fayda kya hai?",
+   "options": [
+    "File ko fast banata hai",
+    "Block ke baad file auto-close hoti hai",
+    "File ko encrypt karta hai",
+    "File ko read-only bana deta hai"
+   ],
+   "answer": 1,
+   "why": "Context manager error aaye tab bhi file close kar deta hai."
+  },
+  {
+   "q": "Mode 'w' se existing file kholne par kya hota hai?",
+   "options": [
+    "Content end mein jud jaata hai",
+    "Error aata hai",
+    "Purana content mit jaata hai",
+    "File sirf read hoti hai"
+   ],
+   "answer": 2,
+   "why": "'w' truncate karta hai; jodne ke liye 'a' use karo."
+  }
+ ],
+ "takeaway": "Path se paths jodo, with open se files kholo, utf-8 likho, aur badi files line-by-line padho."
+}

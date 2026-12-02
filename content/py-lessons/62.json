@@ -1,0 +1,58 @@
+{
+ "n": 62,
+ "week": 4,
+ "title": "Testing pandas code",
+ "minutes": 25,
+ "why": "Tumhara kaam 7 saal ke grocery records par profitability aur employee matrix nikalna hai. Agar calculation galat nikli to paisa aur decisions galat honge. Tests likhoge to 'script ek bande par depend karti hai' wali problem bhi kam hogi, kyunki koi bhi change karke test chala ke verify kar sakta hai.",
+ "explain": [
+  "JavaScript mein tum Jest ya Vitest use karte ho. Python mein pytest wahi role nikalta hai. Test file mein test_ se shuru hone wale functions likhte ho, aur pytest unhe khud dhoondh ke chala deta hai. Plain assert hi kaafi hai, expect().toBe() jaisa kuch alag nahi chahiye.",
+  "pandas ke liye 'assert a == b' DataFrame ya Series par seedha kaam nahi karta, kyunki comparison element-wise hota hai aur result bhi ek Series hota hai. Iske liye pandas ka pd.testing.assert_series_equal aur pd.testing.assert_frame_equal hai. Ye values ke saath dtype, index aur column name bhi check karte hain, aur fail hone par bata dete hain kahan difference hai.",
+  "Chhote, haath se banaye DataFrame se test karo (2-3 rows), 7 saal ka real data nahi. Expected answer tum khud calculator se nikal ke likho. Edge cases bhi daalo: empty DataFrame, missing values, negative profit. Finance mein paise ko integer paise mein rakho, float nahi, warna tests mein bhi rounding ka jhanjhat aayega.",
+  "Function ke andar input DataFrame ko modify mat karo, pehle .copy() lo. Test mein check kar sakte ho ki original columns badle nahi. Ye bug JS ke mutable object jaisa hi hai, aur pandas mein silently data bigaad deta hai.",
+  "Real project mein ye sab tests/ folder mein rakho aur terminal mein 'pytest' chalao. Baad mein GitHub Actions mein bhi yahi command chalegi, to har push par calculation auto-check hogi. Exact pytest flags ke liye apne installed version ka docs dekh lena."
+ ],
+ "code": "import pandas as pd\n\ndef add_profit(df):\n    # Money paise (integer) mein: float se rounding errors aate hain\n    out = df.copy()  # input ko mutate nahi karte\n    out[\"profit_paise\"] = out[\"sales_paise\"] - out[\"cost_paise\"]\n    return out\n\n# pytest mein ye test_ functions hote hain; yahan seedha call kar rahe hain\ndef test_add_profit():\n    df = pd.DataFrame({\"sales_paise\": [1000, 500], \"cost_paise\": [700, 600]})\n    got = add_profit(df)\n    expected = pd.Series([300, -100], name=\"profit_paise\")\n    # assert_series_equal: values, dtype, name sab check karta hai\n    pd.testing.assert_series_equal(got[\"profit_paise\"], expected)\n    assert \"profit_paise\" not in df.columns  # original safe hai\n\ndef test_empty():\n    df = pd.DataFrame({\"sales_paise\": [], \"cost_paise\": []}, dtype=\"int64\")\n    assert len(add_profit(df)) == 0  # edge case: empty data\n\ntest_add_profit()\ntest_empty()\nprint(\"tests passed\")\n\n# Galat result aaye to kya hota hai\nbad = pd.DataFrame({\"profit_paise\": [300, -99]})\ntry:\n    pd.testing.assert_series_equal(bad[\"profit_paise\"], pd.Series([300, -100], name=\"profit_paise\"))\nexcept AssertionError as e:\n    print(\"mismatch caught:\", type(e).__name__)\n",
+ "runnable": true,
+ "output": "tests passed\nmismatch caught: AssertionError",
+ "exercise": {
+  "task": "margin_flag(df) likho jo ek naya boolean column 'loss' add kare (True jab sales_paise < cost_paise). Input df mutate na ho. assert_series_equal se test karo.",
+  "hint": "df.copy() lo, phir out['loss'] = out['sales_paise'] < out['cost_paise']. Expected pd.Series([False, True], name='loss') hoga.",
+  "solution": "import pandas as pd\n\ndef margin_flag(df):\n    out = df.copy()\n    out[\"loss\"] = out[\"sales_paise\"] < out[\"cost_paise\"]\n    return out\n\ndf = pd.DataFrame({\"sales_paise\": [1000, 500], \"cost_paise\": [700, 600]})\ngot = margin_flag(df)\npd.testing.assert_series_equal(got[\"loss\"], pd.Series([False, True], name=\"loss\"))\nassert \"loss\" not in df.columns\nprint(\"ok\")\n"
+ },
+ "quiz": [
+  {
+   "q": "Do DataFrame/Series ko tests mein compare karne ka sahi tareeka kaunsa hai?",
+   "options": [
+    "assert df1 == df2",
+    "pd.testing.assert_frame_equal / assert_series_equal",
+    "print karke aankh se dekhna",
+    "len() compare karna"
+   ],
+   "answer": 1,
+   "why": "Ye values ke saath dtype, index aur name bhi check karta hai."
+  },
+  {
+   "q": "Function ke andar df.copy() kyun lete hain?",
+   "options": [
+    "Taaki code tez chale",
+    "Taaki input DataFrame mutate na ho",
+    "Taaki dtype badal jaye",
+    "Taaki pytest chale"
+   ],
+   "answer": 1,
+   "why": "Copy na lo to caller ka original data silently badal sakta hai."
+  },
+  {
+   "q": "Test data kaisa rakhna chahiye?",
+   "options": [
+    "Poore 7 saal ka real data",
+    "Chhota haath se banaya DataFrame jiska expected answer pata ho",
+    "Random float values",
+    "Production database se live data"
+   ],
+   "answer": 1,
+   "why": "Chhota data tez hai aur expected result tum khud verify kar sakte ho."
+  }
+ ],
+ "takeaway": "pandas code ko chhote DataFrame par assert_frame_equal/assert_series_equal se test karo, edge cases ke saath."
+}

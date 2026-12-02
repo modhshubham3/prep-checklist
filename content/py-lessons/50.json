@@ -1,0 +1,58 @@
+{
+ "n": 50,
+ "week": 4,
+ "title": "sqlite3 basics",
+ "minutes": 25,
+ "why": "Job mein 7 saal ka data aur employee performance matrix store karna hai. sqlite3 Python ke saath built-in aata hai, koi server install nahi chahiye. Ek chhoti .db file se tum prototype aur local reports bana sakte ho, aur script ek insaan ke laptop pe nahi atkegi.",
+ "explain": [
+  "sqlite3 ek database hai jo ek single file (ya memory) mein rehta hai. Python ki standard library mein built-in hai, to pip install nahi. JS mein jaise better-sqlite3 use karte ho, waise hi yahan `import sqlite3`.",
+  "Flow: sqlite3.connect() se connection lo, conn.execute() se SQL chalao, aur result rows pe loop karo. Path ki jagah \":memory:\" doge to database sirf RAM mein banta hai, testing ke liye perfect. Real use mein file path doge, jaise \"store.db\".",
+  "Hamesha `?` placeholders use karo aur values alag tuple mein do. f-string se SQL banana SQL injection ka darwaza hai, bilkul jaise JS mein template string se query banana. executemany() se ek saath bahut rows insert hoti hain.",
+  "`with conn:` ek transaction banata hai: andar sab theek chala to commit, exception aaya to rollback. Dhyan rahe, yeh connection close nahi karta, close alag se karna padta hai. Finance data mein yeh important hai, aadhi-adhuri writes nahi chahiye.",
+  "conn.row_factory = sqlite3.Row set karo to row ko r['store'] jaise naam se access kar sakte ho, tuple index yaad rakhne ki zarurat nahi. Paisa integer paise mein store kiya hai (amount_paise), float mein nahi, aur sirf display ke time Decimal se rupees banaya."
+ ],
+ "code": "import sqlite3\nfrom decimal import Decimal\n\n# In-memory database: file ki jagah \":memory:\" (real use mein \"store.db\")\nconn = sqlite3.connect(\":memory:\")\nconn.row_factory = sqlite3.Row          # rows ko dict jaisa access karo\n\nconn.execute(\"\"\"CREATE TABLE sales (\n    id INTEGER PRIMARY KEY,\n    store TEXT NOT NULL,\n    item TEXT NOT NULL,\n    amount_paise INTEGER NOT NULL      -- money integer paise mein, float nahi\n)\"\"\")\n\nrows = [\n    (\"Pune\", \"Atta\", 45050),\n    (\"Pune\", \"Rice\", 120000),\n    (\"Mumbai\", \"Atta\", 90100),\n    (\"Mumbai\", \"Oil\", 30075),\n]\n# ? placeholders: SQL injection se bachata hai, f-string kabhi nahi\nwith conn:                               # transaction: success pe commit, error pe rollback\n    conn.executemany(\"INSERT INTO sales (store, item, amount_paise) VALUES (?, ?, ?)\", rows)\n\n# GROUP BY: store-wise total\nfor r in conn.execute(\n    \"SELECT store, COUNT(*) AS n, SUM(amount_paise) AS total \"\n    \"FROM sales GROUP BY store ORDER BY total DESC\"\n):\n    rupees = Decimal(r[\"total\"]) / 100   # display ke liye Decimal\n    print(f\"{r['store']}: {r['n']} sales, Rs {rupees:.2f}\")\n\n# Parameterised filter\nbig = conn.execute(\"SELECT item FROM sales WHERE amount_paise > ?\", (50000,)).fetchall()\nprint([b[\"item\"] for b in big])\nconn.close()",
+ "runnable": true,
+ "output": "Pune: 2 sales, Rs 1650.50\nMumbai: 2 sales, Rs 1201.75\n['Rice', 'Atta']",
+ "exercise": {
+  "task": "In-memory table emp(name, tasks) banao, 3 rows insert karo (Asha 12, Ravi 7, Mina 20), aur ek ? placeholder use karke woh naam print karo jinke tasks >= 10 hain, name ke order mein.",
+  "hint": "conn.execute('SELECT name FROM emp WHERE tasks >= ? ORDER BY name', (min_tasks,)).fetchall()",
+  "solution": "import sqlite3\nconn = sqlite3.connect(\":memory:\")\nconn.execute(\"CREATE TABLE emp (name TEXT, tasks INTEGER)\")\nwith conn:\n    conn.executemany(\"INSERT INTO emp VALUES (?, ?)\", [(\"Asha\", 12), (\"Ravi\", 7), (\"Mina\", 20)])\nmin_tasks = 10\nprint(conn.execute(\"SELECT name FROM emp WHERE tasks >= ? ORDER BY name\", (min_tasks,)).fetchall())"
+ },
+ "quiz": [
+  {
+   "q": "SQL query mein user ki value daalne ka safe tareeka kaunsa hai?",
+   "options": [
+    "f-string se query mein jodna",
+    "? placeholder aur alag tuple",
+    "String concatenation with +",
+    "Value ko print karke copy karna"
+   ],
+   "answer": 1,
+   "why": "? placeholders se sqlite value ko data maanta hai, SQL code nahi, isliye injection nahi hota."
+  },
+  {
+   "q": "connect(\":memory:\") karne par kya hota hai?",
+   "options": [
+    "Database internet pe banta hai",
+    "Database sirf RAM mein banta hai, file nahi banti",
+    "Database read-only hota hai",
+    "Database permanent save hota hai"
+   ],
+   "answer": 1,
+   "why": "\":memory:\" ka matlab temporary in-RAM database, testing ke liye useful."
+  },
+  {
+   "q": "Is lesson mein paisa kaise store kiya gaya?",
+   "options": [
+    "float rupees mein",
+    "string mein",
+    "integer paise mein",
+    "Decimal ko seedha TEXT"
+   ],
+   "answer": 2,
+   "why": "amount_paise INTEGER column use hua, taaki float rounding errors na aayein."
+  }
+ ],
+ "takeaway": "sqlite3 built-in hai: connect, ? placeholders, with conn: transaction, aur paisa integer paise mein."
+}

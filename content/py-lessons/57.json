@@ -1,0 +1,58 @@
+{
+ "n": 57,
+ "week": 4,
+ "title": "pytest basics",
+ "minutes": 25,
+ "why": "Job mein 7 saal ka financial data aur profitability calculations hain, ek galat formula = galat paisa. Tests likhoge toh 'script ek bande par depend karti hai' wali problem kam hogi, kyunki koi bhi change karke pytest chala ke check kar sakta hai.",
+ "explain": [
+  "pytest Python ka sabse popular testing tool hai (JS mein Jest/Vitest jaisa). Install: pip install pytest. Koi class ya boilerplate nahi chahiye, bas normal functions likho.",
+  "Rules simple hain: file ka naam test_*.py ya *_test.py rakho, aur function ka naam test_ se start karo. pytest in sab ko khud dhundh ke chalata hai (discovery). Is lesson mein demo ke liye hum ek hi file mein code aur tests rakh ke pytest.main() se chala rahe hain; real project mein tests alag test_*.py file mein hote hain.",
+  "Assertion ke liye plain `assert` use hota hai, JS ke expect(x).toBe(y) ki jagah. Fail hone par pytest dono values dikhata hai, toh debug easy hota hai. Exception check karne ke liye `with pytest.raises(ValueError):` use karo, JS ke expect(fn).toThrow() jaisa.",
+  "Terminal par `pytest` ya `pytest -q` chalao. Output mein '.' ka matlab pass, 'F' ka matlab fail. Last line mein summary aati hai, jaise '3 passed'. Exit code 0 matlab sab pass; CI (GitHub Actions) isi exit code se build pass/fail decide karta hai. Time wali line (in 0.01s) har run mein thodi alag aa sakti hai.",
+  "Finance code mein hamesha integer paise ya Decimal use karo, float nahi. Test mein bhi Decimal('20.00') se compare karo. Ek tip: ek test ek hi cheez check kare, aur edge cases (loss, zero revenue) ke liye alag test likho."
+ ],
+ "code": "# calc.py -- finance helper (paise = integer, never float)\nfrom decimal import Decimal\n\ndef margin_pct(revenue_paise, cost_paise):\n    \"\"\"Profit margin in percent, as Decimal. Revenue 0 -> ValueError.\"\"\"\n    if revenue_paise == 0:\n        raise ValueError(\"revenue is zero\")\n    profit = revenue_paise - cost_paise\n    return (Decimal(profit) * 100 / Decimal(revenue_paise)).quantize(Decimal(\"0.01\"))\n\n# ---- tests: pytest finds functions named test_* ----\nimport pytest\n\ndef test_margin_normal():\n    # plain assert, no assertEqual needed (JS: expect(x).toBe(y))\n    assert margin_pct(10000, 8000) == Decimal(\"20.00\")\n\ndef test_margin_loss():\n    assert margin_pct(10000, 12500) == Decimal(\"-25.00\")\n\ndef test_zero_revenue_raises():\n    # JS: expect(() => fn()).toThrow()\n    with pytest.raises(ValueError):\n        margin_pct(0, 100)\n\nif __name__ == \"__main__\":\n    # run pytest programmatically on this same file\n    import sys\n    sys.exit(pytest.main([__file__, \"-q\", \"--no-header\", \"-p\", \"no:cacheprovider\"]))\n",
+ "runnable": true,
+ "output": "...                                                                      [100%]\n3 passed in 0.01s",
+ "exercise": {
+  "task": "Ek function total_paise(items) likho jo integer paise ki list ka sum return kare. Uske liye 2 pytest tests likho: ek normal list ke liye aur ek empty list ke liye (result 0). Phir pytest chalao.",
+  "hint": "def test_... naam rakho, andar plain assert use karo. Python ka built-in sum([]) 0 deta hai.",
+  "solution": "import pytest\n\ndef total_paise(items):\n    return sum(items)\n\ndef test_total():\n    assert total_paise([100, 250, 50]) == 400\n\ndef test_empty():\n    assert total_paise([]) == 0\n\nif __name__ == \"__main__\":\n    import sys\n    sys.exit(pytest.main([__file__, \"-q\", \"--no-header\", \"-p\", \"no:cacheprovider\"]))\n"
+ },
+ "quiz": [
+  {
+   "q": "pytest kaun se functions ko test ke roop mein automatically chalata hai?",
+   "options": [
+    "Jin ka naam test_ se start hota hai",
+    "Jin ke upar @test decorator ho",
+    "Sirf jo class ke andar hon",
+    "Jin ka naam run_ se start ho"
+   ],
+   "answer": 0,
+   "why": "Discovery rule: test_*.py files aur test_ se shuru hone wale functions."
+  },
+  {
+   "q": "Exception aana expected ho toh pytest mein kya use karte hain?",
+   "options": [
+    "try/except ke bina assert",
+    "with pytest.raises(ValueError):",
+    "assert.throws()",
+    "expect().toThrow()"
+   ],
+   "answer": 1,
+   "why": "pytest.raises context manager JS ke toThrow ka equivalent hai."
+  },
+  {
+   "q": "Summary mein '3 passed' aur exit code 0 ka CI ke liye kya matlab hai?",
+   "options": [
+    "Build fail hoga",
+    "Koi test chala hi nahi",
+    "Sab tests pass, build aage badhega",
+    "Sirf pehla test pass hua"
+   ],
+   "answer": 2,
+   "why": "Exit code 0 = sab pass; non-zero hone par CI fail hota hai."
+  }
+ ],
+ "takeaway": "test_ naam ke functions + plain assert + pytest.raises; ek command se saare tests chalte hain aur exit code CI ko batata hai."
+}

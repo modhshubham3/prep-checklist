@@ -1,0 +1,58 @@
+{
+ "n": 99,
+ "week": 7,
+ "title": "Fresher ke Python interview sawaal",
+ "minutes": 30,
+ "why": "Interview mein yahi sawaal baar-baar aate hain. Har jawab ko khud chalakar dekho to zubaan par aa jaata hai.",
+ "explain": [
+  "List aur tuple: list badli ja sakti hai (mutable), tuple nahi. Tuple dict ki key ban sakta hai, list nahi.",
+  "`is` aur `==`: `==` value compare karta hai, `is` check karta hai ki dono same object hain ya nahi. None ke liye `is None` likhte hain.",
+  "Mutable default argument: `def f(x, items=[])` mein list ek hi baar banti hai aur har call mein share hoti hai. Sahi tareeka `items=None` rakhkar andar list banana hai.",
+  "Generator: `yield` wala function ek-ek value deta hai, poori list memory mein nahi banata. Bade data aur pagination ke liye bahut kaam ka hai.",
+  "Decorator: aisa function jo doosre function ko lapet kar uska behaviour badal deta hai (jaise timing ya retry). GIL: CPython mein ek time par ek hi thread Python bytecode chalata hai, isliye CPU wale kaam ke liye processes, I/O wale kaam ke liye threads ya asyncio."
+ ],
+ "code": "def bad(x, items=[]):\n    items.append(x)\n    return items\n\ndef good(x, items=None):\n    items = [] if items is None else items\n    items.append(x)\n    return items\n\nprint(bad(1), bad(2))        # [1, 2] [1, 2]  (same list share hui)\nprint(good(1), good(2))      # [1] [2]\n\na = [1, 2]; b = [1, 2]\nprint(a == b, a is b)        # True False\n\ndef pages(n, size):          # generator\n    for start in range(0, n, size):\n        yield list(range(start, min(start + size, n)))\nprint(list(pages(7, 3)))\n\nimport time\ndef timed(fn):               # decorator\n    def wrapper(*args, **kw):\n        out = fn(*args, **kw)\n        print(\"done:\", fn.__name__)\n        return out\n    return wrapper\n\n@timed\ndef add(x, y): return x + y\nprint(add(2, 3))",
+ "runnable": true,
+ "output": "[1, 2] [1, 2]\n[1] [2]\nTrue False\n[[0, 1, 2], [3, 4, 5], [6]]\ndone: add\n5",
+ "exercise": {
+  "task": "Ek decorator `count_calls` likho jo batae ki function kitni baar chala (ek counter print kare).",
+  "hint": "wrapper ke andar ek list ya nonlocal counter rakho.",
+  "solution": "def count_calls(fn):\n    calls = [0]\n    def wrapper(*a, **k):\n        calls[0] += 1\n        print(fn.__name__, \"call\", calls[0])\n        return fn(*a, **k)\n    return wrapper\n@count_calls\ndef hi(): return \"hi\"\nhi(); hi()"
+ },
+ "quiz": [
+  {
+   "q": "Mutable default argument ki dikkat kya hai?",
+   "options": [
+    "Error aata hai",
+    "Ek hi list sab calls mein share hoti hai",
+    "Code chalta hi nahi",
+    "Kuch nahi"
+   ],
+   "answer": 1,
+   "why": "Default value function banate waqt ek baar banti hai."
+  },
+  {
+   "q": "`a is b` kya check karta hai?",
+   "options": [
+    "Value barabar hai",
+    "Dono ek hi object hain",
+    "Type same hai",
+    "Length same hai"
+   ],
+   "answer": 1,
+   "why": "is identity check karta hai, == value."
+  },
+  {
+   "q": "Generator ka fayda?",
+   "options": [
+    "Poora data memory mein nahi rakhna padta",
+    "Code chhota nahi hota",
+    "Sirf strings ke liye",
+    "Sirf ints ke liye"
+   ],
+   "answer": 0,
+   "why": "yield ek-ek value deta hai."
+  }
+ ],
+ "takeaway": "List/tuple, is/==, mutable default, generator, decorator aur GIL: yeh chhe jawab tayyar rakho."
+}

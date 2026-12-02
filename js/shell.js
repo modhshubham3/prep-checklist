@@ -110,9 +110,9 @@
     if($("diary").classList.contains("on") && d && t && /^0 interviews/.test(t.textContent)) d.open = true;
   }).observe($("diary"), { attributes: true, attributeFilter: ["class"] });
 
-  /* ---- laptop keys: Alt+1..5 switch tabs (Aaj Seekho Lab Revise Career), "/" jumps to search ---- */
+  /* ---- laptop keys: Alt+1..6 switch tabs (Aaj Seekho Lab Revise Career Python), "/" jumps to search ---- */
   document.addEventListener("keydown", e => {
-    if(e.altKey && !e.ctrlKey && !e.metaKey && /^Digit[1-5]$/.test(e.code)){
+    if(e.altKey && !e.ctrlKey && !e.metaKey && /^Digit[1-6]$/.test(e.code)){
       e.preventDefault(); e.stopPropagation();          // capture: practice's own 1/2/3 marking must not see it
       const b = document.querySelectorAll("#pnav button[data-go]")[+e.code.slice(5) - 1]; if(b) b.click();
       return;

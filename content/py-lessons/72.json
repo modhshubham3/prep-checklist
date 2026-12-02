@@ -1,0 +1,58 @@
+{
+ "n": 72,
+ "week": 5,
+ "title": "Python app ke liye Dockerfile",
+ "minutes": 25,
+ "why": "Job mein script 'ek insaan par depend' nahi karni chahiye. Dockerfile likh do to koi bhi Dell/Lenovo server par same Python version aur same libraries ke saath script chala sakta hai. Ye ek file poori setup ka written recipe hai.",
+ "explain": [
+  "Dockerfile ek text file hai jisme step-by-step instructions hote hain ki image kaise banegi. JavaScript mein socho: package.json + node version + 'npm install' + 'npm start', sab ek hi file mein likha hua. Har instruction (FROM, COPY, RUN) ek layer banata hai, jo pichhle lesson mein dekha tha.",
+  "Main instructions: FROM base image chunta hai (jaise python:3.13-slim, ye Node ke node:20-slim jaisa hai). WORKDIR container ke andar folder set karta hai. COPY tumhare machine se files image mein daalta hai. RUN build time par command chalata hai (pip install). CMD container start hone par chalta hai. RUN aur CMD ka farak yaad rakho: RUN image banate waqt, CMD container chalate waqt.",
+  "Sabse important trick layer caching hai. Pehle sirf requirements.txt copy karke pip install karo, phir baaki code copy karo. Agar tumne sirf main.py badli, to Docker pip install wali layer cache se utha leta hai aur rebuild second mein ho jata hai. Agar pehle COPY . . kar diya, to har code change par saari libraries dobara install hongi. Ye npm mein package.json pehle copy karne wali same trick hai.",
+  "pip install mein --no-cache-dir lagao taaki pip ka download cache image mein na bhare. Base image ka tag pin karo (python:3.13-slim, 'latest' nahi) taaki kal ko build achanak na toote. API keys ya passwords Dockerfile mein kabhi mat likho; unhe docker run -e ya compose se runtime par do.",
+  "Ye lesson runnable nahi hai kyunki is environment mein Docker nahi chalta, isliye code real-world Dockerfile hai. Exercise mein ek chhota Python checker hai jo Dockerfile text ke basic rules (FROM pehle, CMD hai, requirements pehle copy) verify karta hai. Non-root user aur .dockerignore agle lesson mein aayenge."
+ ],
+ "code": "# Dockerfile  (project root, file ka naam exactly \"Dockerfile\")\n# Base image: Python 3.13 ka slim variant (chhota size). Tag ko pin karo.\nFROM python:3.13-slim\n\n# Python ko .pyc files na likhne do aur logs turant dikhao (container logs ke liye useful)\nENV PYTHONDONTWRITEBYTECODE=1 \\\n    PYTHONUNBUFFERED=1\n\n# Container ke andar working folder (cd jaisa). Aage ke saare commands yahin chalenge\nWORKDIR /app\n\n# STEP 1: sirf requirements copy karo, phir install.\n# Jab tak requirements.txt nahi badalti, ye layer cache se aati hai (fast rebuild)\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\n\n# STEP 2: ab apna code copy karo. Code roz badalta hai, isliye ye layer baad mein\nCOPY . .\n\n# Env var ke through config; secrets image mein bake mat karo\nENV REPORT_MODE=daily\n\n# Container start hone par ye command chalega (exec form: JSON list)\nCMD [\"python\", \"main.py\"]\n\n# --- Build aur run (terminal mein) ---\n# docker build -t finance-automation:1.0 .\n# docker run --rm -e REPORT_MODE=weekly finance-automation:1.0\n",
+ "runnable": false,
+ "output": "",
+ "exercise": {
+  "task": "Ek Python function check_dockerfile(text) likho jo Dockerfile text leke problems ki list return kare: (1) pehli instruction FROM na ho, (2) CMD missing ho, (3) 'COPY . .' 'COPY requirements.txt' se pehle aa jaye. Sab theek ho to khaali list.",
+  "hint": "Text ko lines mein todo, khaali aur '#' wali lines hatao, phir startswith se check karo. COPY requirements ka index COPY . . ke index se chhota hona chahiye.",
+  "solution": "def check_dockerfile(text):\n    lines = [l.strip() for l in text.splitlines() if l.strip() and not l.strip().startswith(\"#\")]\n    problems = []\n    if not lines or not lines[0].startswith(\"FROM \"):\n        problems.append(\"FROM first instruction hona chahiye\")\n    if not any(l.startswith(\"CMD \") for l in lines):\n        problems.append(\"CMD missing\")\n    try:\n        req = next(i for i, l in enumerate(lines) if l.startswith(\"COPY requirements\"))\n        src = next(i for i, l in enumerate(lines) if l.startswith(\"COPY . \"))\n        if req > src:\n            problems.append(\"requirements pehle copy karo (cache ke liye)\")\n    except StopIteration:\n        problems.append(\"COPY requirements.txt aur COPY . . dono chahiye\")\n    return problems\n\ngood = \"FROM python:3.13-slim\\nWORKDIR /app\\nCOPY requirements.txt .\\nRUN pip install -r requirements.txt\\nCOPY . .\\nCMD [\\\"python\\\", \\\"main.py\\\"]\\n\"\nbad = \"FROM python:3.13-slim\\nCOPY . .\\nCOPY requirements.txt .\\nRUN pip install -r requirements.txt\\n\"\nprint(check_dockerfile(good))\nprint(check_dockerfile(bad))\n"
+ },
+ "quiz": [
+  {
+   "q": "Dockerfile mein requirements.txt ko baaki code se pehle alag COPY kyun karte hain?",
+   "options": [
+    "Taaki pip install wali layer cache ho aur code change par dobara install na ho",
+    "Taaki image ka size zero ho jaye",
+    "Kyunki Docker COPY . . allow hi nahi karta",
+    "Taaki CMD pehle chal sake"
+   ],
+   "answer": 0,
+   "why": "Layer cache tabhi bachta hai jab requirements.txt nahi badli; code baad ki layer mein aata hai."
+  },
+  {
+   "q": "RUN aur CMD mein sahi farak kaun sa hai?",
+   "options": [
+    "RUN container start par chalta hai, CMD build par",
+    "RUN image build ke waqt chalta hai, CMD container start hone par",
+    "Dono sirf build par chalte hain",
+    "Dono ek hi cheez hain"
+   ],
+   "answer": 1,
+   "why": "RUN (jaise pip install) image banate waqt, CMD container ka default start command hai."
+  },
+  {
+   "q": "API key ya password ke baare mein lesson kya kehta hai?",
+   "options": [
+    "Dockerfile mein ENV se likh do",
+    "Image mein COPY kar do",
+    "Dockerfile mein na likho, runtime par docker run -e ya compose se do",
+    "requirements.txt mein daalo"
+   ],
+   "answer": 2,
+   "why": "Secrets image mein bake nahi karte; runtime par inject karte hain."
+  }
+ ],
+ "takeaway": "Dockerfile = FROM, WORKDIR, requirements pehle COPY + pip install, phir code COPY, aur end mein CMD; yahi order caching se rebuild fast rakhta hai."
+}

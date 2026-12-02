@@ -1,0 +1,58 @@
+{
+ "n": 9,
+ "week": 1,
+ "title": "Modules, imports, __name__ == \"__main__\"",
+ "minutes": 25,
+ "why": "Job me script 'ek bande pe depend' na kare, iske liye code ko chhote modules me todna padega (api_client.py, profit.py, report.py). Import system aur __main__ guard samajhna zaroori hai taaki same file se reusable functions bhi mile aur script bhi chale.",
+ "explain": [
+  "Python me har .py file ek module hai. `import gst` likhte hi Python gst.py dhoondhta hai, poori file ek baar run karta hai, aur naam `gst` ke neeche object bana deta hai. JS me ye `import * as gst from './gst'` jaisa hai, bas Python me relative path string nahi likhte, dotted name likhte hain.",
+  "`from gst import add_gst` JS ke `import { addGst } from './gst'` jaisa hai. Farak: Python me export keyword nahi hota, module ke har top-level naam ko import kar sakte ho (convention: `_naam` private maana jata hai).",
+  "Module sirf pehli baar import pe run hota hai, phir `sys.modules` me cache ho jata hai (JS ES modules jaisa). Isliye top-level pe heavy kaam (API call, file read) mat rakho, warna import karte hi chal jayega.",
+  "Har module ke paas `__name__` hota hai. Import hone par ye module ka naam hota hai (`gst`), lekin `python gst.py` se seedha chalane par ye `\"__main__\"` ban jata hai. Isliye `if __name__ == \"__main__\":` block sirf direct run pe chalta hai, import pe nahi. JS me Node ka `require.main === module` isi kaam ka hai.",
+  "Import kahan se dhoondhta hai: pehle current script ki directory, phir `sys.path` ki baaki entries (venv ke installed packages sahit). Agar `ModuleNotFoundError` aaye to aam wajah: galat directory se run karna, ya file ka naam kisi standard library module jaisa rakhna (jaise `json.py`, `random.py`), jo asli module ko chhupa deta hai. Package ke andar relative imports (`from .utils import x`) ka syntax alag hai; wo baad ke lessons me dekhenge."
+ ],
+ "code": "import os\nimport tempfile\nfrom pathlib import Path\n\n# Real project: `from dotenv import load_dotenv; load_dotenv()` (pip: python-dotenv).\n# Yahan dotenv installed nahi hai, isliye ek tiny parser likha hai (same idea).\ndef load_env_file(path):\n    for line in Path(path).read_text().splitlines():\n        line = line.strip()\n        if not line or line.startswith(\"#\") or \"=\" not in line:\n            continue\n        key, value = line.split(\"=\", 1)\n        # dotenv ka default: jo var pehle se set hai, usse override nahi karta\n        os.environ.setdefault(key.strip(), value.strip().strip('\"'))\n\ndef get_required(name):\n    value = os.environ.get(name)\n    if not value:\n        raise RuntimeError(f\"Missing env var {name}. Copy .env.example to .env\")\n    return value\n\ndef mask(secret):\n    return secret[:4] + \"...\" + secret[-2:]   # logs me kabhi full key nahi\n\nwith tempfile.TemporaryDirectory() as d:\n    env_path = Path(d) / \".env\"\n    env_path.write_text(\n        \"# local only, .gitignore me daalo\\n\"\n        'FINANCE_API_KEY=\"sk_test_abc123xyz\"\\n'\n        \"FINANCE_BASE_URL=http://localhost:8000\\n\"\n    )\n    load_env_file(env_path)\n\nkey = get_required(\"FINANCE_API_KEY\")\nprint(\"base url:\", os.environ[\"FINANCE_BASE_URL\"])\nprint(\"key (masked):\", mask(key))\nprint(\"timeout (default):\", int(os.environ.get(\"HTTP_TIMEOUT\", \"10\")))\n\ntry:\n    get_required(\"OPTIONAL_TOKEN_NOT_SET\")\nexcept RuntimeError as e:\n    print(\"error:\", e)\n",
+ "runnable": true,
+ "output": "base url: http://localhost:8000\nkey (masked): sk_t...yz\ntimeout (default): 10\nerror: Missing env var OPTIONAL_TOKEN_NOT_SET. Copy .env.example to .env",
+ "exercise": {
+  "task": "Ek module `tool.py` banao jisme `greet(name)` function ho aur neeche `if __name__ == \"__main__\":` block ho jo greet('hive') print kare. Check karo ki import karne pe wo print nahi hota, par script ki tarah chalane pe hota hai.",
+  "hint": "Lesson ke code ki tarah file ko tempdir me likho, sys.path me daalo, `import` karo, phir runpy.run_path(..., run_name=\"__main__\") se chalao.",
+  "solution": "import os\n\ndef build_headers(env=os.environ):\n    key = env.get(\"FINANCE_API_KEY\")\n    if not key:\n        raise RuntimeError(\"FINANCE_API_KEY missing\")\n    return {\"Authorization\": f\"Bearer {key}\"}\n\nprint(build_headers({\"FINANCE_API_KEY\": \"k123\"}))\ntry:\n    build_headers({})\nexcept RuntimeError as e:\n    print(\"error:\", e)\n"
+ },
+ "quiz": [
+  {
+   "q": "`python gst.py` se file chalane par us file ke andar `__name__` kya hota hai?",
+   "options": [
+    "\"gst\"",
+    "\"__main__\"",
+    "None",
+    "\"gst.py\""
+   ],
+   "answer": 1,
+   "why": "Direct run pe Python __name__ ko \"__main__\" set karta hai; import pe module ka naam hota hai."
+  },
+  {
+   "q": "Ek hi module ko do baar `import` karne par kya hota hai?",
+   "options": [
+    "Top-level code dono baar chalta hai",
+    "Error aata hai",
+    "Top-level code sirf pehli baar chalta hai, baad me sys.modules ka cache use hota hai",
+    "Module disk se har baar reload hota hai"
+   ],
+   "answer": 2,
+   "why": "Lesson me dikhaya: dusre import pe print nahi hua aur `gst is gst_again` True tha."
+  },
+  {
+   "q": "Apni file ka naam `json.py` rakhna kyun risky hai?",
+   "options": [
+    "Python me .py ke saath json allowed nahi",
+    "Wo standard library ke json module ko chhupa sakta hai",
+    "Isse __main__ block band ho jata hai",
+    "Isse sys.modules khali ho jata hai"
+   ],
+   "answer": 1,
+   "why": "Current directory sys.path me pehle aati hai, to tumhari file asli stdlib module ki jagah import ho sakti hai."
+  }
+ ],
+ "takeaway": "Har .py ek module hai, import pe sirf ek baar chalta hai, aur `if __name__ == \"__main__\":` me wo code rakho jo sirf direct run pe chalna chahiye."
+}

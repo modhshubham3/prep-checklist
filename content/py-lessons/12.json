@@ -1,0 +1,58 @@
+{
+ "n": 12,
+ "week": 1,
+ "title": "csv module: reader, DictReader, DictWriter",
+ "minutes": 25,
+ "why": "Finance exports aur grocery-store records aksar CSV me aate hain. Employee performance matrix banane ke liye CSV padhna aur likhna roz ka kaam hoga. csv module sahi se use karoge to commas aur quotes ke bugs se bachoge.",
+ "explain": [
+  "Python ka built-in csv module CSV ko parse karta hai. Sirf line.split(',') mat karo: agar kisi value me comma ho (jaise \"Oil, 1L\"), to split galat toot jayega. csv module quotes ko sahi handle karta hai.",
+  "csv.reader har row ko list deta hai, aur har value str hoti hai. Matlab qty '3' aayegi, 3 nahi. JavaScript me bhi CSV parse karke sab string hi milta hai, to int() ya Decimal() se khud convert karna padega.",
+  "csv.DictReader pehli row ko header maanta hai aur har row ko dict bana deta hai, jaise rec['store']. Ye JS ke object jaisa hai aur index (row[2]) yaad rakhne se zyada safe hai. Isko tum pandas se pehle samajh lo, kyunki chhote kaam ke liye ye kaafi hai.",
+  "csv.DictWriter dicts se CSV likhta hai: fieldnames do, writeheader() chalao, phir writerow(dict). Real file open karte waqt open(path, 'w', newline='', encoding='utf-8') use karo. Python docs ke hisaab se newline='' zaroori hai, warna embedded newlines aur line endings me gadbad ho sakti hai.",
+  "Paisa hamesha Decimal me lo, float me nahi. Decimal(rec['price']) string se banao taaki 245.50 jaisa exact value mile. Is lesson me StringIO use kiya hai taaki bina file ke chale; real kaam me StringIO ki jagah open(...) wala file object do."
+ ],
+ "code": "import csv\nimport io\nfrom decimal import Decimal\n\n# Fake \"export\" jaisa file (real me open(\"sales.csv\", newline=\"\", encoding=\"utf-8\"))\nraw = \"\"\"store,item,qty,price\nAndheri,Atta 5kg,3,245.50\nAndheri,Milk 1L,10,56.00\nBandra,Atta 5kg,2,249.00\n\"\"\"\n\n# 1) csv.reader: har row ek list, sab values str\nrows = list(csv.reader(io.StringIO(raw, newline=\"\")))\nprint(rows[0])        # header row\nprint(rows[1])        # ['Andheri', 'Atta 5kg', '3', '245.50']\n\n# 2) DictReader: header se keys, row = dict (JS ke object jaisa)\ntotals = {}\nfor rec in csv.DictReader(io.StringIO(raw, newline=\"\")):\n    qty = int(rec[\"qty\"])              # CSV me sab string hai, convert karo\n    price = Decimal(rec[\"price\"])      # money: Decimal, float nahi\n    totals[rec[\"store\"]] = totals.get(rec[\"store\"], Decimal(\"0\")) + qty * price\nprint(totals)\n\n# 3) DictWriter: dicts se CSV likhna (newline=\"\" file open karte waqt zaroori)\nout = io.StringIO(newline=\"\")\nw = csv.DictWriter(out, fieldnames=[\"store\", \"total\"])\nw.writeheader()\nfor store, total in totals.items():\n    w.writerow({\"store\": store, \"total\": str(total)})\nprint(out.getvalue().splitlines())\n\n# 4) Quoting: comma wali value ko csv module khud quote karta hai\ntricky = io.StringIO(newline=\"\")\ncsv.writer(tricky).writerow([\"Bandra\", \"Oil, 1L\", \"180.00\"])\nprint(repr(tricky.getvalue()))\n",
+ "runnable": true,
+ "output": "['store', 'item', 'qty', 'price']\n['Andheri', 'Atta 5kg', '3', '245.50']\n{'Andheri': Decimal('1296.50'), 'Bandra': Decimal('498.00')}\n['store,total', 'Andheri,1296.50', 'Bandra,498.00']\n'Bandra,\"Oil, 1L\",180.00\\r\\n'",
+ "exercise": {
+  "task": "Ek CSV string lo jisme columns emp,minutes,accuracy hain (rows: A,12,98 / B,20,91 / A,8,100). DictReader se padho, har employee ka average processing minutes nikalo (Decimal me), aur DictWriter se emp,avg_minutes CSV likho.",
+  "hint": "dict me har emp ke liye count aur total minutes jodo, phir Decimal(total) / count karo. DictWriter ko StringIO(newline='') do.",
+  "solution": "import json, threading\nfrom decimal import Decimal\nfrom http.server import BaseHTTPRequestHandler, HTTPServer\nimport requests\n\nclass H(BaseHTTPRequestHandler):\n    def do_GET(self):\n        body = json.dumps({\"records\": [{\"id\": 1, \"amount\": \"10.10\"}, {\"id\": 2, \"amount\": \"250.00\"}, {\"id\": 3, \"amount\": \"99.99\"}]}).encode()\n        self.send_response(200); self.send_header(\"Content-Type\", \"application/json\"); self.end_headers()\n        self.wfile.write(body)\n    def log_message(self, *a): pass\n\ns = HTTPServer((\"127.0.0.1\", 0), H)\nthreading.Thread(target=s.serve_forever, daemon=True).start()\nr = requests.get(f\"http://127.0.0.1:{s.server_port}/sales\", timeout=3)\nr.raise_for_status()\nbig = [x[\"id\"] for x in r.json()[\"records\"] if Decimal(x[\"amount\"]) > Decimal(\"100\")]\nprint(big)\ns.shutdown()\n"
+ },
+ "quiz": [
+  {
+   "q": "csv.reader se padhne par qty column ki value kis type ki milti hai?",
+   "options": [
+    "int",
+    "str",
+    "Decimal",
+    "float"
+   ],
+   "answer": 1,
+   "why": "CSV me sab text hota hai, isliye reader sab values str deta hai."
+  },
+  {
+   "q": "DictReader har row ko kis form me deta hai?",
+   "options": [
+    "Header ke keys wala dict",
+    "Sirf list",
+    "Tuple of floats",
+    "JSON string"
+   ],
+   "answer": 0,
+   "why": "Pehli row keys ban jati hai, aur har row dict hoti hai."
+  },
+  {
+   "q": "Finance amount CSV se padhkar kis type me rakhna chahiye?",
+   "options": [
+    "float",
+    "str hi rehne do",
+    "Decimal",
+    "bool"
+   ],
+   "answer": 2,
+   "why": "Paise ke hisaab me float ki rounding galti ho sakti hai, Decimal exact hai."
+  }
+ ],
+ "takeaway": "CSV ke liye DictReader/DictWriter use karo, newline='' lagao, aur paisa Decimal me rakho."
+}

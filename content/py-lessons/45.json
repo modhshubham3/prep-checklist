@@ -1,0 +1,58 @@
+{
+ "n": 45,
+ "week": 3,
+ "title": "Top/bottom products aur ranking",
+ "minutes": 25,
+ "why": "Grocery store ke 7 saal ke records mein sabse zyada aur sabse kam profit dene wale products nikalna tumhara roz ka kaam hoga. Sort, nlargest aur rank pandas mein 2-3 line ka kaam hai, aur tie (barabar profit) sahi handle karna manager ke numbers sahi rakhta hai.",
+ "explain": [
+  "JavaScript mein tum arr.sort((a,b)=>b.profit-a.profit).slice(0,3) likhte ho. Pandas mein same cheez sort_values('profit_paise', ascending=False).head(3) hai. Original DataFrame badalta nahi, naya DataFrame milta hai.",
+  "nlargest(n, col) aur nsmallest(n, col) shortcut hain top/bottom N ke liye. Bottom 3 products dekhne ho (jo shelf space khaa rahe hain par kama nahi rahe) to nsmallest use karo.",
+  "rank() har row ko position deta hai. Tie hone par method decide karta hai: method='min' mein barabar wale ko same (chhota) rank milta hai aur agla rank skip hota hai (1,1,3). method='dense' mein skip nahi hota (1,1,2). Exact behaviour ke liye pandas docs check kar lena.",
+  "Tie ke case mein order pe bharosa mat karo. Agar top 4 chahiye aur do products ka profit same hai, to result 'random' lag sakta hai. Isliye sort_values mein do columns do, jaise profit desc phir naam asc, taaki report har baar same aaye.",
+  "Paise integer mein rakho (float nahi). Share nikalte waqt bhi integer math: profit * 10000 // total basis points deta hai (2493 matlab 24.93%). Floor division se thoda truncate hota hai, jo is example ke liye theek hai."
+ ],
+ "code": "import pandas as pd\n\n# Paise (integer) mein profit: 1 rupee = 100 paise\ndf = pd.DataFrame({\n    \"product\": [\"Atta\", \"Rice\", \"Oil\", \"Sugar\", \"Tea\", \"Salt\", \"Soap\", \"Milk\"],\n    \"profit_paise\": [120000, 450000, 450000, 80000, 300000, 15000, 300000, 90000],\n})\n\n# Total profit per product, phir sort (JS: arr.sort((a,b)=>b-a))\ntop = df.sort_values(\"profit_paise\", ascending=False)\n\n# Top 3 aur bottom 3\nprint(top.head(3).to_string(index=False))\nprint(df.nsmallest(3, \"profit_paise\").to_string(index=False))\n\n# Rank: method=\"min\" -> tie wale ko same rank (1,2,2,4 style)\ndf[\"rank\"] = df[\"profit_paise\"].rank(method=\"min\", ascending=False).astype(int)\nprint(df.sort_values([\"rank\", \"product\"]).to_string(index=False))\n\n# Stable tie-break: pehle profit desc, phir naam asc\nstable = df.sort_values([\"profit_paise\", \"product\"], ascending=[False, True])\nprint(stable[\"product\"].head(4).tolist())\n\n# Share of total (integer math, basis points = 1/100 of a percent)\ntotal = df[\"profit_paise\"].sum()\ndf[\"share_bp\"] = df[\"profit_paise\"] * 10000 // total\nprint(df.nlargest(2, \"profit_paise\")[[\"product\", \"share_bp\"]].to_string(index=False))",
+ "runnable": true,
+ "output": "product  profit_paise\n   Rice        450000\n    Oil        450000\n   Soap        300000\nproduct  profit_paise\n   Salt         15000\n  Sugar         80000\n   Milk         90000\nproduct  profit_paise  rank\n    Oil        450000     1\n   Rice        450000     1\n   Soap        300000     3\n    Tea        300000     3\n   Atta        120000     5\n   Milk         90000     6\n  Sugar         80000     7\n   Salt         15000     8\n['Oil', 'Rice', 'Soap', 'Tea']\nproduct  share_bp\n   Rice      2493\n    Oil      2493",
+ "exercise": {
+  "task": "4 products ka DataFrame banao (profit_paise: 500, 900, 900, 100). Dense rank nikalo (highest profit = rank 1) aur rank, phir naam ke order mein print karo.",
+  "hint": "Series.rank(method='dense', ascending=False) use karo, phir astype(int) aur sort_values(['rank','product']).",
+  "solution": "import pandas as pd\ndf = pd.DataFrame({\"product\": [\"A\", \"B\", \"C\", \"D\"], \"profit_paise\": [500, 900, 900, 100]})\n# dense rank: tie ke baad next rank skip nahi hota\ndf[\"rank\"] = df[\"profit_paise\"].rank(method=\"dense\", ascending=False).astype(int)\nprint(df.sort_values([\"rank\", \"product\"]).to_string(index=False))"
+ },
+ "quiz": [
+  {
+   "q": "Do products ka profit barabar hai aur tum rank(method='min', ascending=False) use karte ho. Ranks 1,1 ke baad agla rank kya hoga?",
+   "options": [
+    "2",
+    "3",
+    "1",
+    "Error aayega"
+   ],
+   "answer": 1,
+   "why": "method='min' mein tie ke baad rank skip hota hai: 1,1,3."
+  },
+  {
+   "q": "Bottom 3 products ke liye kaunsa method seedha kaam karta hai?",
+   "options": [
+    "head(3)",
+    "nlargest(3, col)",
+    "nsmallest(3, col)",
+    "rank(3)"
+   ],
+   "answer": 2,
+   "why": "nsmallest(n, col) sabse chhote n values wali rows deta hai."
+  },
+  {
+   "q": "Tie hone par report har baar same order mein aaye, iske liye kya karna chahiye?",
+   "options": [
+    "Sirf profit se sort karo",
+    "sort_values mein profit ke saath naam jaisa doosra column bhi do",
+    "Float use karo",
+    "Rows ko random shuffle karo"
+   ],
+   "answer": 1,
+   "why": "Do columns se sort karne se tie ka order fix ho jaata hai."
+  }
+ ],
+ "takeaway": "sort_values/nlargest/nsmallest se top-bottom nikalo, rank() mein tie method sochke chuno, aur tie-break column hamesha do."
+}

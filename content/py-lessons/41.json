@@ -1,0 +1,59 @@
+{
+ "n": 41,
+ "week": 3,
+ "title": "Parquet vs CSV",
+ "minutes": 25,
+ "why": "Job me 7 saal ka grocery data API se aayega aur baar baar padhna padega. CSV badi aur slow hoti hai, aur dtypes bhool jati hai. Parquet se pipeline tez aur safe banti hai.",
+ "explain": [
+  "CSV ek plain text file hai: har value text hoti hai, aur schema (type) file me nahi hota. Isliye pandas read_csv ko dtype guess karna padta hai. JS me jaise JSON.parse numbers aur strings me farak karta hai, CSV me wo bhi nahi hota.",
+  "Parquet ek columnar binary format hai. Matlab data row-by-row nahi, column-by-column store hota hai, aur schema (int64, datetime, string) file ke andar hi saved hota hai. Padhte waqt dtypes wapas wahi aate hain.",
+  "Fayda 1: size. Ek column me similar values hoti hain, to compression achha chalta hai; Parquet files aam taur par CSV se kaafi chhoti hoti hain (exact ratio data par depend karta hai, apne data par khud naapo). Fayda 2: speed. read_parquet(columns=[...]) se sirf zaroori columns padhe jate hain, poori file parse nahi hoti.",
+  "Fayda 3: correctness. CSV me bill_id '00123' padhne par 123 ban sakta hai (leading zeros gaye), aur dates string reh jati hain jab tak parse_dates na do. Parquet me wo string aur datetime hi rehte hain. Finance data me ye bugs mehenge padte hain.",
+  "Trade-off: Parquet binary hai, to notepad/Excel me seedha nahi khulta, aur pandas ko pyarrow (ya fastparquet) install chahiye. Is sandbox me pyarrow installed nahi hai, isliye ye code real-world snippet hai, yahan run nahi hua. Rule of thumb: raw API dump aur analysis ke beech ka storage Parquet me rakho, aur CSV sirf logon ko share karne ke liye.",
+  "Money yaad rakho: amount integer paise me store karo (int64). Parquet me Decimal type bhi ho sakta hai, par us API ko apne version ke docs me check karna; simple raasta integer paise hai."
+ ],
+ "code": "# NOTE: needs `pip install pyarrow` (pandas uses pyarrow or fastparquet as engine).\n# Not runnable in this sandbox because pyarrow is not installed.\nimport pandas as pd\nfrom decimal import Decimal\n\n# 7 saal ka data: amounts integer paise me (money float me nahi!)\ndf = pd.DataFrame({\n    \"bill_id\": [\"00123\", \"00124\", \"00125\"],          # leading zeros: string\n    \"bill_date\": pd.to_datetime([\"2020-04-01\", \"2020-04-02\", \"2020-04-02\"]),\n    \"store\": pd.Categorical([\"Pune\", \"Pune\", \"Nashik\"]),\n    \"amount_paise\": [125050, 9900, 45075],            # int64\n})\n\n# Write: columnar + compressed, schema file ke andar store hota hai\ndf.to_parquet(\"sales.parquet\", index=False)           # engine auto-pick: pyarrow\ndf.to_csv(\"sales.csv\", index=False)                   # comparison ke liye\n\n# Read sirf do columns (CSV me poori file parse karni padti hai)\nsmall = pd.read_parquet(\"sales.parquet\", columns=[\"bill_date\", \"amount_paise\"])\n\n# Dtypes wapas wahi milte hain: datetime64, int64, category\nprint(pd.read_parquet(\"sales.parquet\").dtypes)\n\n# CSV round trip me bill_id \"00123\" -> 123 ho jata hai (dtype guess)\nprint(pd.read_csv(\"sales.csv\")[\"bill_id\"].tolist())\n\n# Display ke liye hi paise -> rupees, Decimal se\nprint(Decimal(125050) / 100)\n",
+ "runnable": false,
+ "output": "",
+ "exercise": {
+  "task": "Ek chhota DataFrame banao (bill_id '00123' jaisi string, bill_date, amount_paise). Use CSV (io.StringIO) me likho aur wapas padho. Dikhao ki bill_id ke leading zeros chale gaye. Phir dtype={'bill_id': str} aur parse_dates se theek karo.",
+  "hint": "df.to_csv(buf, index=False), buf.seek(0), pd.read_csv(buf). Fix ke liye read_csv me dtype aur parse_dates arguments do.",
+  "solution": "import io\nimport pandas as pd\n\ndf = pd.DataFrame({\n    \"bill_id\": [\"00123\", \"00124\"],\n    \"bill_date\": pd.to_datetime([\"2020-04-01\", \"2020-04-02\"]),\n    \"amount_paise\": [125050, 9900],\n})\nbuf = io.StringIO()\ndf.to_csv(buf, index=False)\nbuf.seek(0)\nback = pd.read_csv(buf)\nprint(back[\"bill_id\"].tolist())   # [123, 124]  leading zeros gaye\nprint(back[\"bill_date\"].dtype)    # str/object type, datetime nahi\nfixed = pd.read_csv(io.StringIO(buf.getvalue()), dtype={\"bill_id\": str}, parse_dates=[\"bill_date\"])\nprint(fixed[\"bill_id\"].tolist(), fixed[\"bill_date\"].dtype)\n"
+ },
+ "quiz": [
+  {
+   "q": "Parquet ko 'columnar' kyun kehte hain?",
+   "options": [
+    "Data column-by-column store hota hai",
+    "Sirf ek column hota hai",
+    "Data sirf text me hota hai",
+    "Excel me khulta hai"
+   ],
+   "answer": 0,
+   "why": "Columnar = ek column ki values saath store hoti hain, isse compression aur column-select fast hota hai."
+  },
+  {
+   "q": "CSV round trip me bill_id '00123' ke saath kya ho sakta hai?",
+   "options": [
+    "Kuch nahi badalta",
+    "Leading zeros ud sakte hain (123)",
+    "Parquet me convert ho jata hai",
+    "Decimal ban jata hai"
+   ],
+   "answer": 1,
+   "why": "CSV me type info nahi hoti, pandas number guess karke 123 bana sakta hai."
+  },
+  {
+   "q": "Sirf do columns chahiye to Parquet me kya karoge?",
+   "options": [
+    "read_csv(nrows=2)",
+    "read_parquet(columns=[...])",
+    "to_parquet(columns=2)",
+    "Poori file padho phir drop karo, koi aur raasta nahi"
+   ],
+   "answer": 1,
+   "why": "read_parquet ka columns argument sirf wahi columns padhta hai."
+  }
+ ],
+ "takeaway": "Raw data Parquet me rakho (chhota, tez, dtypes safe), CSV sirf share karne ke liye."
+}

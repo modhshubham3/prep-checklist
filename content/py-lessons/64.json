@@ -1,0 +1,58 @@
+{
+ "n": 64,
+ "week": 5,
+ "title": "Pull request workflow and code review",
+ "minutes": 25,
+ "why": "Is job mein 'script sirf ek bande par depend karti hai' ka sabse bada ilaaj PR + review hai. Har change ek dusra insaan dekhta hai, to knowledge team mein failta hai. Finance code mein ek galat rounding bhi bada nuksaan hai, isliye review safety net hai.",
+ "explain": [
+  "Pull request (PR) ka matlab: 'meri branch ka code main mein merge karne se pehle please dekh lo'. Tum Next.js mein ye already jaante ho, workflow bilkul same hai. Python ya JS se koi fark nahi padta, ye Git/GitHub ka process hai.",
+  "Flow: main se chhoti feature branch banao, commit karo, push karo, PR kholo. Pehle Draft PR kholo taaki CI (tests, lint) chale aur tum khud diff padh lo. Jab green ho jaye tab 'Ready for review' karo aur reviewer ko tag karo.",
+  "PR chhota rakho: ek PR, ek kaam. 50-300 line ka diff aaram se review hota hai, 2000 line ka koi theek se nahi padhta. Finance logic (profitability, employee matrix) mein khaas dhyan: PR description mein likho kya change hua, kyun, kaise test kiya, aur risk kya hai. Ek PR template isme madad karta hai.",
+  "Reviewer kya dekhta hai: correctness (Decimal/paise sahi?), tests, naming, secrets ya API keys commit to nahi hui, aur 'kya ye ek hi bande ko samajh aayega?'. Comments ko personal mat lo, review code ka hota hai, tumhara nahi. Review comments ke baad naya commit push karo, wahi PR update ho jata hai.",
+  "Merge se pehle branch protection lagana achha practice hai: main par direct push band, kam se kam 1 approval aur CI pass zaroori. Exact settings GitHub ke current docs mein check karna, UI badalti rehti hai. Merge ke baad branch delete kar do."
+ ],
+ "code": "# Real-world PR workflow (shell + gh CLI). Not run here: needs a real GitHub remote.\ngit switch main && git pull                  # 1. latest main lo\ngit switch -c fix/payroll-rounding           # 2. chhota, focused branch banao\n\n# ... code change + test likho ...\ngit add -p                                   # 3. sirf wahi stage karo jo chahiye\ngit commit -m \"Fix paise rounding in margin calc\"\ngit push -u origin fix/payroll-rounding      # 4. branch push karo\n\ngh pr create --draft \\\n  --title \"Fix paise rounding in margin calc\" \\\n  --body-file .github/pull_request_template.md   # 5. draft PR kholo\n\n# CI green + self-review ke baad:\ngh pr ready                                  # 6. draft se 'ready for review'\ngh pr checks                                 # CI status dekho\ngh pr review --approve                       # reviewer ka kaam (dusre ke PR par)\n\n# Review comments aaye? Naya commit push karo, same PR update hota hai:\ngit commit -am \"Address review: use Decimal quantize\"\ngit push\n\n# .github/pull_request_template.md (example)\n# ## What / Why\n# ## How tested  (pytest output, sample data)\n# ## Risk  (kya toot sakta hai? rollback plan?)\n# - [ ] Tests added   - [ ] No secrets   - [ ] Docs/README updated\n",
+ "runnable": false,
+ "output": "",
+ "exercise": {
+  "task": "Ek Python function check_pr(body) likho jo PR description leti hai aur woh required sections ['what','why','how tested','risk'] return kare jo missing hain (case-insensitive).",
+  "hint": "body.lower() lo, phir list comprehension se check karo ki har required string usme 'in' hai ya nahi.",
+  "solution": "def check_pr(body):\n    required = [\"what\", \"why\", \"how tested\", \"risk\"]\n    low = body.lower()\n    return [r for r in required if r not in low]\n\nprint(check_pr(\"What: fix rounding\\nWhy: paise mismatch\\nHow tested: pytest\"))\n"
+ },
+ "quiz": [
+  {
+   "q": "Draft PR kholne ka main fayda kya hai?",
+   "options": [
+    "Merge turant ho jata hai",
+    "CI chalta hai aur review se pehle khud diff dekh sakte ho",
+    "Branch protection band ho jata hai",
+    "Reviewer ki zaroorat nahi padti"
+   ],
+   "answer": 1,
+   "why": "Draft mein CI aur self-review ho jata hai, reviewer ka time bachta hai."
+  },
+  {
+   "q": "Review comments ke baad kya karna chahiye?",
+   "options": [
+    "Naya PR kholna",
+    "Same branch par naya commit push karna",
+    "Main mein direct push karna",
+    "PR delete karna"
+   ],
+   "answer": 1,
+   "why": "Same branch par push karne se wahi PR update hota hai."
+  },
+  {
+   "q": "Kaun sa PR review ke liye sabse achha hai?",
+   "options": [
+    "2000 line ka sab kuch ek saath",
+    "Ek kaam wala chhota focused PR",
+    "Bina description ka PR",
+    "Bina tests ka PR"
+   ],
+   "answer": 1,
+   "why": "Chhota, ek-kaam wala PR dhyan se review ho pata hai."
+  }
+ ],
+ "takeaway": "Chhota focused PR + clear description + CI green + ek reviewer = code kisi ek insaan par depend nahi karta."
+}

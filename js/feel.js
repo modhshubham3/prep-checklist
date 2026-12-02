@@ -101,7 +101,7 @@
       if(!top.contains(a)){ e.preventDefault(); first.focus(); }
       else if(e.shiftKey && a === first){ e.preventDefault(); last.focus(); }
       else if(!e.shiftKey && a === last){ e.preventDefault(); first.focus(); }
-    } else if(e.altKey && /^Digit[1-5]$/.test(e.code)){ e.preventDefault(); e.stopImmediatePropagation(); }   // no tab switching behind a sheet
+    } else if(e.altKey && /^Digit[1-6]$/.test(e.code)){ e.preventDefault(); e.stopImmediatePropagation(); }   // no tab switching behind a sheet
   }, true);
 
   /* ---- tablists: arrow keys / Home / End move between tabs (and select them), like a real tab control ---- */

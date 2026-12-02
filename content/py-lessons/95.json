@@ -1,0 +1,57 @@
+{
+ "n": 95,
+ "week": 7,
+ "title": "Debugging: traceback, logging, pdb",
+ "minutes": 25,
+ "why": "Production mein jab kuch toot ta hai to sabse pehle traceback padhna aata hona chahiye. Ye ek skill hai jo practice se seekhi jaati hai.",
+ "explain": [
+  "Traceback hamesha neeche se upar padho. Aakhri line exception ka naam aur message batati hai. Uske upar wali line batati hai ki kahan hua. Phir upar chadho to dekho ki wahan tak kaise pahuncha.",
+  "`print` debugging ka matlab galat nahi hai, par `logging` behtar hai kyunki level lagaya ja sakta hai aur production mein band bhi kiya ja sakta hai.",
+  "Interactive debugger ke liye code mein `breakpoint()` likho. Program wahan ruk jaata hai aur tum variables dekh sakte ho. `n` agli line, `c` continue, `p x` variable print, `q` quit.",
+  "Bug ko chhote sample se reproduce karo. Agar reproduce nahi kar sakte to fix kar bhi nahi sakte."
+ ],
+ "code": "import logging\nimport traceback\n\nlogging.basicConfig(level=logging.INFO, format=\"%(levelname)s %(message)s\")\nlog = logging.getLogger(\"demo\")\n\ndef margin(row):\n    return (row[\"revenue\"] - row[\"cost\"]) / row[\"revenue\"]\n\nrows = [{\"revenue\": 100, \"cost\": 60}, {\"revenue\": 0, \"cost\": 10}, {\"cost\": 5}]\nfor r in rows:\n    try:\n        log.info(\"margin = %.2f\", margin(r))\n    except Exception as e:\n        last = traceback.format_exc().strip().splitlines()[-1]\n        log.error(\"row %s failed: %s\", r, last)",
+ "runnable": true,
+ "output": "",
+ "exercise": {
+  "task": "margin function ko theek karo: revenue 0 ho ya key na ho to None return kare, crash nahi.",
+  "hint": "row.get(\"revenue\") se lo aur 'if not rev' check karo.",
+  "solution": "def margin(row):\n    rev = row.get(\"revenue\")\n    if not rev:\n        return None\n    return (rev - row.get(\"cost\", 0)) / rev\nprint(margin({\"revenue\": 100, \"cost\": 60}), margin({\"revenue\": 0}), margin({\"cost\": 5}))"
+ },
+ "quiz": [
+  {
+   "q": "Traceback ko kis taraf se padhna chahiye?",
+   "options": [
+    "Upar se neeche, sirf pehli line",
+    "Neeche se upar, aakhri line pehle",
+    "Sirf beech ki line",
+    "Padhna zaroori nahi"
+   ],
+   "answer": 1,
+   "why": "Aakhri line exception batati hai."
+  },
+  {
+   "q": "`breakpoint()` kya karta hai?",
+   "options": [
+    "Program band kar deta hai",
+    "Debugger kholkar wahin rok deta hai",
+    "File save karta hai",
+    "Log likhta hai"
+   ],
+   "answer": 1,
+   "why": "Wahan interactive debugger khul jaata hai."
+  },
+  {
+   "q": "print ki jagah logging kyun behtar hai?",
+   "options": [
+    "Zyada tez hai",
+    "Level set kar sakte hain aur production mein band bhi kar sakte hain",
+    "Zyada ram leta hai",
+    "Sirf Windows par chalta hai"
+   ],
+   "answer": 1,
+   "why": "Logging levels aur handlers deti hai."
+  }
+ ],
+ "takeaway": "Traceback neeche se padho, bug ko chhote sample se reproduce karo, aur print ki jagah logging use karo."
+}

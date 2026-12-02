@@ -1,0 +1,58 @@
+{
+ "n": 69,
+ "week": 5,
+ "title": "Config via env vars aur settings object",
+ "minutes": 25,
+ "why": "Job mein API key, base URL aur server-specific values code mein hard-code nahi hone chahiye, warna 'script ek bande par depend karti hai' wali problem badhti hai. Env vars + ek settings object se Docker, on-prem server aur laptop, sab jagah same code chalta hai. Secrets bhi GitHub par leak nahi hote.",
+ "explain": [
+  "JavaScript mein tum process.env.API_KEY use karte ho. Python mein same cheez os.environ hai, jo dict jaisa hai: os.environ['API_KEY'] (missing ho to KeyError) ya os.environ.get('API_KEY', default). Ek important baat: env var ki value hamesha string hoti hai, to timeout='15' ko int() mein convert karna padega.",
+  "Har jagah os.environ bikhera hua likhne se code messy ho jata hai. Better pattern: ek jagah load_settings() function likho jo saari env vars padhe, type convert kare, aur ek Settings object return kare. Baaki code sirf settings.timeout use karta hai. Ye waisa hi hai jaise Next.js mein ek env.ts file banake zod se validate karte ho.",
+  "Required vars missing hon to program start par hi fail karo (fail fast) with clear message, 7 saal ka data pull karne ke beech mein nahi. Optional vars ke liye default do. dataclass(frozen=True) Settings ko read-only bana deta hai, to koi galti se settings.timeout = 99 nahi kar sakta.",
+  "Paise wali values (jaise tax rate) ko float nahi, Decimal mein convert karo: Decimal('0.05'). Aur load_settings(env=os.environ) ka parameter test mein kaam aata hai: test mein plain dict pass karo, real environment chhedne ki zaroorat nahi.",
+  "Secrets (API key) kabhi git mein commit mat karo. Local development ke liye .env file use hoti hai jo .gitignore mein rehti hai; Docker mein env vars docker run -e ya compose file se aate hain. .env file ko padhne ke liye python-dotenv jaisi library common hai (is lesson mein use nahi ki, aur install karne se pehle docs check karna). Settings print karte waqt API key mask karna mat bhoolna."
+ ],
+ "code": "import os\nfrom dataclasses import dataclass\nfrom decimal import Decimal\n\n# JS: process.env.X -> Python: os.environ.get(\"X\")\n# Fake environment (real code reads os.environ directly)\nos.environ[\"API_BASE_URL\"] = \"https://finance.example.com\"\nos.environ[\"API_TIMEOUT\"] = \"15\"\nos.environ[\"PAGE_SIZE\"] = \"500\"\nos.environ[\"TAX_RATE\"] = \"0.05\"\nos.environ[\"DEBUG\"] = \"true\"\n# API_KEY intentionally NOT set\n\n@dataclass(frozen=True)\nclass Settings:\n    api_base_url: str\n    api_key: str\n    timeout: int\n    page_size: int\n    tax_rate: Decimal\n    debug: bool\n\ndef load_settings(env=os.environ) -> Settings:\n    # Required: KeyError-style failure, but with a clear message\n    missing = [k for k in (\"API_BASE_URL\", \"API_KEY\") if not env.get(k)]\n    if missing:\n        raise RuntimeError(f\"Missing env vars: {', '.join(missing)}\")\n    return Settings(\n        api_base_url=env[\"API_BASE_URL\"],\n        api_key=env[\"API_KEY\"],\n        timeout=int(env.get(\"API_TIMEOUT\", \"30\")),       # env is always str -> convert\n        page_size=int(env.get(\"PAGE_SIZE\", \"100\")),\n        tax_rate=Decimal(env.get(\"TAX_RATE\", \"0.00\")),   # Decimal, not float\n        debug=env.get(\"DEBUG\", \"false\").lower() in (\"1\", \"true\", \"yes\"),\n    )\n\n# 1) Fail fast when a required var is missing\ntry:\n    load_settings()\nexcept RuntimeError as e:\n    print(\"Error:\", e)\n\n# 2) Now set the key and load again\nos.environ[\"API_KEY\"] = \"secret-123\"\ns = load_settings()\nprint(s.api_base_url, s.timeout, s.page_size, s.tax_rate, s.debug)\nprint(\"tax on 1000.00 =\", Decimal(\"1000.00\") * s.tax_rate)\n\n# 3) Tests can pass a plain dict, no need to touch os.environ\ntest = load_settings({\"API_BASE_URL\": \"http://localhost\", \"API_KEY\": \"x\"})\nprint(test.timeout, test.debug)\n\n# 4) frozen=True -> accidental change is blocked\ntry:\n    s.timeout = 99\nexcept Exception as e:\n    print(type(e).__name__)\nprint(repr(s).replace(\"secret-123\", \"***\"))\n",
+ "runnable": true,
+ "output": "Error: Missing env vars: API_KEY\nhttps://finance.example.com 15 500 0.05 True\ntax on 1000.00 = 50.0000\n30 False\nFrozenInstanceError\nSettings(api_base_url='https://finance.example.com', api_key='***', timeout=15, page_size=500, tax_rate=Decimal('0.05'), debug=True)\n",
+ "exercise": {
+  "task": "load_settings jaisa ek chhota function likho: get_int(env, key, default) jo env dict se int value de, aur key na ho to default de. Test karo get_int({'PAGE_SIZE': '250'}, 'PAGE_SIZE', 100) aur get_int({}, 'PAGE_SIZE', 100).",
+  "hint": "env.get(key, default) use karo aur result ko int() mein wrap karo.",
+  "solution": "import os\ndef get_int(env, key, default):\n    return int(env.get(key, default))\nprint(get_int({\"PAGE_SIZE\": \"250\"}, \"PAGE_SIZE\", 100), get_int({}, \"PAGE_SIZE\", 100))\n"
+ },
+ "quiz": [
+  {
+   "q": "os.environ['TIMEOUT'] se mili value ka type kya hota hai?",
+   "options": [
+    "int",
+    "str",
+    "float",
+    "bool"
+   ],
+   "answer": 1,
+   "why": "Env var values hamesha string hoti hain, isliye int() se convert karna padta hai."
+  },
+  {
+   "q": "Required env var (jaise API_KEY) missing ho to lesson ke pattern mein kya karna chahiye?",
+   "options": [
+    "Chup-chaap None use karo",
+    "Default fake key daalo",
+    "Start par hi clear error ke saath fail karo",
+    "Program beech mein crash hone do"
+   ],
+   "answer": 2,
+   "why": "Fail fast: shuru mein hi missing vars batao, lambe kaam ke beech mein nahi."
+  },
+  {
+   "q": "Tests mein real environment badle bina settings kaise load karein?",
+   "options": [
+    "load_settings(env) mein plain dict pass karo",
+    "os.environ ko delete karo",
+    "API key code mein hard-code karo",
+    "frozen=True hata do"
+   ],
+   "answer": 0,
+   "why": "load_settings ka env parameter dict le sakta hai, to test ko os.environ chhedna nahi padta."
+  }
+ ],
+ "takeaway": "Config ek jagah load karo, type convert karo, missing required vars par jaldi fail karo, aur secrets code ya git mein kabhi mat daalo."
+}

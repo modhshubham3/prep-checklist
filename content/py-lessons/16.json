@@ -1,0 +1,58 @@
+{
+ "n": 16,
+ "week": 1,
+ "title": "Python gotchas for JS devs",
+ "minutes": 25,
+ "why": "JS se aaye developer ko Python ke chhote-chhote difference sabse zyada bugs dete hain, especially finance code mein. Is lesson ke gotchas (mutable default, // division, scope) ko pehchan liya to paise ka hisaab aur shared state wale bugs se bachoge.",
+ "explain": [
+  "== vs is: JS mein === strict value check hota hai. Python mein == value compare karta hai (list [1,2] == [1,2] True), aur `is` identity compare karta hai, yaani same object hai ya nahi. `is` sirf None, True, False ke liye use karo: `if x is None`.",
+  "Division: Python mein / hamesha float deta hai (7 / 2 = 3.5), aur // floor division hai (7 // 2 = 3). Negative pe floor minus infinity ki taraf jata hai, isliye -7 // 2 = -4, JS ke Math.trunc jaisa -3 nahi. // JS ka comment nahi hai, Python mein comment # se hota hai. Paise ke liye integer paise ya Decimal use karo, float nahi (0.1 + 0.2 != 0.3).",
+  "Scope: let/const nahi hote, sirf function scope hota hai. Function ke andar kisi variable ko assign karoge to wo local ban jata hai, chahe bahar same naam ho. Isliye total += n bina global ke UnboundLocalError deta hai. Better: value return karo, global avoid karo.",
+  "Mutability: list, dict, set mutable hain, aur assignment (alias = orig) sirf reference copy karta hai, JS arrays jaisa. Copy chahiye to orig.copy() use karo. Sabse famous trap: def f(x, bucket=[]) mein default list function define hote waqt ek hi baar banti hai aur har call mein share hoti hai. Fix: bucket=None rakho aur andar new list banao.",
+  "Indentation: braces {} nahi, indentation hi block hai (convention 4 spaces). Tabs aur spaces mix mat karo. Truthiness bhi alag hai: empty list [] aur {} falsy hain (JS mein [] truthy hai!), lekin string \"0\" aur list [0] truthy hain."
+ ],
+ "code": "import csv\nimport io\nfrom decimal import Decimal\n\n# Fake \"export\" jaisa file (real me open(\"sales.csv\", newline=\"\", encoding=\"utf-8\"))\nraw = \"\"\"store,item,qty,price\nAndheri,Atta 5kg,3,245.50\nAndheri,Milk 1L,10,56.00\nBandra,Atta 5kg,2,249.00\n\"\"\"\n\n# 1) csv.reader: har row ek list, sab values str\nrows = list(csv.reader(io.StringIO(raw, newline=\"\")))\nprint(rows[0])        # header row\nprint(rows[1])        # ['Andheri', 'Atta 5kg', '3', '245.50']\n\n# 2) DictReader: header se keys, row = dict (JS ke object jaisa)\ntotals = {}\nfor rec in csv.DictReader(io.StringIO(raw, newline=\"\")):\n    qty = int(rec[\"qty\"])              # CSV me sab string hai, convert karo\n    price = Decimal(rec[\"price\"])      # money: Decimal, float nahi\n    totals[rec[\"store\"]] = totals.get(rec[\"store\"], Decimal(\"0\")) + qty * price\nprint(totals)\n\n# 3) DictWriter: dicts se CSV likhna (newline=\"\" file open karte waqt zaroori)\nout = io.StringIO(newline=\"\")\nw = csv.DictWriter(out, fieldnames=[\"store\", \"total\"])\nw.writeheader()\nfor store, total in totals.items():\n    w.writerow({\"store\": store, \"total\": str(total)})\nprint(out.getvalue().splitlines())\n\n# 4) Quoting: comma wali value ko csv module khud quote karta hai\ntricky = io.StringIO(newline=\"\")\ncsv.writer(tricky).writerow([\"Bandra\", \"Oil, 1L\", \"180.00\"])\nprint(repr(tricky.getvalue()))",
+ "runnable": true,
+ "output": "54200 542\n{'RICE': 4, 'DAL': 2}\nNone\n2\n23\n{'a': <class 'int'>, 'b': <class 'int'>, 'return': <class 'int'>}",
+ "exercise": {
+  "task": "Ek function add_sale(amount_paise, sales=...) likho jo sales list mein amount append kare aur list return kare, bina mutable default bug ke. Do baar alag call karke confirm karo ki lists alag hain. Phir divmod se 1000_00 paise ko 7 logon mein baanto (quotient aur remainder print karo).",
+  "hint": "Default None rakho, andar `if sales is None: sales = []`. divmod(a, b) tuple (quotient, remainder) deta hai.",
+  "solution": "import csv, io\nfrom decimal import Decimal\nraw = \"emp,minutes,accuracy\\nA,12,98\\nB,20,91\\nA,8,100\\n\"\nagg = {}\nfor r in csv.DictReader(io.StringIO(raw, newline=\"\")):\n    a = agg.setdefault(r[\"emp\"], {\"n\": 0, \"minutes\": 0})\n    a[\"n\"] += 1\n    a[\"minutes\"] += int(r[\"minutes\"])\nout = io.StringIO(newline=\"\")\nw = csv.DictWriter(out, fieldnames=[\"emp\", \"avg_minutes\"])\nw.writeheader()\nfor emp, a in agg.items():\n    w.writerow({\"emp\": emp, \"avg_minutes\": Decimal(a[\"minutes\"]) / a[\"n\"]})\nprint(out.getvalue().splitlines())"
+ },
+ "quiz": [
+  {
+   "q": "Python mein `a = [1, 2]; b = [1, 2]` ke baad `a == b` aur `a is b` kya denge?",
+   "options": [
+    "True, True",
+    "True, False",
+    "False, True",
+    "False, False"
+   ],
+   "answer": 1,
+   "why": "== value compare karta hai (equal), `is` identity (alag objects)."
+  },
+  {
+   "q": "`-7 // 2` ka result kya hai?",
+   "options": [
+    "-3",
+    "-3.5",
+    "-4",
+    "3"
+   ],
+   "answer": 2,
+   "why": "// floor division hai, minus infinity ki taraf round hota hai, to -4."
+  },
+  {
+   "q": "def add_item(item, bucket=[]) mein kya problem hai?",
+   "options": [
+    "Default list har call pe nayi banti hai",
+    "Default list ek hi baar banti hai aur calls mein share hoti hai",
+    "Python mein list default allowed nahi hai",
+    "bucket automatically tuple ban jata hai"
+   ],
+   "answer": 1,
+   "why": "Default value def ke time ek baar evaluate hoti hai; fix hai None default aur andar new list."
+  }
+ ],
+ "takeaway": "Python mein `is` sirf None ke liye, mutable default kabhi nahi, // floor karta hai, aur paise ke liye Decimal ya integer paise."
+}

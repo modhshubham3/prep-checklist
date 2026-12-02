@@ -1,0 +1,58 @@
+{
+ "n": 100,
+ "week": 7,
+ "title": "Joining readiness: NDA, BGV, salary breakup",
+ "minutes": 20,
+ "why": "Python seekhna ek taraf, par joining se pehle ke documents mein ek galti zyada mehnga padti hai. Yeh lesson sirf aam jaankari hai, kanooni salah nahi.",
+ "explain": [
+  "NDA aur employment agreement ki copy pehle maango aur padhne ka waqt maango. Dhyan se dekho: IP assignment sirf kaam se jude kaam par ho, side projects aur portfolio ka koi approval ka rasta ho, training-cost recovery ya bond clause na ho, confidentiality ki avadhi aur definition tarkik ho.",
+  "Naukri chhodne ke baad ka non-compete India mein aam taur par enforce karna mushkil maana jaata hai (Contract Act ki Section 27 ka hawala diya jaata hai), par lambi ya bahut vyapak clause se daraya zaroor ja sakta hai. Zaroorat ho to kisi vakeel se poochho.",
+  "NDA mein 'prior inventions' ki list likhwao: apni purani repos ke naam, taaki wo tumhari hi rahen. Agar koi repo hiring assignment se bani thi to pehle poochho ki uska maalik kaun hai.",
+  "Salary: written breakup maango. CTC aur gross ka fark, employer PF aur insurance andar hai ya alag, variable guaranteed hai ya nahi. Notes ke numbers 58,333 aur 54,383 ka fark 3,950 hai, par ye kya-kya hai wo offer letter se hi pakka hoga.",
+  "BGV ke documents pehle se tayyar rakho taaki joining mein deri na ho."
+ ],
+ "code": "NDA / agreement padhte waqt:\n[ ] IP assignment sirf kaam se jude kaam par?\n[ ] Side project / portfolio ke liye approval ka rasta?\n[ ] Bond ya training-cost recovery to nahi?\n[ ] Confidentiality ki avadhi aur definition tarkik?\n[ ] Non-compete / non-solicit kitna lamba aur kitna vyapak?\n[ ] Prior inventions ki list schedule mein (purani repos)\n\nHR se likhit mein:\n[ ] Salary breakup (CTC vs gross, employer PF / insurance)\n[ ] 15 din ki training paid? service mein count?\n[ ] Probation aur notice period\n[ ] BGV ki documents list aur deadline\n\nBGV documents:\n[ ] Aadhaar, PAN, photos\n[ ] 10th/12th/graduation marksheets aur degree\n[ ] Purane offer / relieving letters, last 3 payslips\n[ ] Address proof, bank details, UAN/PF number\n[ ] 2-3 references",
+ "runnable": false,
+ "output": "",
+ "exercise": {
+  "task": "Apni 'prior inventions' list ka draft banao: apni 3 repos ka naam aur ek line mein kya karti hain.",
+  "hint": "Har line: repo ka naam, ek vakya.",
+  "solution": "(Ye apni repos ke hisaab se likhna hai, koi fixed jawab nahi.)"
+ },
+ "quiz": [
+  {
+   "q": "Naukri se pehle NDA ke saath kya maangna chahiye?",
+   "options": [
+    "Kuch nahi, seedha sign",
+    "Copy aur padhne ka waqt",
+    "Sirf salary",
+    "Sirf laptop"
+   ],
+   "answer": 1,
+   "why": "Bina padhe sign karna sabse badi galti hai."
+  },
+  {
+   "q": "'Prior inventions' list kyun likhwate hain?",
+   "options": [
+    "Taaki apni purani repos tumhari hi rahen",
+    "Taaki company ko mil jaaye",
+    "Tax ke liye",
+    "Kuch fayda nahi"
+   ],
+   "answer": 0,
+   "why": "Schedule mein naam ho to unka maalik saaf rehta hai."
+  },
+  {
+   "q": "Salary ke baare mein kya likhit mein lena chahiye?",
+   "options": [
+    "Sirf zubaani breakup",
+    "Written breakup: CTC/gross, PF, insurance, variable",
+    "Sirf total",
+    "Kuch nahi"
+   ],
+   "answer": 1,
+   "why": "Likhit breakup se baad mein vivaad nahi hota."
+  }
+ ],
+ "takeaway": "NDA padho, prior inventions likhwao, salary breakup likhit mein lo, BGV documents tayyar rakho."
+}

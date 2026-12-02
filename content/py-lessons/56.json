@@ -1,0 +1,58 @@
+{
+ "n": 56,
+ "week": 4,
+ "title": "Employee metrics: fairness, gaming, privacy",
+ "minutes": 25,
+ "why": "Job mein employee performance matrix banana hai (processing time, accuracy, follow-ups). Ek galat metric se kisi ki appraisal ya naukri tak affect ho sakti hai. Isliye number nikalne se pehle fairness, gaming aur privacy samajhna zaroori hai.",
+ "explain": [
+  "Fairness: raw average processing time unfair ho sakta hai. Jise complex tasks milte hain uska average time zyada dikhega, chahe woh kaam achha kar raha ho. Code mein asha ka raw avg 5.3 min aur ravi ka 22.3 min hai, lekin task type ke median se compare karo to dono ~1.0 ke aas-paas hain (1.07 vs 1.02). Matlab compare hamesha same type ke kaam se karo.",
+  "Gaming (Goodhart's law): jab koi measure target ban jata hai, log usse khelne lagte hain. Agar sirf 'follow-ups closed' reward karoge to koi ek ticket ke 3 follow-ups bana dega. Isse bachne ke liye ek counter-metric saath rakho (jaise reopen rate) aur outliers ko insaan review kare, automatic penalty nahi.",
+  "Privacy: employee data personal data hota hai. Analysis ke liye name ki jagah pseudonymous id use karo (salted hash, salt env var mein, git mein nahi). Chhote group (jaise 2 log) ka aggregate bhi kisi ek ko identify kar deta hai, isliye minimum group size rakho. Yeh sirf technical kaam nahi hai: kaunsa data kaun dekh sakta hai, yeh company ki policy aur local law ke hisaab se HR/legal se confirm karo.",
+  "JavaScript se compare: yeh bilkul waise hai jaise tum frontend mein analytics event bhejte time PII strip karte ho. Python mein hashlib.sha256 aur Decimal kaam aate hain, aur logic same hai: pehle data ko safe aur fair banao, phir dashboard.",
+  "Yaad rakho: matrix ek input hai decision ka, decision nahi. Script ek insaan ki memory pe depend na kare, isliye metric ki definition aur limitations README mein likho."
+ ],
+ "code": "import hashlib\nfrom decimal import Decimal\nfrom statistics import median\n\n# Fake records: (employee, task_type, minutes_taken, correct)\nrows = [\n    (\"asha\", \"simple\", 5, True), (\"asha\", \"simple\", 6, True), (\"asha\", \"simple\", 5, True),\n    (\"ravi\", \"complex\", 20, True), (\"ravi\", \"complex\", 25, False), (\"ravi\", \"complex\", 22, True),\n]\n\n# 1) FAIRNESS: raw average punishes people who get hard work.\ndef raw_avg(emp):\n    t = [r[2] for r in rows if r[0] == emp]\n    return Decimal(sum(t)) / len(t)\n\nprint(\"raw avg:\", {e: str(raw_avg(e).quantize(Decimal(\"0.1\"))) for e in (\"asha\", \"ravi\")})\n\n# Fair: compare against the median time of the SAME task type\nmed = {k: median(r[2] for r in rows if r[1] == k) for k in {r[1] for r in rows}}\ndef relative_speed(emp):\n    ratios = [Decimal(r[2]) / Decimal(med[r[1]]) for r in rows if r[0] == emp]\n    return (sum(ratios) / len(ratios)).quantize(Decimal(\"0.01\"))\nprint(\"relative:\", {e: str(relative_speed(e)) for e in (\"asha\", \"ravi\")})\n\n# 2) GAMING: if we reward \"follow-ups closed\", splitting one ticket into 3 wins.\nhonest = {\"tickets\": 10, \"followups\": 10}\ngamer = {\"tickets\": 10, \"followups\": 10 * 3}   # artificially split follow-ups\nprint(\"followups honest/gamer:\", honest[\"followups\"], gamer[\"followups\"])\n# Counter: pair it with a counter-metric (e.g. reopen rate) and review outliers.\n\n# 3) PRIVACY: pseudonymize ids, and refuse tiny groups (re-identification).\nSALT = \"keep-me-in-env-not-in-git\"   # in real code: os.environ[\"METRIC_SALT\"]\ndef pseudo(emp):\n    return hashlib.sha256((SALT + emp).encode()).hexdigest()[:8]\n\ndef team_report(team, min_group=3):\n    if len(team) < min_group:\n        return \"suppressed (group too small)\"\n    return f\"{len(team)} people, ok to show\"\n\nprint(\"ids:\", [pseudo(e) for e in (\"asha\", \"ravi\")] == [pseudo(\"asha\"), pseudo(\"ravi\")])\nprint(\"team of 2:\", team_report([\"asha\", \"ravi\"]))\nprint(\"team of 4:\", team_report([\"a\", \"b\", \"c\", \"d\"]))",
+ "runnable": true,
+ "output": "raw avg: {'asha': '5.3', 'ravi': '22.3'}\nrelative: {'asha': '1.07', 'ravi': '1.02'}\nfollowups honest/gamer: 10 30\nids: True\nteam of 2: suppressed (group too small)\nteam of 4: 4 people, ok to show",
+ "exercise": {
+  "task": "flag(emp) function likho: agar followups tickets ke 2 guna se zyada hon AND reopen rate (reopened/followups, integer percent) 20 se upar ho, to True return karo. Warna False.",
+  "hint": "Float mat use karo: reopened * 100 // followups se integer percent nikalo, aur followups 0 ho to 0 return karo.",
+  "solution": "def reopen_rate(closed, reopened):\n    return 0 if closed == 0 else reopened * 100 // closed\n\ndef flag(emp):\n    return emp[\"followups\"] > 2 * emp[\"tickets\"] and reopen_rate(emp[\"followups\"], emp[\"reopened\"]) > 20\n\nprint(flag({\"tickets\": 10, \"followups\": 30, \"reopened\": 12}))\nprint(flag({\"tickets\": 10, \"followups\": 10, \"reopened\": 1}))"
+ },
+ "quiz": [
+  {
+   "q": "Raw average time se kaun sa fairness issue aata hai?",
+   "options": [
+    "Complex kaam wale log unfairly slow dikhte hain",
+    "Sab log fast dikhte hain",
+    "Accuracy badh jati hai",
+    "Kuch issue nahi"
+   ],
+   "answer": 0,
+   "why": "Task type alag hone se raw average compare karna unfair hai, isliye same type ke median se compare karo."
+  },
+  {
+   "q": "'Follow-ups closed' ko akela reward karne se kya risk hai?",
+   "options": [
+    "Data privacy leak",
+    "Log ek ticket ko split karke count badha sakte hain",
+    "Decimal ki problem",
+    "Hash collision"
+   ],
+   "answer": 1,
+   "why": "Goodhart's law: measure target ban jaye to gaming hoti hai; counter-metric (reopen rate) lagao."
+  },
+  {
+   "q": "2 logon ki team ka aggregate report kyun suppress kiya?",
+   "options": [
+    "Python slow hota hai",
+    "Hash kaam nahi karta",
+    "Chhote group se individual re-identify ho sakta hai",
+    "Median calculate nahi hota"
+   ],
+   "answer": 2,
+   "why": "Minimum group size rakhne se aggregate se kisi ek insaan ki pehchaan nahi hoti."
+  }
+ ],
+ "takeaway": "Metric same-type kaam se compare karo, ek hi number ko target mat banao, aur personal data pseudonymize aur aggregate karke hi dikhao."
+}

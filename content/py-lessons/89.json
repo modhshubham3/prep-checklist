@@ -1,0 +1,58 @@
+{
+ "n": 89,
+ "week": 7,
+ "title": "End-to-end pipeline: fetch, validate, process, report",
+ "minutes": 30,
+ "why": "Job mein 7 saal ka grocery data API se kheench kar profitability nikalni hai. Agar poora kaam ek bada script ho, to wo 'ek aadmi pe depend' ho jaata hai. 4 chhote steps mein todoge to koi bhi naya banda samajh aur fix kar sakta hai.",
+ "explain": [
+  "Pipeline ka matlab: data ek taraf se aata hai aur har step ek hi kaam karta hai. Fetch (API se lao), validate (ganda data alag karo), process (calculation), report (output dikhao). JS mein sochho to ye fetch().then(validate).then(process).then(render) jaisa chain hai, bas yahan har step ek alag function hai.",
+  "Fetch step sirf data lata hai, koi logic nahi. Isse fayda ye hai ki testing mein real API ki jagah fake function laga sakte ho (jaise is example mein fetch_sales()). Real mein yahan requests/httpx ka call aayega, par baaki pipeline same rahegi.",
+  "Validate step bad rows ko crash nahi karta aur chhupata bhi nahi: wo good aur rejected do lists mein baant deta hai. 7 saal ke data mein kuch rows kharab hongi hi, aur report mein 'kitni rows reject hui aur kyun' dikhna zaroori hai, warna numbers pe koi bharosa nahi karega.",
+  "Process step ek pure function hai: input rows, output result, na network na print. Paisa Decimal mein hai (float nahi), kyunki finance mein 0.1 + 0.2 wali galti nahi chalti. Pure function ko pytest se test karna bahut aasaan hota hai.",
+  "Report step sirf formatting karta hai. Kal ko console ki jagah CSV, Excel ya email chahiye to sirf yahi step badlega. Is tarah run() sirf 4 calls ka order hai, aur yahi 'script ek aadmi pe depend' wali problem ka solution hai: structure itna saaf ho ki naya banda 5 minute mein padh le."
+ ],
+ "code": "from decimal import Decimal\n\n# ---- 1. FETCH: fake API (real life: requests.get(...).json()) ----\ndef fetch_sales():\n    return [\n        {\"store\": \"S1\", \"sku\": \"rice\", \"qty\": 10, \"price\": \"52.50\", \"cost\": \"45.00\"},\n        {\"store\": \"S1\", \"sku\": \"oil\",  \"qty\": 4,  \"price\": \"180.00\", \"cost\": \"150.00\"},\n        {\"store\": \"S2\", \"sku\": \"rice\", \"qty\": -3, \"price\": \"52.50\", \"cost\": \"45.00\"},  # bad qty\n        {\"store\": \"S2\", \"sku\": \"dal\",  \"qty\": 5,  \"price\": \"abc\",   \"cost\": \"90.00\"},  # bad price\n        {\"store\": \"S2\", \"sku\": \"oil\",  \"qty\": 2,  \"price\": \"180.00\", \"cost\": \"150.00\"},\n    ]\n\n# ---- 2. VALIDATE: split rows into good and rejected (never crash, never hide) ----\ndef validate(rows):\n    good, rejected = [], []\n    for r in rows:\n        try:\n            if r[\"qty\"] <= 0:\n                raise ValueError(\"qty must be > 0\")\n            good.append({\"store\": r[\"store\"], \"sku\": r[\"sku\"], \"qty\": r[\"qty\"],\n                         \"price\": Decimal(r[\"price\"]), \"cost\": Decimal(r[\"cost\"])})\n        except Exception as e:  # InvalidOperation, ValueError, KeyError\n            rejected.append((r, type(e).__name__))\n    return good, rejected\n\n# ---- 3. PROCESS: pure function, profit per store (Decimal, not float) ----\ndef process(rows):\n    profit = {}\n    for r in rows:\n        profit[r[\"store\"]] = profit.get(r[\"store\"], Decimal(\"0\")) + (r[\"price\"] - r[\"cost\"]) * r[\"qty\"]\n    return profit\n\n# ---- 4. REPORT: format output only, no business logic here ----\ndef report(profit, rejected):\n    lines = [f\"{s}: Rs {p:.2f}\" for s, p in sorted(profit.items())]\n    lines.append(f\"rejected rows: {len(rejected)}\")\n    for row, why in rejected:\n        lines.append(f\"  - {row['store']}/{row['sku']}: {why}\")\n    return \"\\n\".join(lines)\n\n# ---- main: the whole pipeline is just 4 calls in order ----\ndef run():\n    good, rejected = validate(fetch_sales())\n    return report(process(good), rejected)\n\nif __name__ == \"__main__\":\n    print(run())\n",
+ "runnable": true,
+ "output": "S1: Rs 195.00\nS2: Rs 60.00\nrejected rows: 2\n  - S2/rice: ValueError\n  - S2/dal: InvalidOperation",
+ "exercise": {
+  "task": "Process step ke saath ek function margin_by_sku(rows) likho jo har sku ka margin percent return kare: (price - cost) / price * 100, Decimal mein. Do rows pe chala ke dekho.",
+  "hint": "Dict comprehension use karo: {r['sku']: ... for r in rows}. Print mein f'{v:.1f}%' lagao.",
+  "solution": "from decimal import Decimal\nrows = [{\"sku\": \"rice\", \"qty\": 10, \"price\": Decimal(\"52.50\"), \"cost\": Decimal(\"45.00\")},\n        {\"sku\": \"oil\", \"qty\": 4, \"price\": Decimal(\"180.00\"), \"cost\": Decimal(\"150.00\")}]\ndef margin_by_sku(rows):\n    return {r[\"sku\"]: (r[\"price\"] - r[\"cost\"]) / r[\"price\"] * 100 for r in rows}\nfor k, v in margin_by_sku(rows).items():\n    print(k, f\"{v:.1f}%\")\n"
+ },
+ "quiz": [
+  {
+   "q": "Validate step kharab rows ke saath kya karta hai?",
+   "options": [
+    "Poora script crash kar deta hai",
+    "Unhe chupchaap hata deta hai",
+    "Unhe rejected list mein alag rakhta hai taaki report mein dikhein",
+    "Unhe float mein badal deta hai"
+   ],
+   "answer": 2,
+   "why": "Rows ko good aur rejected mein baanta jaata hai, kuch bhi hide nahi hota."
+  },
+  {
+   "q": "Process step ko pure function kyun rakha gaya?",
+   "options": [
+    "Taaki wo network se data laye",
+    "Taaki pytest se aasaani se test ho sake",
+    "Taaki wo seedha print kare",
+    "Taaki float use ho sake"
+   ],
+   "answer": 1,
+   "why": "Pure function mein sirf input aur output hota hai, isliye test karna easy hai."
+  },
+  {
+   "q": "Output Excel ya email mein chahiye ho to kaunsa step badlega?",
+   "options": [
+    "Fetch",
+    "Validate",
+    "Process",
+    "Report"
+   ],
+   "answer": 3,
+   "why": "Report step sirf formatting aur output ka kaam karta hai."
+  }
+ ],
+ "takeaway": "Fetch, validate, process, report: har step ka ek kaam, aur run() sirf unka order."
+}

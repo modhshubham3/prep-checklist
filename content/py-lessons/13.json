@@ -1,0 +1,58 @@
+{
+ "n": 13,
+ "week": 2,
+ "title": "Exceptions: try/except/else/finally",
+ "minutes": 25,
+ "why": "Aapko 7 saal ka data API se kheenchna hai, aur usme kuch rows kharab hongi (bad amount, missing field). Exceptions sahi handle nahi kiye to ek bad row poori script crash kar degi. Achhe custom errors se 'script ek aadmi pe depend karti hai' wali problem bhi kam hoti hai, kyunki errors khud batate hain kya galat hua.",
+ "explain": [
+  "JavaScript mein try/catch/finally hota hai. Python mein same idea hai, bas naam alag: try/except/else/finally. 'catch' ki jagah 'except', aur 'throw' ki jagah 'raise'.",
+  "'else' block JS mein nahi hota. Ye tab chalta hai jab try mein koi error NAHI aaya. Isse try block chhota rehta hai, aur sirf wahi code try mein jata hai jo fail ho sakta hai. 'finally' hamesha chalta hai, error ho ya na ho, return ke baad bhi (cleanup, log, file band karna).",
+  "Custom exception banane ke liye class likho jo Exception se inherit kare, JS ke 'class X extends Error' jaisa. Ek base class (RecordError) rakho aur uske child classes (BadAmountError); phir 'except RecordError' se sab ek saath pakad sakte ho, ya specific wala alag.",
+  "Bare 'except:' ya 'except Exception:' se sab kuch mat daba do; sirf expected errors pakdo, warna asli bugs chhup jayenge. 'raise NewError(...) from e' original error ko chain kar deta hai (e.__cause__), debugging mein bahut kaam aata hai.",
+  "Finance mein paise ke liye Decimal use karo. Decimal('abc') InvalidOperation raise karta hai, jise hum apne BadAmountError mein wrap karte hain, taaki pata chale kaunsi row kharab thi."
+ ],
+ "code": "from decimal import Decimal, InvalidOperation\n\n# Custom exceptions: JS mein \"class X extends Error\" jaisa\nclass RecordError(Exception):\n    \"\"\"Base class: ek jagah sab catch kar sako.\"\"\"\n\nclass BadAmountError(RecordError):\n    def __init__(self, row_id, raw):\n        super().__init__(f\"row {row_id}: bad amount {raw!r}\")\n        self.row_id = row_id\n\ndef parse_amount(row_id, raw):\n    try:\n        return Decimal(raw)              # money: Decimal, never float\n    except InvalidOperation as e:\n        # \"raise ... from e\" original cause ko chain karta hai\n        raise BadAmountError(row_id, raw) from e\n\ndef process(rows):\n    total, errors = Decimal(\"0\"), []\n    for row_id, raw in rows:\n        try:\n            amount = parse_amount(row_id, raw)\n        except BadAmountError as e:      # sirf expected error pakdo\n            errors.append(str(e))\n        else:                            # try fail nahi hua tabhi chalta hai\n            total += amount\n        finally:                         # hamesha chalta hai (cleanup/log)\n            pass\n    return total, errors\n\nrows = [(1, \"100.50\"), (2, \"abc\"), (3, \"49.50\"), (4, \"\")]\ntotal, errors = process(rows)\nprint(\"total:\", total)\nfor e in errors:\n    print(\"skipped ->\", e)\n\n# Chain dekho: __cause__ original error hai\ntry:\n    parse_amount(9, \"xyz\")\nexcept RecordError as e:\n    print(\"cause:\", type(e.__cause__).__name__)\n\n# finally ka demo\ndef demo():\n    try:\n        return \"try\"\n    finally:\n        print(\"finally ran\")\nprint(demo())\n",
+ "runnable": true,
+ "output": "total: 150.00\nskipped -> row 2: bad amount 'abc'\nskipped -> row 4: bad amount ''\ncause: InvalidOperation\nfinally ran\ntry",
+ "exercise": {
+  "task": "NegativeAmountError naam ka custom exception banao. Ek function check(paise) likho jo negative paise par ye error raise kare. Phir [500, -20, 300] par loop chalao aur try/except/else se count karo kitne good aur kitne bad the; end mein 'good bad' print karo.",
+  "hint": "class NegativeAmountError(Exception): pass. Loop mein try: check(p) / except NegativeAmountError: bad += 1 / else: good += 1.",
+  "solution": "class NegativeAmountError(Exception):\n    pass\n\ndef check(paise):\n    if paise < 0:\n        raise NegativeAmountError(f\"negative: {paise}\")\n    return paise\n\ngood, bad = 0, 0\nfor p in [500, -20, 300]:\n    try:\n        check(p)\n    except NegativeAmountError:\n        bad += 1\n    else:\n        good += 1\nprint(good, bad)\n"
+ },
+ "quiz": [
+  {
+   "q": "Python mein 'else' block try/except ke saath kab chalta hai?",
+   "options": [
+    "Jab try mein koi exception NAHI aaya",
+    "Jab exception aaya",
+    "Hamesha, chahe kuch bhi ho",
+    "Sirf finally ke baad"
+   ],
+   "answer": 0,
+   "why": "else sirf tab chalta hai jab try bina error ke poora ho."
+  },
+  {
+   "q": "'finally' block kab chalta hai?",
+   "options": [
+    "Sirf error aane par",
+    "Sirf error na aane par",
+    "Hamesha, error ho ya na ho",
+    "Kabhi nahi agar return ho"
+   ],
+   "answer": 2,
+   "why": "finally hamesha chalta hai, return ke baad bhi (demo mein 'finally ran' pehle print hua)."
+  },
+  {
+   "q": "Custom exception kaise banate hain?",
+   "options": [
+    "throw new Error() likhkar",
+    "Exception se inherit karne wali class likhkar",
+    "def error(): pass likhkar",
+    "catch keyword se"
+   ],
+   "answer": 1,
+   "why": "class BadAmountError(RecordError) jaisi class Exception se inherit karti hai."
+  }
+ ],
+ "takeaway": "Sirf expected errors pakdo, custom exceptions se batao kya galat hua, aur finally mein cleanup karo."
+}

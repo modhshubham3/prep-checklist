@@ -1,0 +1,58 @@
+{
+ "n": 24,
+ "week": 2,
+ "title": "Cursor pagination as a generator (yield)",
+ "minutes": 25,
+ "why": "Tumhe 7 saal ke grocery records API se kheench ne hain, aur ek hi call me sab nahi aayega. Cursor pagination ko generator me wrap karoge to baaki script ko sirf 'for rec in fetch_all()' likhna padega. Ye pattern ek baar likh lo, poori team reuse kar sakti hai.",
+ "explain": [
+  "Cursor pagination me server har page ke saath ek 'next_cursor' deta hai (ek token ya position). Agla page maangne ke liye wahi cursor wapas bhejna hota hai, aur jab next_cursor None ho jaye to data khatam. Offset pagination se ye safer hai kyunki beech me naye records aaye to bhi rows skip ya repeat nahi hote.",
+  "Python ka generator ek aisa function hai jisme 'yield' hota hai. Ye JavaScript ke 'async function*' / 'function*' jaisa hai: har yield pe function pause hota hai, aur caller ke next value maangne par wahin se resume hota hai.",
+  "'yield from page[\"items\"]' ka matlab hai us list ke har item ko ek-ek karke yield karo. JS me iska equivalent 'yield* items' hai. Isse caller ko pages ke baare me sochna hi nahi padta, use bas ek flat stream of records milti hai.",
+  "Generator lazy hota hai: jab tak tum next value nahi maangte, agla API call hota hi nahi. Isliye 7 saal ka data bhi memory me ek saath load nahi hota, aur agar tum beech me break kar do to baaki pages kabhi fetch nahi hote.",
+  "Is example me API fake hai (ek local function), real API me fake_api ki jagah HTTP call aayegi. Paisa integer paise me rakha hai, float me nahi. Real API ka cursor field ka naam alag ho sakta hai (next_cursor, nextPageToken, etc.), to hamesha uske docs check karna."
+ ],
+ "code": "# Fake paginated API: cursor-based. Each page returns items + next_cursor (None at end).\nRECORDS = [{\"id\": i, \"amount_paise\": 10000 + i * 250} for i in range(1, 8)]\n\ndef fake_api(cursor=None, limit=3):\n    start = 0 if cursor is None else cursor\n    items = RECORDS[start:start + limit]\n    nxt = start + limit if start + limit < len(RECORDS) else None\n    return {\"items\": items, \"next_cursor\": nxt}\n\ndef fetch_all(limit=3):\n    \"\"\"Generator: yields one record at a time, fetches next page lazily.\"\"\"\n    cursor = None\n    while True:\n        page = fake_api(cursor, limit)   # JS: await fetch(...)\n        yield from page[\"items\"]         # JS: for (const x of items) yield x\n        cursor = page[\"next_cursor\"]\n        if cursor is None:\n            return\n\ntotal = 0\nfor rec in fetch_all():\n    total += rec[\"amount_paise\"]        # integer paise, no float\n    print(\"got\", rec[\"id\"])\nprint(\"total paise:\", total)\n\n# Lazy: stop early, later pages are never fetched\ngen = fetch_all()\nfirst_two = [next(gen), next(gen)]\nprint([r[\"id\"] for r in first_two])",
+ "runnable": true,
+ "output": "got 1\ngot 2\ngot 3\ngot 4\ngot 5\ngot 6\ngot 7\ntotal paise: 77000\n[1, 2]",
+ "exercise": {
+  "task": "Ek helper first_n(gen, n) likho jo generator se sirf pehle n records return kare aur n milte hi ruk jaye. Fir fetch_all() par n=4 chalao aur ek global counter se dikhao ki fake_api sirf 2 baar call hua (4 records, limit=3).",
+  "hint": "for loop me records ek list me append karo, aur len(out) == n hone par break karo. fake_api ke andar global counter badhao.",
+  "solution": "RECORDS = [{\"id\": i, \"amount_paise\": 10000 + i * 250} for i in range(1, 8)]\ncalls = 0\ndef fake_api(cursor=None, limit=3):\n    global calls\n    calls += 1\n    start = cursor or 0\n    nxt = start + limit if start + limit < len(RECORDS) else None\n    return {\"items\": RECORDS[start:start + limit], \"next_cursor\": nxt}\n\ndef fetch_all(limit=3):\n    cursor = None\n    while True:\n        page = fake_api(cursor, limit)\n        yield from page[\"items\"]\n        cursor = page[\"next_cursor\"]\n        if cursor is None:\n            return\n\ndef first_n(gen, n):\n    out = []\n    for rec in gen:\n        out.append(rec)\n        if len(out) == n:\n            break\n    return out\n\ngot = first_n(fetch_all(), 4)\nprint(len(got), calls)"
+ },
+ "quiz": [
+  {
+   "q": "Cursor pagination me kab pata chalta hai ki data khatam ho gaya?",
+   "options": [
+    "Jab page me 0 items aaye ya next_cursor None ho",
+    "Jab limit 3 ho",
+    "Jab for loop 7 baar chale",
+    "Jab generator error de"
+   ],
+   "answer": 0,
+   "why": "Is lesson me next_cursor None hone par generator return kar deta hai."
+  },
+  {
+   "q": "'yield from page[\"items\"]' ka JavaScript me sabse nazdeeki equivalent kya hai?",
+   "options": [
+    "await items",
+    "yield* items",
+    "return items",
+    "items.map()"
+   ],
+   "answer": 1,
+   "why": "yield* ek iterable ke saare items ko ek-ek karke yield karta hai."
+  },
+  {
+   "q": "Generator lazy hone ka fayda kya hai?",
+   "options": [
+    "Float paise ka error khatam hota hai",
+    "Saare pages ek saath memory me load hote hain",
+    "Agla page tabhi fetch hota hai jab caller next value maange",
+    "API ko cursor ki zaroorat nahi padti"
+   ],
+   "answer": 2,
+   "why": "Beech me break karne par baaki API calls hoti hi nahi, aur memory bhi bachti hai."
+  }
+ ],
+ "takeaway": "Cursor loop ko ek generator me chhupa do: baaki code ko bas 'for rec in fetch_all()' dikhta hai, aur data lazily aata hai."
+}

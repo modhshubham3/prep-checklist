@@ -1,0 +1,58 @@
+{
+ "n": 5,
+ "week": 1,
+ "title": "Dicts: .get, KeyError, merge aur iteration",
+ "minutes": 25,
+ "why": "API se jo bhi JSON aata hai (invoices, employee records) Python me wo dict ban jata hai. Missing field pe script crash na kare, ye is job ki sabse common zarurat hai. Aur defaults + overrides merge karna config aur reports me roz lagta hai.",
+ "explain": [
+  "Python ka dict basically JavaScript ka object / Map hai. JSON parse karne ke baad (json.loads ya response.json()) tumhe dict hi milta hai. Keys aur values dono ke liye same syntax: d['key'].",
+  "Bada difference: JS me missing key pe obj.x se undefined milta hai, lekin Python me d['x'] missing ho to KeyError raise hota hai aur script ruk jaati hai. Isliye 7 saal ke records pull karte time jab koi field kabhi-kabhi missing ho, d.get('x') ya d.get('x', default) use karo. Ye roughly JS ke obj.x ?? default jaisa hai.",
+  "Merge ke liye {**a, **b} likho, bilkul JS ke {...a, ...b} ki tarah. Dono me right wali dict ki value jeet jaati hai. Python 3.9+ me a | b operator bhi same kaam karta hai. Ye defaults ke upar actual record overlay karne ke liye perfect hai. Dhyan rakho: ye shallow merge hai, nested dicts deep merge nahi hote.",
+  "Iteration: for k in d sirf keys deta hai. for k, v in d.items() key aur value dono deta hai (JS ka Object.entries). d.keys() aur d.values() bhi hain. Python 3.7+ me dict insertion order yaad rakhta hai.",
+  "Nested API response ke liye .get() chain kar sakte ho: resp.get('data', {}).get('invoices', []). Lekin .get() har jagah mat lagao. Agar field zaruri hai (jaise invoice id) to d['id'] se KeyError aane do, taaki bug chhupe nahi aur loud fail ho. Paise ke liye integer paise rakho, float nahi."
+ ],
+ "code": "import csv\nimport io\nfrom decimal import Decimal\n\n# Fake \"export\" jaisa file (real me open(\"sales.csv\", newline=\"\", encoding=\"utf-8\"))\nraw = \"\"\"store,item,qty,price\nAndheri,Atta 5kg,3,245.50\nAndheri,Milk 1L,10,56.00\nBandra,Atta 5kg,2,249.00\n\"\"\"\n\n# 1) csv.reader: har row ek list, sab values str\nrows = list(csv.reader(io.StringIO(raw, newline=\"\")))\nprint(rows[0])        # header row\nprint(rows[1])        # ['Andheri', 'Atta 5kg', '3', '245.50']\n\n# 2) DictReader: header se keys, row = dict (JS ke object jaisa)\ntotals = {}\nfor rec in csv.DictReader(io.StringIO(raw, newline=\"\")):\n    qty = int(rec[\"qty\"])              # CSV me sab string hai, convert karo\n    price = Decimal(rec[\"price\"])      # money: Decimal, float nahi\n    totals[rec[\"store\"]] = totals.get(rec[\"store\"], Decimal(\"0\")) + qty * price\nprint(totals)\n\n# 3) DictWriter: dicts se CSV likhna (newline=\"\" file open karte waqt zaroori)\nout = io.StringIO(newline=\"\")\nw = csv.DictWriter(out, fieldnames=[\"store\", \"total\"])\nw.writeheader()\nfor store, total in totals.items():\n    w.writerow({\"store\": store, \"total\": str(total)})\nprint(out.getvalue().splitlines())\n\n# 4) Quoting: comma wali value ko csv module khud quote karta hai\ntricky = io.StringIO(newline=\"\")\ncsv.writer(tricky).writerow([\"Bandra\", \"Oil, 1L\", \"180.00\"])\nprint(repr(tricky.getvalue()))",
+ "runnable": true,
+ "output": "54200 542\n{'RICE': 4, 'DAL': 2}\nNone\n2\n23\n{'a': <class 'int'>, 'b': <class 'int'>, 'return': <class 'int'>}",
+ "exercise": {
+  "task": "Ek list of records hai, kuch me 'amount_paise' key nahi hai. Har store ka total amount_paise nikalo (missing ko 0 maano) aur dict me print karo: {store: total}.",
+  "hint": "totals.get(store, 0) se running total nikalo, aur r.get('amount_paise', 0) se missing amount handle karo.",
+  "solution": "import csv, io\nfrom decimal import Decimal\nraw = \"emp,minutes,accuracy\\nA,12,98\\nB,20,91\\nA,8,100\\n\"\nagg = {}\nfor r in csv.DictReader(io.StringIO(raw, newline=\"\")):\n    a = agg.setdefault(r[\"emp\"], {\"n\": 0, \"minutes\": 0})\n    a[\"n\"] += 1\n    a[\"minutes\"] += int(r[\"minutes\"])\nout = io.StringIO(newline=\"\")\nw = csv.DictWriter(out, fieldnames=[\"emp\", \"avg_minutes\"])\nw.writeheader()\nfor emp, a in agg.items():\n    w.writerow({\"emp\": emp, \"avg_minutes\": Decimal(a[\"minutes\"]) / a[\"n\"]})\nprint(out.getvalue().splitlines())"
+ },
+ "quiz": [
+  {
+   "q": "invoice = {'id': 'A1'} ho to invoice['discount'] kya karega?",
+   "options": [
+    "None return karega",
+    "KeyError raise karega",
+    "0 return karega",
+    "undefined return karega"
+   ],
+   "answer": 1,
+   "why": "[] se missing key pe Python KeyError raise karta hai; None sirf .get() deta hai."
+  },
+  {
+   "q": "{**{'a': 1, 'b': 2}, **{'b': 9}} ka result kya hoga?",
+   "options": [
+    "{'a': 1, 'b': 2}",
+    "{'a': 1, 'b': 9}",
+    "{'b': 9}",
+    "KeyError"
+   ],
+   "answer": 1,
+   "why": "Right wali dict ki value left ko override karti hai, jaise JS spread me."
+  },
+  {
+   "q": "Key aur value dono ke saath loop karne ke liye kya use karte hain?",
+   "options": [
+    "for k in d.keys_values()",
+    "for k, v in d",
+    "for k, v in d.items()",
+    "for v in d.values()"
+   ],
+   "answer": 2,
+   "why": "d.items() (key, value) pairs deta hai, JS ke Object.entries jaisa."
+  }
+ ],
+ "takeaway": "Optional field ke liye .get(key, default), zaruri field ke liye d[key] (loud fail), merge ke liye {**a, **b}, loop ke liye .items()."
+}

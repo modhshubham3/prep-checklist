@@ -1,0 +1,58 @@
+{
+ "n": 73,
+ "week": 5,
+ "title": ".dockerignore, slim images, non-root user",
+ "minutes": 25,
+ "why": "Is job mein script Docker mein chalegi aur 7 saal ka finance data handle karegi. Agar image mein .env ya API keys chali gayi to leak ho sakti hai, aur root user se container chalana security risk hai. Chhoti, safe image se 'script ek bande par depend karti hai' wali problem bhi kam hoti hai, kyunki koi bhi same image build kar sakta hai.",
+ "explain": [
+  ".dockerignore bilkul .gitignore jaisi file hai, lekin Docker ke liye. Jab tum `docker build .` chalate ho, poora folder (build context) Docker daemon ko bheja jaata hai. Agar .git, .venv, __pycache__ aur .env bhi context mein hain, to build slow hota hai aur `COPY . .` se secrets image ke andar ja sakte hain. JavaScript mein tum node_modules ko ignore karte ho, yahan .venv aur __pycache__ ka wahi role hai.",
+  "Slim image ka matlab chhota base image, jaise `python:3.13-slim` (Debian ka chhota version, bina extra tools ke). Chhoti image ka fayda: download/deploy fast, aur attack surface kam. Alpine bhi option hai, lekin Python ke kuch packages (jinke compiled wheels hote hain) Alpine par dikkat de sakte hain, isliye pehle slim se shuru karo. Ye JS ke `node:20-slim` jaisa hi concept hai.",
+  "Non-root user: by default container ke andar process root chalta hai. Agar app mein bug ya exploit ho, to attacker ko container ke andar full power milti hai. Isliye Dockerfile mein ek normal user banao (`useradd`) aur `USER app` likho. Uske baad ke saare commands aur CMD us user se chalenge.",
+  "Layer caching ka tip: pehle sirf requirements.txt copy karke `pip install` chalao, phir baaki code copy karo. Code badalne par dependencies dobara install nahi hongi. `pip install --no-cache-dir` se pip ka cache image mein nahi rehta, to image aur chhoti hoti hai. `COPY --chown=app:app` se files us user ki ho jaati hain.",
+  "Dhyan rahe: .dockerignore ki exact pattern syntax (jaise `**` aur `!` exceptions) Docker docs mein check kar lena, ye bilkul .gitignore jaisi nahi hai. Aur .dockerignore se .env ignore karne ke baad bhi, secrets runtime par environment variables ya secret manager se do, image mein bake mat karo. Yahan Docker nahi chal sakta, isliye code real-world Dockerfile hai aur exercise ek chhota Python linter hai."
+ ],
+ "code": "# ---- .dockerignore (alag file, project root mein) ----\n# .git\n# .venv\n# __pycache__/\n# *.pyc\n# .env\n# tests/\n\n# ---- Dockerfile ----\nFROM python:3.13-slim\n\n# Python ko .pyc likhne aur output buffer karne se roko\nENV PYTHONDONTWRITEBYTECODE=1 \\\n    PYTHONUNBUFFERED=1\n\n# Non-root user banao (no login shell, fixed home)\nRUN useradd --create-home --shell /usr/sbin/nologin app\n\nWORKDIR /app\n\n# Pehle sirf requirements: dependency layer cache hoti hai\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\n\n# Phir code, owner = app user\nCOPY --chown=app:app . .\n\n# Is line ke baad sab kuch non-root chalega\nUSER app\n\nCMD [\"python\", \"main.py\"]\n",
+ "runnable": false,
+ "output": "",
+ "exercise": {
+  "task": "Python function lint(dockerfile_text) likho jo list of warnings return kare: agar last FROM mein 'slim' ya 'alpine' nahi hai to 'use a slim base image', aur agar USER line nahi hai ya last USER root/0 hai to 'final USER must be non-root'. Comment lines ignore karo.",
+  "hint": "Text ko lines mein todo, strip karo, '#' wali lines hatao. FROM aur USER lines ko upper() se compare karo. Last USER ka naam split(':')[0] se lo.",
+  "solution": "def lint(dockerfile):\n    warns = []\n    lines = [l.strip() for l in dockerfile.splitlines() if l.strip() and not l.strip().startswith(\"#\")]\n    froms = [l for l in lines if l.upper().startswith(\"FROM \")]\n    if froms and \"slim\" not in froms[-1] and \"alpine\" not in froms[-1]:\n        warns.append(\"use a slim base image\")\n    users = [l.split(None, 1)[1] for l in lines if l.upper().startswith(\"USER \")]\n    if not users or users[-1].split(\":\")[0] in (\"root\", \"0\"):\n        warns.append(\"final USER must be non-root\")\n    return warns\n\nbad = \"FROM python:3.13\\nCOPY . .\\nCMD [\\\"python\\\", \\\"app.py\\\"]\\n\"\ngood = \"FROM python:3.13-slim\\nUSER app\\nCMD [\\\"python\\\", \\\"app.py\\\"]\\n\"\nprint(lint(bad))\nprint(lint(good))\n"
+ },
+ "quiz": [
+  {
+   "q": ".dockerignore ka main kaam kya hai?",
+   "options": [
+    "Container ke ports band karna",
+    "Build context se files bahar rakhna taaki .env, .git jaisi cheezein image mein na jaayen",
+    "Python packages install karna",
+    "Container ko root se chalana"
+   ],
+   "answer": 1,
+   "why": "Ye build context se files hatata hai, isse build fast aur secrets safe rehte hain."
+  },
+  {
+   "q": "Non-root user ke liye Dockerfile mein kaunsi instruction use hoti hai?",
+   "options": [
+    "RUN root",
+    "WORKDIR app",
+    "USER app",
+    "ENV USER=app"
+   ],
+   "answer": 2,
+   "why": "USER ke baad ke commands aur CMD us user se chalte hain."
+  },
+  {
+   "q": "requirements.txt ko code se pehle alag COPY karne ka fayda kya hai?",
+   "options": [
+    "Image root se chalti hai",
+    "Code badalne par pip install layer cache se reuse hoti hai",
+    "Python version badal jaata hai",
+    "Secrets encrypt ho jaate hain"
+   ],
+   "answer": 1,
+   "why": "Dependency layer tab tak cache rehti hai jab tak requirements.txt na badle."
+  }
+ ],
+ "takeaway": "Chhoti slim image, .dockerignore se secrets bahar, aur USER non-root: ye teeno har Python Dockerfile ka default hona chahiye."
+}

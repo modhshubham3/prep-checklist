@@ -1,0 +1,58 @@
+{
+ "n": 88,
+ "week": 6,
+ "title": "LLM kab nahi use karna: rules first",
+ "minutes": 25,
+ "why": "Tumhare job mein finance records par LLM features banenge, lekin har record par LLM chalana mehenga, slow aur non-deterministic hai. Paisa-related decisions mein 'kabhi sahi, kabhi galat' answer chalta nahi. Rules first approach se 7 saal ka data sasta aur predictable process hota hai.",
+ "explain": [
+  "Sabse pehla sawaal: kya iska answer ek rule se nikal sakta hai? Invoice ID ka format, amount ka threshold, keyword table (rice -> grocery) ye sab regex ya if/else se ho jaata hai. Ye free hai, milliseconds mein hota hai, aur har baar same answer deta hai. JavaScript mein bhi tum yehi karte ho: regex.test() ya ek object lookup, LLM nahi.",
+  "LLM tab use karo jab input messy ho aur rule likhna practically impossible ho: free-text notes, alag-alag vendor ke description, ya ambiguous follow-up reasons. Pattern ye hai: pehle rules chalao, jo match na ho sirf wahi LLM ko bhejo. Code mein dekho: 4 records mein se sirf 1 LLM tak gaya.",
+  "Calculations kabhi LLM se mat karwao. Profitability, totals, processing-time averages ye sab pandas ya plain Python se karo. Paisa hamesha integer paise (ya Decimal) mein rakho; example mein 'Rs 1,250.50' string se seedha 125050 paise banaya, float use hi nahi kiya. LLM ka arithmetic par bharosa nahi karna chahiye.",
+  "Rules ke fayde: testable (pytest se test likh sakte ho), explainable (auditor ko bata sakte ho 'ye rule match hua'), aur 'script ek insaan par depend' wali problem kam hoti hai, kyunki rules table ya code mein likhe hote hain, kisi ke dimaag ya prompt mein nahi. Har result ke saath source ('rule' ya 'llm') store karo taaki baad mein review ho sake.",
+  "LLM ka output hamesha 'suggestion' maano, final truth nahi, khaaskar paise ke maamle mein. Isliye example mein fallback ka answer 'needs_review' hai. Real LLM call ke liye model name env var se padho aur current docs check karo; is lesson mein fake_llm sirf stand-in hai."
+ ],
+ "code": "# Rules first, LLM sirf fallback. Paise (int) use kar rahe hain, float nahi.\nimport re\n\nLLM_CALLS = 0\n\ndef fake_llm(text):\n    \"\"\"Real LLM ka stand-in: paisa + time lagta hai, isliye kam use karo.\"\"\"\n    global LLM_CALLS\n    LLM_CALLS += 1\n    return \"needs_review\"\n\n# Rule 1: exact pattern, deterministic, free\nINVOICE_RE = re.compile(r\"^INV-(\\d{4})-(\\d{5})$\")\n\ndef parse_amount_paise(s):\n    # \"Rs 1,250.50\" -> 125050 (string se seedha int, float kabhi nahi)\n    m = re.fullmatch(r\"Rs\\s*([\\d,]+)(?:\\.(\\d{1,2}))?\", s.strip())\n    if not m:\n        return None\n    rupees = int(m.group(1).replace(\",\", \"\"))\n    paise = int((m.group(2) or \"0\").ljust(2, \"0\"))\n    return rupees * 100 + paise\n\ndef classify(record):\n    desc = record[\"desc\"].lower()\n    # Rule 2: keyword table\n    for word, cat in [(\"rice\", \"grocery\"), (\"atta\", \"grocery\"), (\"rent\", \"overhead\")]:\n        if word in desc:\n            return cat, \"rule\"\n    # Rule 3: amount threshold\n    amt = parse_amount_paise(record[\"amount\"])\n    if amt is not None and amt >= 5_000_000:  # Rs 50,000+\n        return \"manual_audit\", \"rule\"\n    # Kuch match nahi hua -> tab LLM\n    return fake_llm(record[\"desc\"]), \"llm\"\n\nrecords = [\n    {\"desc\": \"Basmati Rice 25kg\", \"amount\": \"Rs 1,250.50\"},\n    {\"desc\": \"Shop rent Nov\", \"amount\": \"Rs 40,000\"},\n    {\"desc\": \"Wire to unknown vendor\", \"amount\": \"Rs 75,000.5\"},\n    {\"desc\": \"Misc cash adj\", \"amount\": \"Rs 300\"},\n]\nfor r in records:\n    print(r[\"desc\"], \"->\", classify(r))\nprint(\"LLM calls:\", LLM_CALLS, \"of\", len(records))\nprint(\"valid invoice id:\", bool(INVOICE_RE.match(\"INV-2026-00042\")))\nprint(\"paise:\", parse_amount_paise(\"Rs 1,250.50\"))\n",
+ "runnable": true,
+ "output": "Basmati Rice 25kg -> ('grocery', 'rule')\nShop rent Nov -> ('overhead', 'rule')\nWire to unknown vendor -> ('manual_audit', 'rule')\nMisc cash adj -> ('needs_review', 'llm')\nLLM calls: 1 of 4\nvalid invoice id: True\npaise: 125050\n",
+ "exercise": {
+  "task": "classify(desc) function likho jo rules list (salary -> payroll, rice -> grocery, rent -> overhead) se category return kare, aur kuch match na ho to 'llm_needed' return kare. 4 items par chalao aur gino kitno ko LLM chahiye.",
+  "hint": "Rules ko (word, category) tuples ki list mein rakho, desc.lower() par 'in' check karo, loop ke baad default return karo. results.count('llm_needed') se ginti.",
+  "solution": "def classify(desc):\n    rules = [(\"salary\", \"payroll\"), (\"rice\", \"grocery\"), (\"rent\", \"overhead\")]\n    d = desc.lower()\n    for word, cat in rules:\n        if word in d:\n            return cat\n    return \"llm_needed\"\n\nitems = [\"Salary Nov\", \"Basmati Rice\", \"Odd entry\", \"Shop rent\"]\nresults = [classify(i) for i in items]\nprint(results)\nprint(\"LLM needed:\", results.count(\"llm_needed\"))\n"
+ },
+ "quiz": [
+  {
+   "q": "Rules-first approach mein LLM kab call hota hai?",
+   "options": [
+    "Har record par, pehle",
+    "Sirf jab koi rule match na kare",
+    "Kabhi nahi",
+    "Sirf jab amount zyada ho"
+   ],
+   "answer": 1,
+   "why": "Rules pehle chalte hain; unmatched records hi fallback ke taur par LLM ko jaate hain."
+  },
+  {
+   "q": "Finance amounts ko LLM se calculate karwana kyun galat hai?",
+   "options": [
+    "LLM bahut tez hota hai",
+    "Arithmetic par bharosa nahi aur output non-deterministic hai",
+    "Python mein paise nahi hote",
+    "LLM sirf JSON bolta hai"
+   ],
+   "answer": 1,
+   "why": "Totals/profitability plain Python ya pandas se karo, integer paise ya Decimal mein."
+  },
+  {
+   "q": "Har result ke saath 'rule' ya 'llm' source kyun store karna chahiye?",
+   "options": [
+    "Taaki code chhota ho",
+    "Taaki LLM free ho jaaye",
+    "Taaki baad mein review/audit ho sake ki decision kahan se aaya",
+    "Taaki float use kar sakein"
+   ],
+   "answer": 2,
+   "why": "Explainability aur audit ke liye source track karna zaroori hai."
+  }
+ ],
+ "takeaway": "Pehle rule, phir LLM sirf bacha hua messy part ke liye; paisa hamesha integer paise mein, aur LLM output ko review ke liye mark karo."
+}

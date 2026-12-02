@@ -1,0 +1,57 @@
+{
+ "n": 96,
+ "week": 7,
+ "title": "Performance: loop vs vectorisation, aur sahi naap",
+ "minutes": 25,
+ "why": "7 saal ka data aur loop mein har row par kaam: yahin script ghanto lagati hai. Vectorisation se wahi kaam seconds mein ho jaata hai.",
+ "explain": [
+  "pandas mein `for` loop ya `iterrows()` har row par Python ka overhead lagata hai. `df['a'] - df['b']` jaise operations poore column par ek saath C level par chalte hain, isliye kayi guna tez hote hain.",
+  "Pehle sahi hone ki jaanch karo, phir tez karo. Neeche code dono tareeke ka result compare karta hai, aur tabhi time ka fark batata hai.",
+  "Kabhi anumaan se optimise mat karo. `time.perf_counter()` ya `cProfile` se pehle naapo ki kahan sabse zyada time lag raha hai.",
+  "Memory bhi dekho: `df.info(memory_usage='deep')`. Chhote dtype aur `category` se kayi baar memory aadhi ho jaati hai."
+ ],
+ "code": "import time\nimport pandas as pd\n\nn = 20_000\ndf = pd.DataFrame({\"revenue\": [100 + i % 50 for i in range(n)],\n                   \"cost\": [60 + i % 30 for i in range(n)]})\n\nt = time.perf_counter()\nslow = [(r.revenue - r.cost) / r.revenue for r in df.itertuples()]\nt_loop = time.perf_counter() - t\n\nt = time.perf_counter()\nfast = (df[\"revenue\"] - df[\"cost\"]) / df[\"revenue\"]\nt_vec = time.perf_counter() - t\n\nprint(\"same result:\", all(abs(a - b) < 1e-12 for a, b in zip(slow, fast)))\nprint(\"vectorised faster:\", t_vec < t_loop)",
+ "runnable": true,
+ "output": "same result: True\nvectorised faster: True",
+ "exercise": {
+  "task": "df mein ek naya column 'profit' banao (revenue - cost) bina loop ke, aur sabka sum print karo.",
+  "hint": "df['profit'] = df['revenue'] - df['cost']",
+  "solution": "import pandas as pd\ndf = pd.DataFrame({\"revenue\": [100, 200], \"cost\": [60, 150]})\ndf[\"profit\"] = df[\"revenue\"] - df[\"cost\"]\nprint(int(df[\"profit\"].sum()))"
+ },
+ "quiz": [
+  {
+   "q": "Vectorised operation tez kyun hota hai?",
+   "options": [
+    "Wo magic hai",
+    "Poore column par ek saath compiled code chalta hai",
+    "Wo kam data padhta hai",
+    "Wo internet use karta hai"
+   ],
+   "answer": 1,
+   "why": "Python loop ka per-row overhead hat jaata hai."
+  },
+  {
+   "q": "Optimise karne se pehle kya karna chahiye?",
+   "options": [
+    "Anumaan se code badalna",
+    "Naapna ki time kahan lag raha hai",
+    "Library badalna",
+    "Server badalna"
+   ],
+   "answer": 1,
+   "why": "Pehle measure, phir optimise."
+  },
+  {
+   "q": "Lesson ke code mein 'same result' check kyun hai?",
+   "options": [
+    "Sundarta ke liye",
+    "Tez tareeka galat jawab to nahi de raha, yeh dekhne ke liye",
+    "Memory bachane ke liye",
+    "Zaroori nahi tha"
+   ],
+   "answer": 1,
+   "why": "Tez par galat jawab bekaar hai."
+  }
+ ],
+ "takeaway": "Pehle sahi, phir naapo, phir vectorise. Loop-per-row 7 saal ke data par bhaari padta hai."
+}

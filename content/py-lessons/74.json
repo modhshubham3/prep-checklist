@@ -1,0 +1,58 @@
+{
+ "n": 74,
+ "week": 5,
+ "title": "docker compose and volumes",
+ "minutes": 25,
+ "why": "Job me app, database aur reports ek saath chalane padte hain on-prem server pe. Compose file ek jagah likhi hoti hai, to 'script ek bande pe depend karti hai' wali problem kam hoti hai: koi bhi `docker compose up` chala sakta hai. Volumes ke bina container delete hote hi 7 saal ka data aur reports ud sakte hain.",
+ "explain": [
+  "Docker compose ek YAML file hai jisme tum multiple containers (services) define karte ho: jaise app aur db. JS se compare karo to ye package.json ke scripts + docker run ke lambe flags ek file me likhne jaisa hai. Ek command `docker compose up -d` sab start kar deta hai.",
+  "Compose apne aap ek network banata hai, aur har service ka naam hi hostname ban jata hai. Isliye app ke andar DB_HOST ko `db` likhte hain, localhost nahi. Ye Next.js me `localhost:5432` wali galti se alag hai: container ke andar localhost matlab wo container khud.",
+  "Container ka filesystem temporary hota hai. Container delete ya recreate hua to andar likha data gaya. Isliye volumes use karte hain. Named volume (`pgdata:/var/lib/postgresql/data`) Docker manage karta hai, database jaisi cheezon ke liye best hai. Bind mount (`./config:/app/config:ro`) host ka folder seedha container me dikhata hai, config ya input files ke liye achha; `:ro` matlab read-only.",
+  "`depends_on` sirf start order deta hai, ready hone ka wait nahi karta. Ready ka wait chahiye to healthcheck likho aur `condition: service_healthy` use karo, jaisa code me hai. Secrets (API keys, DB password) image me bake mat karo aur git me commit mat karo: `.env` ya secrets file use karo aur use .gitignore me rakho.",
+  "Yaad rakho: `docker compose down` containers hatata hai par named volumes bachte hain. `down -v` volumes bhi delete kar deta hai, to production data pe kabhi mat chalana. Exact flags aur current image tags ke liye official Docker docs check karo, kyunki versions badalte rehte hain. Ye lesson yahan run nahi ho sakta kyunki Docker is environment me nahi hai."
+ ],
+ "code": "# docker-compose.yml  (real-world snippet, Docker is not available here)\n# Ek hi file se app + database dono chalte hain: `docker compose up -d`\nservices:\n  app:\n    build: .                     # current folder ke Dockerfile se image banao\n    env_file: .env               # API keys yahan, image me bake mat karo\n    environment:\n      DB_HOST: db                # service ka naam hi hostname hai\n      REPORT_DIR: /data/reports\n    depends_on:\n      db:\n        condition: service_healthy   # db ready hone ke baad hi app start\n    volumes:\n      - reports:/data/reports    # named volume: container hat jaye, data rahe\n      - ./config:/app/config:ro  # bind mount: host folder, read-only\n    restart: unless-stopped\n\n  db:\n    image: postgres:16           # pin a version; check current tags on Docker Hub\n    environment:\n      POSTGRES_PASSWORD_FILE: /run/secrets/db_password\n    secrets:\n      - db_password\n    volumes:\n      - pgdata:/var/lib/postgresql/data   # DB files persist here\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U postgres\"]\n      interval: 5s\n      retries: 5\n\nvolumes:                         # named volumes ko yahan declare karo\n  reports:\n  pgdata:\n\nsecrets:\n  db_password:\n    file: ./secrets/db_password.txt   # git me commit mat karna\n\n# Commands:\n#   docker compose up -d --build   # build + start in background\n#   docker compose logs -f app     # app ke logs follow karo\n#   docker compose down            # containers hatao, volumes bache rahenge\n#   docker compose down -v         # DANGER: volumes bhi delete (DB data gaya)",
+ "runnable": false,
+ "output": "",
+ "exercise": {
+  "task": "Ek compose file likho jisme ek service `app` ho jo current folder se build ho, ek named volume `outputs` ko /data/out me mount kare, aur host ke ./input folder ko /data/in me read-only mount kare.",
+  "hint": "volumes ke andar do entries: `outputs:/data/out` aur `./input:/data/in:ro`. Top-level `volumes:` me `outputs:` declare karna mat bhoolna.",
+  "solution": "services:\n  app:\n    build: .\n    environment:\n      OUT_DIR: /data/out\n    volumes:\n      - outputs:/data/out\n      - ./input:/data/in:ro\nvolumes:\n  outputs:"
+ },
+ "quiz": [
+  {
+   "q": "Compose me app container se database service tak pahunchne ke liye host kya likhte hain?",
+   "options": [
+    "localhost",
+    "Service ka naam, jaise db",
+    "127.0.0.1",
+    "Host machine ka IP hamesha"
+   ],
+   "answer": 1,
+   "why": "Compose network me service ka naam hi hostname hota hai."
+  },
+  {
+   "q": "`docker compose down -v` chalane se kya hota hai?",
+   "options": [
+    "Sirf logs saaf hote hain",
+    "Containers aur named volumes dono delete hote hain",
+    "Sirf image delete hoti hai",
+    "Kuch nahi, -v verbose hai"
+   ],
+   "answer": 1,
+   "why": "-v volumes bhi hata deta hai, isliye DB data jaa sakta hai."
+  },
+  {
+   "q": "`depends_on` ke saath service ready hone ka wait karne ke liye kya chahiye?",
+   "options": [
+    "restart: always",
+    "healthcheck aur condition: service_healthy",
+    "ports mapping",
+    "build: ."
+   ],
+   "answer": 1,
+   "why": "depends_on akela sirf start order deta hai, readiness nahi."
+  }
+ ],
+ "takeaway": "Compose se poora stack ek file me define hota hai, aur data bachane ke liye named volume use karo; `down -v` se saavdhaan."
+}
