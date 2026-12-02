@@ -1,6 +1,6 @@
 {
  "n": 17,
- "week": 3,
+ "week": 2,
  "title": "HTTP refresher: methods, status codes, headers, JSON",
  "minutes": 25,
  "why": "Job mein finance API se 7 saal ka data pull karna hai. Har API call HTTP hai: method, status code, headers (auth token) aur JSON body. Ye basics clear honge to debugging aur retry logic easy ho jayega.",

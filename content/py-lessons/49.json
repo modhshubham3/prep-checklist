@@ -1,6 +1,6 @@
 {
  "n": 49,
- "week": 7,
+ "week": 4,
  "title": "Timing code: perf_counter aur timing decorator",
  "minutes": 20,
  "why": "Job mein 7 saal ka data API se pull karna hai, to pata hona chahiye ki script kahan slow hai. Timing add karna sabse sasta tareeka hai bottleneck dhundne ka, bina kisi bade tool ke.",
