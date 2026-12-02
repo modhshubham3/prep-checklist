@@ -6,9 +6,9 @@
    (+ #/interview, #/revise). Route changes run inside a View Transition (fade-through / shared-axis) with a CSS fallback. */
 (() => {
   const { el, S } = P;
-  const MODS = ["home", "learn", "lab", "logic", "decide", "py"];
+  const MODS = ["home", "learn", "lab", "logic", "decide", "py", "alerts"];
   const REV = ["plan", "answers", "checklist", "practice", "cheat"];
-  const NAV = { home: "home", learn: "learn", lab: "lab", logic: "lab", decide: "lab", py: "py", interview: "interview", career: "career" };
+  const NAV = { home: "home", learn: "learn", lab: "lab", logic: "lab", decide: "lab", py: "py", alerts: "", interview: "interview", career: "career" };
   const TITLES = { learn: "Seekho", lab: "Code Lab", decide: "Decision Lab" };
   const SCREEN = { plan: "plan", checklist: "allq", practice: "practice", cheat: "cheat", diary: "diary" };
   const $ = id => document.getElementById(id);

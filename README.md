@@ -10,6 +10,28 @@ After editing run `node tools/check-lab.js` — it runs every reference solution
 frames, predict answers and scenario fields. Progress is stored in `localStorage` (`prep-platform-v1`; no cross-device
 sync yet). `api/tutor.js` gives optional AI hints (same keys as the judge) and never returns the solution.
 
+## Notifications (bell opens `#/alerts`)
+
+One question every hour and a 2-question quiz every 4th hour, even with the app closed (Web Push). The **Alerts**
+screen is the control center: a plain status sentence (why it will or will not arrive, with the button that fixes it),
+devices / last sent / next due, pause, how often, quiz cadence, quiet hours, this phone's test and off buttons,
+the other phones (remove) and a history of the last sends.
+
+| Part | File | Does |
+|---|---|---|
+| Sender | `.github/workflows/notify.yml` | calls `/api/cron` every 10 minutes (GitHub's scheduler is best-effort); the run turns red when no phone received the push |
+| Cron | `api/cron.js` | obeys the settings, sends at most once per IST hour (`cron_slot:<hour>` in Redis), logs every attempt |
+| Settings, log, phone info | `api/_notif.js` | `notif_settings`, `notif_log`, `pushmeta` in Redis; allowed values only |
+| Push + control API | `api/push.js`, `api/_push.js` | subscribe / test / `status` `settings` `remove` `clear-log`; only a registered phone may read or change anything (no login: its own subscription endpoint is the key) |
+| Subscription code | `js/push-client.js` | `window.prepPush`: enable, disable, test, register |
+| Screen | `js/alerts.js` | the control center |
+| Bell, deep links | `js/notify.js` | bell opens the screen; `/?q=` and `/?quiz=` links; re-registers this phone on every open |
+| Service worker | `sw.js` | shows the push, opens the tapped card, re-subscribes on `pushsubscriptionchange` |
+
+`node tools/check-notif.js` checks the server logic with a fake Redis and fake web-push (no keys or phone needed).
+Env: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, Redis (see above), `CRON_SECRET`; `QUIET_FROM` / `QUIET_TO` only set the
+starting quiet hours. Repo secrets for the workflow: `APP_URL`, `CRON_SECRET`.
+
 ## Python Academy (tab "Python", `#/py`, Alt+6)
 
 A 100-lesson Python path (7 weeks: core, APIs, pandas, logging/metrics/pytest, Git/Docker, LLM, job-ready) with

@@ -26,7 +26,7 @@
 <script>try{var t=localStorage.getItem("prep-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;var d=t?t==="dark":!(window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches);var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?"#0F1219":"#FAF7F2";}catch(e){}</script>
 </head>
 <body>
-<script>(function(){var m="home",h=location.hash,q=location.search,x=/^#\/([a-z]+)/.exec(h);if(/[?&](q|quiz|drill)=/.test(q))m="interview";else if(x){if(["learn","lab","logic","decide","py"].indexOf(x[1])>-1)m=x[1];else if(["interview","revise","plan","answers","checklist","practice","cheat"].indexOf(x[1])>-1)m="interview";else if(["career","diary"].indexOf(x[1])>-1)m="career";}document.body.dataset.mode=m;document.body.dataset.nav=m==="logic"||m==="decide"?"lab":m;})();</script>
+<script>(function(){var m="home",h=location.hash,q=location.search,x=/^#\/([a-z]+)/.exec(h);if(/[?&](q|quiz|drill)=/.test(q))m="interview";else if(x){if(["learn","lab","logic","decide","py","alerts"].indexOf(x[1])>-1)m=x[1];else if(["interview","revise","plan","answers","checklist","practice","cheat"].indexOf(x[1])>-1)m="interview";else if(["career","diary"].indexOf(x[1])>-1)m="career";}document.body.dataset.mode=m;document.body.dataset.nav=m==="logic"||m==="decide"?"lab":m;})();</script>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-4.5v-6h-7v6H4a1 1 0 0 1-1-1z"/></symbol>
 <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5C10.5 5 8 4.5 4 4.5v13c4 0 6.5.5 8 2 1.5-1.5 4-2 8-2v-13c-4 0-6.5.5-8 2zM12 6.5v13"/></symbol>
@@ -441,6 +441,7 @@
   <div class="mod" id="m-logic"></div>
   <div class="mod" id="m-decide"></div>
   <div class="mod" id="m-py"></div>
+  <div class="mod" id="m-alerts"></div>
 </div>
 </div>
 <div class="scrim" id="syncsheet" role="dialog" aria-modal="true" aria-labelledby="synctitle">
@@ -556,6 +557,8 @@
 <script src="js/lab.js"></script>
 <script src="js/decide.js"></script>
 <script src="js/py.js"></script>
+<script src="js/push-client.js"></script>
+<script src="js/alerts.js"></script>
 <script src="js/platform.js"></script>
 <script src="js/notify.js"></script>
 <script src="js/feel.js"></script>

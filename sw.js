@@ -3,12 +3,12 @@
 // Same-origin files: cache-first with background revalidation (stale-while-revalidate). A launch never waits on
 // the network; the fresh copy is stored for the next launch. Bump CACHE on every deploy so the precache is rebuilt.
 // The QR library CDN: cache-first. The sync / push APIs are never cached: progress must always be live.
-const CACHE = "prep-v18";
+const CACHE = "prep-v19";
 const SHELL = [
   "/", "/index.html",
   "/css/style.css", "/css/skin.css", "/css/platform.css", "/css/lamplight.css", "/css/mascot.css", "/css/friday.css",
   "/js/data.js", "/js/answers.js", "/js/migrate.js", "/js/viz.js", "/js/app.js", "/js/shell.js",
-  "/js/lab-data.js", "/js/learn-data.js", "/js/decide-data.js", "/js/platform-core.js", "/js/mascot.js", "/js/friday-brain.js", "/js/friday-ui.js", "/js/scenes.js", "/js/learn.js", "/js/lab.js", "/js/decide.js", "/js/py.js",
+  "/js/lab-data.js", "/js/learn-data.js", "/js/decide-data.js", "/js/platform-core.js", "/js/mascot.js", "/js/friday-brain.js", "/js/friday-ui.js", "/js/scenes.js", "/js/learn.js", "/js/lab.js", "/js/decide.js", "/js/py.js", "/js/push-client.js", "/js/alerts.js",
   "/js/platform.js", "/js/notify.js", "/js/feel.js",
   "/fonts/Figtree.woff2", "/fonts/BricolageGrotesque.woff2", "/fonts/JetBrainsMono.woff2",
   "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png"
@@ -71,6 +71,20 @@ self.addEventListener("push", e => {
     body: d.body || "", tag: d.tag || "prep", renotify: true,
     icon: "/icons/icon-192.png", badge: "/icons/icon-192.png", data: { url: d.url || "/" }
   }));
+});
+
+// The browser rotated or dropped this phone's push subscription: subscribe again and register the new one.
+// Without this, notifications stop silently until the app is next opened.
+self.addEventListener("pushsubscriptionchange", e => {
+  e.waitUntil((async () => {
+    try {
+      const cfg = await (await fetch("/api/push")).json();
+      if (!cfg.configured || !cfg.publicKey) return;
+      const pad = "=".repeat((4 - cfg.publicKey.length % 4) % 4), raw = atob((cfg.publicKey + pad).replace(/-/g, "+").replace(/_/g, "/"));
+      const sub = await self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from([...raw].map(c => c.charCodeAt(0))) });
+      await fetch("/api/push", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ subscription: sub.toJSON() }) });
+    } catch (x) {}
+  })());
 });
 
 self.addEventListener("notificationclick", e => {
