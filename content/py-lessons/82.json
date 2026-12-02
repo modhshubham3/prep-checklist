@@ -1,0 +1,58 @@
+{
+ "n": 82,
+ "week": 6,
+ "title": "Token usage aur cost logging, caching",
+ "minutes": 25,
+ "why": "LLM calls paise kharch karti hain, aur 7 saal ke records pe loop chalega to bill achanak bada ho sakta hai. Har call ka token usage log karoge aur repeat prompts cache karoge to cost control me rahegi, aur manager ko exact number dikha sakte ho.",
+ "explain": [
+  "LLM API response ke saath ek usage field bhi deti hai: kitne input tokens gaye aur kitne output tokens aaye. Cost ka formula simple hai: (input_tokens x input rate + output_tokens x output rate) / 1,000,000. Real rates provider ke pricing page pe check karo, hamare code ke rates sirf dummy hain.",
+  "Finance job hai, isliye cost ke liye float mat use karo. Python ka Decimal use karo (ya integer paise). JavaScript me tum shayad Number use karte ho, wahan 0.1 + 0.2 ka issue aata hai; Decimal us problem se bachata hai.",
+  "Logging ka matlab: har call pe ek record likho, jaise user, input/output tokens, cost, cached ya nahi. Isse baad me 'kis employee ya kis report ne kitna kharch kiya' nikaal sakte ho. Production me ye DB table ya JSON-lines file hoti hai; hamare example me bas ek list hai.",
+  "Caching: agar same prompt dobara aaye to LLM ko dobara call mat karo. Prompt ka hash (hashlib.sha256) key banao aur result dict me rakho, bilkul JS ke Map ya object ki tarah. Cache hit pe cost zero hoti hai, aur example me 4 me se 2 calls cache se aayi.",
+  "Dhyan rakho: cache sirf tab sahi hai jab same input ka same answer chalega. Agar model ya prompt template badle to purane cache entries stale ho jaate hain, isliye model aur template version ko key me shamil karna ek achhi practice hai. Aur cache ko disk ya Redis me rakhoge to script kisi ek aadmi ke laptop pe depend nahi karegi."
+ ],
+ "code": "# Runbook ko data se generate karo aur lint karo: har step me command + expected result + rollback ho\nfrom decimal import Decimal\n\nrunbook = {\n    \"title\": \"Nightly sales pull fail ho gaya\",\n    \"owner\": \"finance-automation team\",\n    \"when\": \"Alert: nightly_pull exit code != 0\",\n    \"steps\": [\n        {\"do\": \"Last log dekho\", \"cmd\": \"tail -n 50 logs/nightly.log\",\n         \"expect\": \"Error line milegi (timeout ya 401)\", \"rollback\": \"\"},\n        {\"do\": \"Sirf fail hui date dobara chalao\", \"cmd\": \"python pull.py --date 2026-12-01\",\n         \"expect\": \"rows_loaded > 0\", \"rollback\": \"python pull.py --undo 2026-12-01\"},\n    ],\n}\n\nREQUIRED = [\"title\", \"owner\", \"when\", \"steps\"]\n\ndef lint(rb):\n    problems = []\n    for key in REQUIRED:\n        if not rb.get(key):\n            problems.append(f\"missing section: {key}\")\n    for i, s in enumerate(rb.get(\"steps\", []), 1):\n        for k in (\"cmd\", \"expect\"):\n            if not s.get(k):\n                problems.append(f\"step {i}: '{k}' khali hai\")\n    return problems\n\ndef render(rb):\n    lines = [f\"# Runbook: {rb['title']}\", f\"Owner: {rb['owner']}\", f\"Trigger: {rb['when']}\", \"\"]\n    for i, s in enumerate(rb[\"steps\"], 1):\n        lines.append(f\"{i}. {s['do']}\")\n        lines.append(f\"   - Run: `{s['cmd']}`\")\n        lines.append(f\"   - Expect: {s['expect']}\")\n        if s[\"rollback\"]:\n            lines.append(f\"   - Rollback: `{s['rollback']}`\")\n    return \"\\n\".join(lines)\n\nprint(\"problems:\", lint(runbook))\nprint(render(runbook))\n\n# Bad runbook: ek step me expected result nahi\nbad = {\"title\": \"x\", \"owner\": \"\", \"when\": \"alert\", \"steps\": [{\"do\": \"run\", \"cmd\": \"make go\", \"expect\": \"\"}]}\nprint(\"bad problems:\", lint(bad))\n\n# Money example: runbook me amount paise (int) me likho, float me nahi\ntotal_paise = 125050 + 4999\nprint(\"Expected total:\", Decimal(total_paise) / 100, \"INR\")",
+ "runnable": true,
+ "output": "problems: []\n# Runbook: Nightly sales pull fail ho gaya\nOwner: finance-automation team\nTrigger: Alert: nightly_pull exit code != 0\n\n1. Last log dekho\n   - Run: `tail -n 50 logs/nightly.log`\n   - Expect: Error line milegi (timeout ya 401)\n2. Sirf fail hui date dobara chalao\n   - Run: `python pull.py --date 2026-12-01`\n   - Expect: rows_loaded > 0\n   - Rollback: `python pull.py --undo 2026-12-01`\nbad problems: ['missing section: owner', \"step 1: 'expect' khali hai\"]\nExpected total: 1300.49 INR",
+ "exercise": {
+  "task": "Ek log list hai jisme har record me user aur cost (Decimal) hai. Har user ka total cost nikaalo aur sabse zyada kharch karne wale user ko pehle print karo.",
+  "hint": "Ek dict banao, by_user.get(user, Decimal(0)) + cost se add karo, phir sorted(..., key=lambda x: -x[1]) use karo.",
+  "solution": "def lint_rollback(rb):\n    # Jis step me cmd \"delete\" ya \"load\" hai, uska rollback hona chahiye\n    out = []\n    for i, s in enumerate(rb[\"steps\"], 1):\n        if any(w in s[\"cmd\"] for w in (\"delete\", \"load\", \"pull\")) and not s.get(\"rollback\"):\n            out.append(f\"step {i}: rollback missing\")\n    return out\nrb = {\"steps\": [{\"cmd\": \"python pull.py\", \"rollback\": \"\"}, {\"cmd\": \"ls\", \"rollback\": \"\"}]}\nprint(lint_rollback(rb))"
+ },
+ "quiz": [
+  {
+   "q": "Finance cost calculation ke liye float ki jagah kya use karna chahiye?",
+   "options": [
+    "Decimal ya integer paise",
+    "Sirf string",
+    "Float theek hai",
+    "Boolean"
+   ],
+   "answer": 0,
+   "why": "Decimal ya integer paise me rounding error nahi aata."
+  },
+  {
+   "q": "Cache key banane ke liye lesson me kya use kiya gaya?",
+   "options": [
+    "Random number",
+    "Prompt ka sha256 hash",
+    "Current time",
+    "Token count"
+   ],
+   "answer": 1,
+   "why": "Same prompt ka same hash banta hai, isliye repeat call pakad me aati hai."
+  },
+  {
+   "q": "Cache hit hone par us call ki cost kitni log hoti hai?",
+   "options": [
+    "Full cost",
+    "Half cost",
+    "Zero",
+    "Sirf output tokens ki"
+   ],
+   "answer": 2,
+   "why": "LLM call hui hi nahi, isliye koi token kharch nahi hua."
+  }
+ ],
+ "takeaway": "Har LLM call ka usage Decimal me log karo aur repeat prompts ko hash-key se cache karo, to cost dikhegi aur kam bhi hogi."
+}

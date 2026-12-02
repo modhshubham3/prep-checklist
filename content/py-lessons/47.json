@@ -1,0 +1,58 @@
+{
+ "n": 47,
+ "week": 4,
+ "title": "Logging basics: levels, handlers, formats",
+ "minutes": 25,
+ "why": "Job mein 7 saal ka data API se pull hoga aur script raat ko akele chalegi. Jab kuch fail ho, print() se kaam nahi chalega. Logging se 'script ek insaan pe depend karti hai' wali problem kam hoti hai, kyunki koi bhi log file padh ke bata sakta hai kya hua.",
+ "explain": [
+  "JavaScript mein tum console.log, console.warn, console.error use karte ho. Python mein same idea ka proper version hai `logging` module: har message ka ek level hota hai, aur tum decide karte ho kaunsa level kahan dikhe.",
+  "Levels (chhote se bade): DEBUG, INFO, WARNING, ERROR, CRITICAL. Logger aur handler dono ka apna level threshold hota hai. Message tabhi aage jaata hai jab uska level dono threshold ke barabar ya upar ho. Example: logger DEBUG pe, console handler INFO pe, to DEBUG message console pe nahi dikhega.",
+  "Handler batata hai message kahan jaayega: StreamHandler (console), FileHandler (file), aur bhi types hain. Ek logger mein multiple handlers laga sakte ho, jaise console pe sirf INFO+ aur file mein sab kuch DEBUG se. Code mein file ki jagah StringIO use kiya hai taaki example kahin file na banaye.",
+  "Formatter batata hai line kaisi dikhegi, jaise `%(levelname)s`, `%(name)s`, `%(funcName)s`, `%(message)s`. `%(asctime)s` se timestamp bhi aata hai (humne output deterministic rakhne ke liye nahi lagaya). Har handler ka apna formatter ho sakta hai.",
+  "Do aadatein banao. Pehli: logger ko `logging.getLogger(\"billing.sync\")` jaise naam se lo, root logger pe sab mat daalo. Doosri: `log.info(\"amount=%d\", x)` likho, f-string nahi, kyunki message tabhi format hota hai jab wo actually emit ho. Paise ke liye integer paise use kiya hai, float nahi. Exception ke time `log.exception(...)` ERROR level pe traceback ke saath log karta hai, ye `except` block ke andar use hota hai."
+ ],
+ "code": "import io\nimport logging\nimport sys\n\n# Logger ka naam module jaisa rakho (JS mein console ke badle named logger)\nlog = logging.getLogger(\"billing.sync\")\nlog.setLevel(logging.DEBUG)          # logger khud kitna allow karega\nlog.propagate = False                # root logger se double print nahi\n\n# Handler 1: console, sirf INFO aur upar, short format\nconsole = logging.StreamHandler(sys.stdout)\nconsole.setLevel(logging.INFO)\nconsole.setFormatter(logging.Formatter(\"%(levelname)-7s %(name)s: %(message)s\"))\n\n# Handler 2: \"file\" (yahan StringIO), sab kuch DEBUG se, detailed format\nbuf = io.StringIO()\nfilelike = logging.StreamHandler(buf)\nfilelike.setLevel(logging.DEBUG)\nfilelike.setFormatter(logging.Formatter(\"%(levelname)s|%(funcName)s|%(message)s\"))\n\nlog.addHandler(console)\nlog.addHandler(filelike)\n\ndef process(record_id, amount_paise):\n    log.debug(\"fetching record %s\", record_id)       # lazy %s formatting\n    if amount_paise < 0:\n        log.warning(\"negative amount %d paise in record %s\", amount_paise, record_id)\n    try:\n        if record_id == 3:\n            raise ValueError(\"bad vendor code\")\n        log.info(\"record %s ok, amount=%d paise\", record_id, amount_paise)\n    except ValueError as err:\n        # log.exception(...) bhi hota hai: ERROR + poora traceback (yahan path aata, isliye skip)\n        log.error(\"record %s failed: %s\", record_id, err)\n\nfor rid, amt in [(1, 12050), (2, -500), (3, 999)]:\n    process(rid, amt)\n\nprint(\"--- file handler content ---\")\nprint(buf.getvalue(), end=\"\")",
+ "runnable": true,
+ "output": "INFO    billing.sync: record 1 ok, amount=12050 paise\nWARNING billing.sync: negative amount -500 paise in record 2\nINFO    billing.sync: record 2 ok, amount=-500 paise\nERROR   billing.sync: record 3 failed: bad vendor code\n--- file handler content ---\nDEBUG|process|fetching record 1\nINFO|process|record 1 ok, amount=12050 paise\nDEBUG|process|fetching record 2\nWARNING|process|negative amount -500 paise in record 2\nINFO|process|record 2 ok, amount=-500 paise\nDEBUG|process|fetching record 3\nERROR|process|record 3 failed: bad vendor code\n",
+ "exercise": {
+  "task": "Ek logger 'emp.matrix' banao jiska level INFO ho, ek StringIO handler lagao jiska format '%(levelname)s %(message)s' ho. DEBUG message 'hidden' bhejo (ye nahi dikhna chahiye), phir INFO 'processed 120 records' aur WARNING 'slow: emp_7 took 45 sec' bhejo. Buffer print karo.",
+  "hint": "logging.getLogger('emp.matrix'), setLevel(logging.INFO), StreamHandler(buf), Formatter(...), addHandler. Message mein %d aur %s args use karo.",
+  "solution": "import logging, io\nbuf = io.StringIO()\nh = logging.StreamHandler(buf)\nh.setFormatter(logging.Formatter(\"%(levelname)s %(message)s\"))\nlg = logging.getLogger(\"emp.matrix\")\nlg.setLevel(logging.INFO)\nlg.propagate = False\nlg.addHandler(h)\nlg.debug(\"hidden\")\nlg.info(\"processed %d records\", 120)\nlg.warning(\"slow: %s took %d sec\", \"emp_7\", 45)\nprint(buf.getvalue(), end=\"\")\nassert \"hidden\" not in buf.getvalue()"
+ },
+ "quiz": [
+  {
+   "q": "Logger ka level INFO hai. Kaunsa message pass hoga?",
+   "options": [
+    "log.debug(...)",
+    "log.info(...)",
+    "Koi nahi",
+    "Sirf log.error(...)"
+   ],
+   "answer": 1,
+   "why": "INFO aur usse upar ke levels pass hote hain; DEBUG niche hai isliye drop."
+  },
+  {
+   "q": "Console pe sirf INFO+ aur file mein sab DEBUG se chahiye. Kya karoge?",
+   "options": [
+    "Do loggers ek hi naam se",
+    "Ek logger, do handlers alag levels ke saath (logger DEBUG pe)",
+    "Sirf formatter badloge",
+    "print() use karoge"
+   ],
+   "answer": 1,
+   "why": "Logger DEBUG pe, console handler INFO pe, file handler DEBUG pe, jaisa lesson ke code mein hai."
+  },
+  {
+   "q": "Logging message mein variable daalne ka sahi tareeka kaunsa hai?",
+   "options": [
+    "log.info(f\"amount={x}\")",
+    "log.info(\"amount=\" + x)",
+    "log.info(\"amount=%d\", x)",
+    "log.info(amount=x)"
+   ],
+   "answer": 2,
+   "why": "%-style args se message tabhi format hota hai jab emit ho; lesson mein yahi use hua."
+  }
+ ],
+ "takeaway": "print() nahi, named logger + levels + handlers + formatter: raat ko chalne wali script ka record sabko dikhta hai."
+}

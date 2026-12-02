@@ -1,0 +1,58 @@
+{
+ "n": 3,
+ "week": 1,
+ "title": "Strings aur f-strings",
+ "minutes": 25,
+ "why": "Finance API ke records mein invoice IDs, store names aur amounts sab strings ke roop mein aate hain. Inko clean, split aur format karna roz ka kaam hoga, aur reports/logs bhi f-strings se banenge.",
+ "explain": [
+  "Python mein string single ya double quotes dono se banti hai, aur JS jaisi hi immutable hoti hai: .upper() ya .strip() original ko change nahi karte, nayi string return karte hain. Isliye result ko variable mein save karna padta hai.",
+  "f-string JS ke template literal jaisi hai. JS mein `Total: ${x}` likhte ho, Python mein f\"Total: {x}\". Curly braces ke andar koi bhi expression chal sakta hai. Colon ke baad format spec aata hai: {amt:,.2f} matlab comma separator aur 2 decimals, {name:<10} left align, {n:>5} right align, {7:03d} zero padding.",
+  "Common methods: strip() (JS trim), upper()/lower(), replace() (yeh JS ke replaceAll jaisa sab occurrences badalta hai), split(',') aur ','.join(list). Dhyan do: join separator string pe call hota hai, list pe nahi, JS ke arr.join(',') se ulta. startswith, 'x' in s, aur find (nahi mila to -1) bhi kaam ke hain.",
+  "Finance ke liye ek rule: paisa float mein kabhi mat rakho. API se amount string aata hai, usko Decimal(amount) mein convert karo aur f-string se format karo. Yeh detail Decimal wale lesson mein aur gehrai se aayegi.",
+  "Debugging trick: f\"{x=}\" variable ka naam aur value dono print karta hai, print-debugging mein bahut kaam aata hai. removeprefix Python 3.9+ mein hai, aur yahan Python 3.13 pe chalaya gaya hai."
+ ],
+ "code": "from decimal import Decimal\n\n# f-string: JS template literal jaisa (`${x}`), Python mein f\"{x}\"\nstore = \"  Fresh Mart - Pune  \"\nclean = store.strip()                       # trim() jaisa\nprint(clean.upper(), \"|\", clean.lower())    # toUpperCase / toLowerCase\nprint(clean.replace(\"-\", \"/\"))              # replaceAll jaisa (sab replace karta hai)\n\n# split / join: API ke raw line ko parse karna\nline = \"INV-1001,Fresh Mart,1250.50,paid\"\ninv, name, amount, status = line.split(\",\")  # unpacking\nprint(inv, name, status)\n\n# Money: float nahi, Decimal use karo\namt = Decimal(amount)\nprint(f\"Total: Rs {amt:,.2f}\")               # format spec: comma + 2 decimals\nprint(f\"{'Item':<10}|{'Qty':>5}\")           # < left align, > right align\nprint(f\"{'Milk':<10}|{3:>5}\")\nprint(f\"{7:03d}\")                            # zero padding -> 007\n\n# Common checks\nprint(inv.startswith(\"INV-\"), \"paid\" in line, line.find(\"xyz\"))  # find -> -1 agar nahi mila\nprint(inv.removeprefix(\"INV-\"))              # Python 3.9+\nprint(\"-\".join([\"2024\", \"01\", \"15\"]))        # join separator pe call hota hai\nprint(f\"{amt=}\")                             # debug: variable name + value\nprint(\"a\\tb\".split(), \"x y  z\".split())      # bina argument: whitespace pe split\n",
+ "runnable": true,
+ "output": "FRESH MART - PUNE | fresh mart - pune\nFresh Mart / Pune\nINV-1001 Fresh Mart paid\nTotal: Rs 1,250.50\nItem      |  Qty\nMilk      |    3\n007\nTrue True -1\n1001\n2024-01-15\namt=Decimal('1250.50')\n['a', 'b'] ['x', 'y', 'z']",
+ "exercise": {
+  "task": "Do raw rows di hain: '  INV-7 , Dairy ,  120.5 ' aur 'inv-8,Bakery,99'. Har row ko split karke har part strip karo, aur f-string se print karo: invoice uppercase (width 6, left), category center (width 8), amount right (width 8).",
+  "hint": "r.split(',') ke baad list comprehension mein strip(). Format spec: {x:<6}, {x:^8}, {x:>8}. Uppercase pehle .upper() se karo.",
+  "solution": "rows = [\"  INV-7 , Dairy ,  120.5 \", \"inv-8,Bakery,99\"]\nfor r in rows:\n    inv, cat, amt = [p.strip() for p in r.split(\",\")]\n    print(f\"{inv.upper():<6}|{cat:^8}|{amt:>8}\")\n"
+ },
+ "quiz": [
+  {
+   "q": "Python mein ' abc '.strip() ke baare mein sahi kya hai?",
+   "options": [
+    "Original string badal jaati hai",
+    "Nayi string return hoti hai, original same rehti hai",
+    "Error aata hai",
+    "Sirf left side se spaces hatte hain"
+   ],
+   "answer": 1,
+   "why": "Strings immutable hain, methods nayi string return karti hain."
+  },
+  {
+   "q": "f\"{amt:,.2f}\" amt=Decimal('1250.5') pe kya dega?",
+   "options": [
+    "1250.5",
+    "1,250.50",
+    "1.250,5",
+    "1250.50000"
+   ],
+   "answer": 1,
+   "why": "Comma separator aur 2 decimal places lagte hain."
+  },
+  {
+   "q": "Strings ko ',' se jodne ka sahi tareeka kaun sa hai?",
+   "options": [
+    "['a','b'].join(',')",
+    "join(['a','b'], ',')",
+    "','.join(['a','b'])",
+    "['a','b'].concat(',')"
+   ],
+   "answer": 2,
+   "why": "join separator string pe call hota hai, list pe nahi."
+  }
+ ],
+ "takeaway": "Strings immutable hain, f-string se format karo, paise ke liye Decimal use karo."
+}

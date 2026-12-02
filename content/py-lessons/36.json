@@ -1,0 +1,59 @@
+{
+ "n": 36,
+ "week": 3,
+ "title": "Dates: to_datetime, dt accessor, resample",
+ "minutes": 30,
+ "why": "Tumhe 7 saal ke grocery records aayenge, aur profitability month/week wise nikalni hai. API se dates string ban ke aati hain, kabhi alag format mein, kabhi kharab. Dates sahi parse karna aur resample se monthly totals nikalna is job ka roz ka kaam hoga.",
+ "explain": [
+  "JavaScript mein tum new Date('2024-01-05') ya dayjs use karte ho. Pandas mein pd.to_datetime() column ko string se datetime64 type mein badal deta hai. Uske baad comparison, sorting aur date math sab sahi chalte hain, string ki tarah alphabetically nahi.",
+  "Hamesha format= do (jaise '%Y-%m-%d' ya '%d/%m/%Y'). Isse 05/02/2024 ka matlab 5 Feb hai ya 2 May, guess nahi hota. Finance data mein ye galti silently paisa galat mahine mein daal deti hai.",
+  "errors='coerce' kharab value ko NaT (Not a Time, date wala NaN) bana deta hai, crash nahi hota. Phir .isna().sum() se count karo aur dekho kitni rows fix karni hain. Default errors='raise' hai, jo error phek deta hai.",
+  "dt accessor series ke andar date ke parts deta hai: .dt.year, .dt.month, .dt.day_name(). Ye JS ke getFullYear(), getMonth() jaisa hai, par poore column par ek saath chalta hai, loop nahi.",
+  "resample() groupby jaisa hai par time buckets ke liye. Iske liye index date hona chahiye (set_index). 'MS' matlab month start. Jis mahine mein koi bill nahi, wahan row gayab nahi hoti, sum 0 aata hai, jo reports ke liye achha hai. Aliases ke exact naam apni pandas version ke docs mein check kar lena.",
+  "Paisa hamesha integer paise mein rakho, float nahi. Display ke liye p // 100 aur p % 100 use kiya hai."
+ ],
+ "code": "import pandas as pd\n\n# Fake API rows: dates string mein aate hain (JS jaisa JSON), amount paise (int) mein\nrows = [\n    {\"bill_date\": \"2024-01-05\", \"store\": \"A\", \"paise\": 125050},\n    {\"bill_date\": \"2024-01-20\", \"store\": \"A\", \"paise\": 99900},\n    {\"bill_date\": \"05/02/2024\", \"store\": \"B\", \"paise\": 45000},  # alag format (format= se match nahi hoga)\n    {\"bill_date\": \"bad-date\",   \"store\": \"B\", \"paise\": 1000},    # kharab data\n    {\"bill_date\": \"2024-03-11\", \"store\": \"A\", \"paise\": 250000},\n]\ndf = pd.DataFrame(rows)\n\n# String -> datetime64. errors=\"coerce\": kharab value NaT ban jaati hai (crash nahi)\ndf[\"dt\"] = pd.to_datetime(df[\"bill_date\"], format=\"%Y-%m-%d\", errors=\"coerce\")\nprint(df[[\"bill_date\", \"dt\"]])\nprint(\"NaT rows:\", df[\"dt\"].isna().sum())\n\n# dt accessor: year, month, weekday nikalna (JS: getFullYear(), getMonth())\nok = df.dropna(subset=[\"dt\"]).copy()\nok[\"year\"] = ok[\"dt\"].dt.year\nok[\"month\"] = ok[\"dt\"].dt.month\nok[\"weekday\"] = ok[\"dt\"].dt.day_name()\nprint(ok[[\"dt\", \"year\", \"month\", \"weekday\"]])\n\n# resample: time-series ko month ke bucket mein group karna (index date honi chahiye)\nmonthly = ok.set_index(\"dt\")[\"paise\"].resample(\"MS\").sum()\nprint(monthly)  # Feb mein koi bill nahi -> 0 aata hai, row gayab nahi hoti\n\n# paise -> rupees display ke liye integer division, float nahi\nfor ts, p in monthly.items():\n    print(ts.strftime(\"%b %Y\"), f\"Rs {p // 100}.{p % 100:02d}\")",
+ "runnable": true,
+ "output": "    bill_date         dt\n0  2024-01-05 2024-01-05\n1  2024-01-20 2024-01-20\n2  05/02/2024        NaT\n3    bad-date        NaT\n4  2024-03-11 2024-03-11\nNaT rows: 2\n          dt  year  month   weekday\n0 2024-01-05  2024      1    Friday\n1 2024-01-20  2024      1  Saturday\n4 2024-03-11  2024      3    Monday\ndt\n2024-01-01    224950\n2024-02-01         0\n2024-03-01    250000\nFreq: MS, Name: paise, dtype: int64\nJan 2024 Rs 2249.50\nFeb 2024 Rs 0.00\nMar 2024 Rs 2500.00",
+ "exercise": {
+  "task": "Ek DataFrame banao jisme date '05/02/2024', '17/02/2024', '03/03/2024' (dd/mm/yyyy) aur paise 100, 200, 300 ho. Dates parse karo aur monthly total (resample) print karo.",
+  "hint": "pd.to_datetime(..., format='%d/%m/%Y'), phir set_index('d') aur resample('MS').sum().",
+  "solution": "import pandas as pd\ndf = pd.DataFrame({\"d\": [\"05/02/2024\", \"17/02/2024\", \"03/03/2024\"], \"paise\": [100, 200, 300]})\ndf[\"d\"] = pd.to_datetime(df[\"d\"], format=\"%d/%m/%Y\")\nprint(df.set_index(\"d\")[\"paise\"].resample(\"MS\").sum().to_dict())"
+ },
+ "quiz": [
+  {
+   "q": "errors='coerce' ke saath kharab date string ka kya hota hai?",
+   "options": [
+    "Crash hota hai",
+    "NaT ban jaati hai",
+    "0 ban jaati hai",
+    "Row delete ho jaati hai"
+   ],
+   "answer": 1,
+   "why": "Coerce invalid value ko NaT bana deta hai, crash nahi."
+  },
+  {
+   "q": "resample() chalane ke liye kya zaruri hai?",
+   "options": [
+    "Column string ho",
+    "Date index ho (set_index)",
+    "Float amounts hon",
+    "Data sorted by store ho"
+   ],
+   "answer": 1,
+   "why": "resample datetime index par kaam karta hai."
+  },
+  {
+   "q": "Is lesson ke example mein jis mahine (Feb) ka koi bill nahi tha, resample('MS').sum() mein kya aaya?",
+   "options": [
+    "Row gayab",
+    "NaT",
+    "0",
+    "Error"
+   ],
+   "answer": 2,
+   "why": "Output mein 2024-02-01 ke saamne 0 aaya."
+  }
+ ],
+ "takeaway": "to_datetime(format=, errors='coerce') se dates saaf karo, dt se parts nikalo, resample se monthly totals."
+}

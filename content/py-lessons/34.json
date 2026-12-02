@@ -1,0 +1,58 @@
+{
+ "n": 34,
+ "week": 3,
+ "title": "dtypes, category aur memory use",
+ "minutes": 25,
+ "why": "Tumhe 7 saal ke grocery records pandas mein load karne hain, aur wo lakhon rows honge. Galat dtype se RAM bharti hai aur script slow chalti hai, on-prem server pe ye dard badhta hai. Sahi dtypes se wahi data kai guna chhota ho jata hai.",
+ "explain": [
+  "Pandas mein har column ka ek dtype hota hai, jaise JS typed arrays (Int16Array, Float64Array) ka type. Default mein integers int64 (8 bytes) bante hain, chahe values chhoti hon. df.dtypes se dekh lo kaunsa column kya hai.",
+  "Text columns (store name, status) sabse zyada memory khate hain, kyunki har row mein poori string alag object ke roop mein store hoti hai. Newer pandas versions (jo maine yahan chalaya) mein ye 'str' type dikhta hai; purane versions mein 'object'. Dono ka memory-behaviour is lesson ke liye same samjho.",
+  "Category dtype ka idea JS ke enum jaisa hai: unique values (PAID, PENDING, REFUND) ek baar store hoti hain, aur har row mein sirf ek chhota integer code. Jab column mein values kam unique hon aur baar baar repeat hon (store, status, department), tab astype('category') bahut memory bachata hai.",
+  "Integers ke liye pd.to_numeric(col, downcast='integer') sabse chhota int type chun leta hai jisme saari values fit hon. Dhyan rakho: agar baad mein badi value aayi to overflow ka risk hai, isliye pehle max value check karo. Paise ko hamesha integer mein rakho, float mein nahi.",
+  "Memory naapne ke liye df.memory_usage(deep=True).sum() use karo. deep=True zaroori hai, warna text columns ki asli size nahi dikhti. Exact bytes tumhari pandas version aur machine pe thode alag ho sakte hain."
+ ],
+ "code": "import pandas as pd\n\n# Fake store records (amounts in paise = int, never float)\nn = 10_000\ndf = pd.DataFrame({\n    \"store\": [\"Andheri\", \"Bandra\", \"Thane\", \"Pune\"] * (n // 4),\n    \"status\": [\"PAID\", \"PENDING\", \"PAID\", \"REFUND\"] * (n // 4),\n    \"amount_paise\": range(100, 100 + n),\n})\n\ndef mem(d):\n    return d.memory_usage(deep=True).sum()\n\nprint(df.dtypes.astype(str).to_dict())\nbefore = mem(df)\n\n# text (object/string) -> category: repeated strings stored once, rows keep small int codes\ndf[\"store\"] = df[\"store\"].astype(\"category\")\ndf[\"status\"] = df[\"status\"].astype(\"category\")\n# int64 -> smallest int that fits (here int16: max 32767). Check max value first!\ndf[\"amount_paise\"] = pd.to_numeric(df[\"amount_paise\"], downcast=\"integer\")\n\nafter = mem(df)\nprint(df.dtypes.astype(str).to_dict())\nprint(\"before bytes:\", before)\nprint(\"after bytes:\", after)\nprint(\"saved %:\", round(100 * (before - after) / before))\nprint(list(df[\"status\"].cat.categories))",
+ "runnable": true,
+ "output": "{'store': 'str', 'status': 'str', 'amount_paise': 'int64'}\n{'store': 'category', 'status': 'category', 'amount_paise': 'int16'}\nbefore bytes: 1167632\nafter bytes: 40514\nsaved %: 97\n['PAID', 'PENDING', 'REFUND']",
+ "exercise": {
+  "task": "Ek DataFrame banao jisme 'city' column ['Pune','Thane','Pune','Pune'] ho aur 'paise' integer column ho. 'city' ko category mein badlo, phir unique cities ki ginti aur dtypes print karo.",
+  "hint": "df['city'].astype('category'), phir df['city'].nunique() aur df.dtypes.astype(str).to_dict().",
+  "solution": "import pandas as pd\n\ndf = pd.DataFrame({\"city\": [\"Pune\", \"Thane\", \"Pune\", \"Pune\"], \"paise\": [500, 250, 100, 900]})\ndf[\"city\"] = df[\"city\"].astype(\"category\")\nprint(df[\"city\"].nunique(), df.memory_usage(deep=True).sum() > 0)\nprint(df.dtypes.astype(str).to_dict())"
+ },
+ "quiz": [
+  {
+   "q": "Kis tarah ke column ke liye category dtype sabse faydemand hai?",
+   "options": [
+    "Har row mein alag unique invoice number",
+    "Kam unique values jo baar baar repeat hoti hain, jaise status",
+    "Float amounts",
+    "Dates jo kabhi repeat nahi hoti"
+   ],
+   "answer": 1,
+   "why": "Category unique values ek baar rakhta hai aur rows mein chhote codes, isliye repeats par memory bachti hai."
+  },
+  {
+   "q": "Text columns ki asli memory dekhne ke liye kya use karna chahiye?",
+   "options": [
+    "df.memory_usage()",
+    "df.memory_usage(deep=True)",
+    "df.dtypes",
+    "df.shape"
+   ],
+   "answer": 1,
+   "why": "deep=True ke bina text ki asli size count nahi hoti."
+  },
+  {
+   "q": "Paise ke amounts ko downcast karne se pehle kya check karna chahiye?",
+   "options": [
+    "Column ka naam",
+    "Max value naye integer type mein fit hoti hai ya nahi",
+    "Index ka type",
+    "Kuch nahi, hamesha safe hai"
+   ],
+   "answer": 1,
+   "why": "Chhote int type mein badi value overflow kar sakti hai."
+  }
+ ],
+ "takeaway": "Repeating text ko category aur integers ko chhote dtype mein badlo, aur memory_usage(deep=True) se naapo."
+}

@@ -1,0 +1,58 @@
+{
+ "n": 20,
+ "week": 2,
+ "title": "API keys: env vars, .env aur secrets",
+ "minutes": 25,
+ "why": "Finance API ki key company ki sabse sensitive cheez hai. Agar key code ya GitHub me chali gayi to leak ho jayegi. Env vars se script kisi ek insaan ke laptop pe depend nahi karti, naya banda .env.example se setup kar leta hai.",
+ "explain": [
+  "Secret (API key, token, password) kabhi code me hard-code mat karo. JavaScript me tum process.env.API_KEY use karte ho; Python me wahi cheez os.environ['API_KEY'] hai. Concept same hai: config code ke bahar rehta hai.",
+  "os.environ ek dict jaisa object hai. os.environ['X'] missing hone pe KeyError deta hai, os.environ.get('X') None deta hai (JS ke undefined jaisa), aur os.environ.get('X', 'default') default deta hai. Required secret ke liye clear error raise karo, jaisa code me get_required() karta hai.",
+  "Local development me tum .env file banate ho (Next.js me .env.local jaisa). Python me python-dotenv package ka load_dotenv() us file ko os.environ me daal deta hai. Hamare venv me dotenv installed nahi hai, isliye code me ek chhota hand-written parser hai taaki idea chal ke dikhe. Real project me python-dotenv use karo (docs check kar lena).",
+  "Git rule: .env ko .gitignore me daalo, aur .env.example commit karo jisme sirf key ke naam hon, values nahi (FINANCE_API_KEY=). Isse naye team member ko pata chalta hai kya set karna hai. Agar galti se key commit ho gayi, to sirf file delete karna kaafi nahi, git history me rehti hai; key ko turant rotate/revoke karo.",
+  "Logs me kabhi pura secret print mat karo; mask karo (pehle 4 chars). Server pe (Docker/on-prem) env vars container ya service config se inject hote hain, .env file image me bake mat karo. Yeh sab 'script ek insaan pe depend karti hai' wali problem bhi kam karta hai, kyunki setup documented aur repeatable hota hai."
+ ],
+ "code": "import os\nimport tempfile\nfrom pathlib import Path\n\n# Real project: `from dotenv import load_dotenv; load_dotenv()` (pip: python-dotenv).\n# Yahan dotenv installed nahi hai, isliye ek tiny parser likha hai (same idea).\ndef load_env_file(path):\n    for line in Path(path).read_text().splitlines():\n        line = line.strip()\n        if not line or line.startswith(\"#\") or \"=\" not in line:\n            continue\n        key, value = line.split(\"=\", 1)\n        # dotenv ka default: jo var pehle se set hai, usse override nahi karta\n        os.environ.setdefault(key.strip(), value.strip().strip('\"'))\n\ndef get_required(name):\n    value = os.environ.get(name)\n    if not value:\n        raise RuntimeError(f\"Missing env var {name}. Copy .env.example to .env\")\n    return value\n\ndef mask(secret):\n    return secret[:4] + \"...\" + secret[-2:]   # logs me kabhi full key nahi\n\nwith tempfile.TemporaryDirectory() as d:\n    env_path = Path(d) / \".env\"\n    env_path.write_text(\n        \"# local only, .gitignore me daalo\\n\"\n        'FINANCE_API_KEY=\"sk_test_abc123xyz\"\\n'\n        \"FINANCE_BASE_URL=http://localhost:8000\\n\"\n    )\n    load_env_file(env_path)\n\nkey = get_required(\"FINANCE_API_KEY\")\nprint(\"base url:\", os.environ[\"FINANCE_BASE_URL\"])\nprint(\"key (masked):\", mask(key))\nprint(\"timeout (default):\", int(os.environ.get(\"HTTP_TIMEOUT\", \"10\")))\n\ntry:\n    get_required(\"OPTIONAL_TOKEN_NOT_SET\")\nexcept RuntimeError as e:\n    print(\"error:\", e)",
+ "runnable": true,
+ "output": "base url: http://localhost:8000\nkey (masked): sk_t...yz\ntimeout (default): 10\nerror: Missing env var OPTIONAL_TOKEN_NOT_SET. Copy .env.example to .env",
+ "exercise": {
+  "task": "build_headers(env) function likho jo env dict se FINANCE_API_KEY padhe aur {'Authorization': 'Bearer <key>'} return kare. Key missing ho to RuntimeError raise kare.",
+  "hint": "env.get('FINANCE_API_KEY') use karo, falsy ho to raise; f-string se header banao.",
+  "solution": "import os\n\ndef build_headers(env=os.environ):\n    key = env.get(\"FINANCE_API_KEY\")\n    if not key:\n        raise RuntimeError(\"FINANCE_API_KEY missing\")\n    return {\"Authorization\": f\"Bearer {key}\"}\n\nprint(build_headers({\"FINANCE_API_KEY\": \"k123\"}))\ntry:\n    build_headers({})\nexcept RuntimeError as e:\n    print(\"error:\", e)"
+ },
+ "quiz": [
+  {
+   "q": "Python me missing env var pe error ke bajaye None chahiye to kya use karoge?",
+   "options": [
+    "os.environ['X']",
+    "os.environ.get('X')",
+    "os.environ.X",
+    "os.getenv_strict('X')"
+   ],
+   "answer": 1,
+   "why": "get() missing key pe None deta hai, [] KeyError deta hai."
+  },
+  {
+   "q": "Git me kya commit karna chahiye?",
+   "options": [
+    "Real .env",
+    "Dono .env aur .env.example",
+    "Sirf .env.example (bina values)",
+    "Kuch nahi"
+   ],
+   "answer": 2,
+   "why": ".env.example se naye dev ko variable names pata chalte hain; real .env gitignore me rehti hai."
+  },
+  {
+   "q": "API key galti se GitHub pe push ho gayi. Sahi action?",
+   "options": [
+    "Sirf file delete karke naya commit",
+    "Key rotate/revoke karo",
+    "Repo private kar do, kaafi hai",
+    "Kuch nahi, history me nahi dikhti"
+   ],
+   "answer": 1,
+   "why": "Key git history me rehti hai, isliye rotate/revoke zaroori hai."
+  }
+ ],
+ "takeaway": "Secrets env vars me, .env gitignore me, .env.example commit me, aur leak ho to key rotate karo."
+}

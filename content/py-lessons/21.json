@@ -1,0 +1,58 @@
+{
+ "n": 21,
+ "week": 2,
+ "title": "Auth patterns: Bearer, custom header, query param",
+ "minutes": 25,
+ "why": "Finance API se 7 saal ka data kheenchna hai, aur har API apna alag auth tareeka use karti hai. Agar tum teeno patterns pehchaan lo, to naye vendor ki docs padhke 5 minute me kaam shuru ho jayega. Token leak hona sabse badi galti hai, isliye usko safe rakhna bhi seekhna hai.",
+ "explain": [
+  "Zyada tar APIs me teen auth patterns milte hain. Pehla Bearer token: header `Authorization: Bearer <token>`. JavaScript me tum `fetch(url, {headers: {Authorization: `Bearer ${t}`}})` likhte ho; Python me `requests.get(url, headers={...})` almost same hai.",
+  "Doosra custom header: kuch vendors apna header naam rakhte hain, jaise `X-API-Key`. Exact naam hamesha us vendor ki docs me dekho, guess mat karo. Teesra query param: `?api_key=...`. Python me `params={'api_key': t}` do, requests khud URL encode kar deta hai.",
+  "Query param sabse kamzor hai, kyunki token URL me dikhta hai aur URL server logs, browser history aur proxy logs me save ho jaata hai. Agar API header support karti hai to header hi use karo. Code ke output me `r.url` print karke dekho, token saaf dikh raha hai.",
+  "Token kabhi code ya GitHub me hard-code mat karo. Real project me `os.environ['API_TOKEN']` se padho (JavaScript ka `process.env` jaisa). Is lesson me `SECRET` sirf demo ke liye hai, aur server bhi local fake hai, to koi network ya real key nahi chahiye.",
+  "Har call me header repeat na karna pade, isliye `requests.Session()` use karo: `s.headers[...]` ek baar set karo. Galat ya expire token par server 401 deta hai; `r.raise_for_status()` usko exception bana deta hai. Ye JavaScript ke `if (!res.ok) throw` jaisa hai."
+ ],
+ "code": "import random\nimport time\nfrom decimal import Decimal\n\nclass TransientError(Exception):\n    \"\"\"Temporary failure (HTTP 429/502/503, timeout). Safe to retry.\"\"\"\n\ndef backoff_delay(attempt, base=0.5, cap=30.0, rng=random.random):\n    # \"Full jitter\": random number between 0 and min(cap, base * 2**attempt)\n    return rng() * min(cap, base * (2 ** attempt))\n\ndef retry(fn, max_attempts=5, sleep=time.sleep, rng=random.random):\n    for attempt in range(max_attempts):\n        try:\n            return fn()\n        except TransientError as e:\n            if attempt == max_attempts - 1:\n                raise  # last attempt: give up, let caller see the error\n            delay = backoff_delay(attempt, rng=rng)\n            print(f\"attempt {attempt + 1} failed ({e}); sleeping {delay:.2f}s\")\n            sleep(delay)\n\n# Fake API: fails twice, then returns a finance record (paise = integer)\ncalls = {\"n\": 0}\ndef fake_fetch_invoice():\n    calls[\"n\"] += 1\n    if calls[\"n\"] <= 2:\n        raise TransientError(\"503 Service Unavailable\")\n    return {\"invoice\": \"INV-1\", \"amount_paise\": 125050}\n\nslept = []\nrandom.seed(42)\nresult = retry(fake_fetch_invoice, sleep=slept.append)\nprint(\"result:\", result, \"| total calls:\", calls[\"n\"])\nprint(\"amount Rs:\", Decimal(result[\"amount_paise\"]) / 100)\n\n# Ceiling grows 0.5, 1, 2, 4 ... and is capped at 30 (rng=1 gives the max)\nprint(\"ceilings:\", [backoff_delay(a, rng=lambda: 1.0) for a in range(8)])\n\n# Always-failing call: after max_attempts the error is re-raised\ntry:\n    retry(lambda: (_ for _ in ()).throw(TransientError(\"429\")), max_attempts=3, sleep=lambda s: None)\nexcept TransientError as e:\n    print(\"gave up:\", e)",
+ "runnable": true,
+ "output": "",
+ "exercise": {
+  "task": "Ek local fake server banao jo header `X-Api-Token: abc` maange. Ek function `call(token)` likho jo requests se call kare aur `raise_for_status()` use kare. Sahi token par status code print karo, galat token par `failed: 401` print karo.",
+  "hint": "headers={'X-Api-Token': token} do, aur galat token par requests.HTTPError pakdo; e.response.status_code se code milta hai.",
+  "solution": "import pandas as pd\ndf = pd.DataFrame({\"d\": [\"05/02/2024\", \"17/02/2024\", \"03/03/2024\"], \"paise\": [100, 200, 300]})\ndf[\"d\"] = pd.to_datetime(df[\"d\"], format=\"%d/%m/%Y\")\nprint(df.set_index(\"d\")[\"paise\"].resample(\"MS\").sum().to_dict())"
+ },
+ "quiz": [
+  {
+   "q": "Bearer token API ko kis tarah bheja jaata hai?",
+   "options": [
+    "URL ke ?api_key param me",
+    "Authorization header me `Bearer <token>`",
+    "Request body me",
+    "Cookie me"
+   ],
+   "answer": 1,
+   "why": "Bearer pattern me header `Authorization: Bearer <token>` hota hai."
+  },
+  {
+   "q": "Query param auth ka sabse bada risk kya hai?",
+   "options": [
+    "Slow hota hai",
+    "Token URL me dikhta hai aur logs me save ho sakta hai",
+    "Python me kaam nahi karta",
+    "Session ke saath use nahi hota"
+   ],
+   "answer": 1,
+   "why": "URL logs aur history me jaata hai, isliye token leak ho sakta hai."
+  },
+  {
+   "q": "Galat token bhejne par humare fake server ne kaunsa status code diya?",
+   "options": [
+    "200",
+    "404",
+    "401",
+    "500"
+   ],
+   "answer": 2,
+   "why": "Output me `wrong token 401` aaya tha."
+  }
+ ],
+ "takeaway": "Header se auth bhejo, token env var me rakho, aur query param sirf tab jab API ke paas aur koi option na ho."
+}

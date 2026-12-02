@@ -1,0 +1,58 @@
+{
+ "n": 11,
+ "week": 1,
+ "title": "json module: load, dump, API data parse karna",
+ "minutes": 25,
+ "why": "Finance API ka har response JSON hota hai, aur 7 saal ka data tum isi se nikaloge. JS me JSON.parse/stringify aata hai, Python me json.loads/dumps. Paise ke amounts me float ka galat rounding yahin se aata hai, isliye Decimal ke sath parse karna seekhna zaroori hai.",
+ "explain": [
+  "JS me JSON.parse(text) aur JSON.stringify(obj) hota hai. Python me json.loads(text) (s = string) aur json.dumps(obj). Jab string nahi, file object ho, tab json.load(f) aur json.dump(obj, f). Yaad rakho: s wala version string ke liye.",
+  "Types ka mapping: JSON object -> dict, array -> list, string -> str, true/false -> True/False, null -> None, number -> int ya float. JS ki tarah undefined JSON me hota hi nahi. Parse ke baad dict me missing key par data['x'] KeyError dega, isliye optional fields par data.get('x') use karo (JS ke data?.x jaisa).",
+  "Money ka dhyan: JSON ke number 12.5 ko Python default me float banata hai, aur float me paise ka rounding error aa sakta hai. json.loads(raw, parse_float=Decimal) se decimal numbers Decimal ban jate hain. Behtar yeh hai ki API amount ko string me bheje (\"1250.50\") aur tum Decimal(string) karo.",
+  "dumps karte waqt Decimal, datetime, set jaise types JSON me direct nahi jate, TypeError aata hai. default=str de do to ye values string ban jati hain. indent=2 pretty print karta hai, sort_keys=True keys ko sort karta hai (diff aur tests ke liye useful).",
+  "Kharab JSON par json.JSONDecodeError aata hai (single quotes, trailing comma, khali body). API client me hamesha ise pakdo, kyunki error page aksar HTML hota hai, JSON nahi. Python ke dict ko print karna JSON nahi hai (single quotes), JSON banane ke liye dumps hi use karo."
+ ],
+ "code": "import io\nimport json\nfrom decimal import Decimal\n\n# API-shaped response (string yahan JSON text hai, jaise HTTP body)\nraw = \"\"\"\n{\"status\": \"ok\",\n \"store\": {\"id\": 7, \"name\": \"Fresh Mart\"},\n \"records\": [\n   {\"invoice\": \"INV-1\", \"amount\": \"1250.50\", \"date\": \"2024-03-01\", \"tags\": [\"dairy\"], \"note\": null},\n   {\"invoice\": \"INV-2\", \"amount\": \"99.99\",   \"date\": \"2024-03-02\", \"tags\": [],        \"note\": \"refund\"}\n ]}\n\"\"\"\n\n# loads = string -> Python object (JS: JSON.parse)\n# parse_float=Decimal => float ki jagah Decimal, paise ka error nahi\ndata = json.loads(raw, parse_float=Decimal)\nprint(type(data), data[\"store\"][\"name\"])\n\ntotal = Decimal(\"0\")\nfor rec in data[\"records\"]:\n    total += Decimal(rec[\"amount\"])   # amount string hai, seedha Decimal\n    # null -> None\n    print(rec[\"invoice\"], rec[\"note\"] is None, rec[\"tags\"] or \"no tags\")\nprint(\"total:\", total)\n\n# Missing key: .get use karo (data[\"x\"] KeyError deta hai)\nprint(data.get(\"next_cursor\"))\n\n# dumps = Python -> string (JS: JSON.stringify). Decimal ko default=str se handle karo\nout = json.dumps({\"total\": total, \"ok\": True, \"none\": None},\n                 default=str, indent=2, sort_keys=True)\nprint(out)\n\n# dump/load = file object ke sath (yahan StringIO, real file jaisa)\nbuf = io.StringIO()\njson.dump(data, buf, default=str)\nbuf.seek(0)\nagain = json.load(buf)\nprint(again[\"records\"][0][\"amount\"])\n\n# Bad JSON\ntry:\n    json.loads(\"{'a': 1}\")   # single quotes valid JSON nahi\nexcept json.JSONDecodeError as e:\n    print(\"bad json:\", e.msg)",
+ "runnable": true,
+ "output": "<class 'dict'> Fresh Mart\nINV-1 True ['dairy']\nINV-2 False no tags\ntotal: 1350.49\nNone\n{\n  \"none\": null,\n  \"ok\": true,\n  \"total\": \"1350.49\"\n}\n1250.50\nbad json: Expecting property name enclosed in double quotes",
+ "exercise": {
+  "task": "Ek JSON string do: {\"items\": [{\"sku\": \"A\", \"price\": \"10.25\", \"qty\": 2}, {\"sku\": \"B\", \"price\": \"5.00\", \"qty\": 3}]}. Isse parse karo, total (price x qty ka sum) Decimal me nikalo, aur json.dumps se {\"total\": ...} print karo.",
+  "hint": "price string hai, Decimal(i['price']) * i['qty']. Decimal ke liye dumps me default=str lagao.",
+  "solution": "import json\nfrom decimal import Decimal\nraw = '{\"items\": [{\"sku\": \"A\", \"price\": \"10.25\", \"qty\": 2}, {\"sku\": \"B\", \"price\": \"5.00\", \"qty\": 3}]}'\ndata = json.loads(raw)\ntotal = sum(Decimal(i[\"price\"]) * i[\"qty\"] for i in data[\"items\"])\nprint(json.dumps({\"total\": total}, default=str))"
+ },
+ "quiz": [
+  {
+   "q": "JSON ki string ko Python object me badalne ke liye kaunsa function hai?",
+   "options": [
+    "json.dumps",
+    "json.loads",
+    "json.dump",
+    "json.parse"
+   ],
+   "answer": 1,
+   "why": "loads = load string; JS ke JSON.parse jaisa."
+  },
+  {
+   "q": "JSON ka null parse hone ke baad Python me kya banta hai?",
+   "options": [
+    "0",
+    "\"\"",
+    "None",
+    "False"
+   ],
+   "answer": 2,
+   "why": "null -> None."
+  },
+  {
+   "q": "json.dumps me Decimal value dene par TypeError se bachne ke liye kya karein?",
+   "options": [
+    "indent=2",
+    "sort_keys=True",
+    "default=str",
+    "parse_float=Decimal"
+   ],
+   "answer": 2,
+   "why": "default=str unsupported types ko string bana deta hai; parse_float loads ke liye hai."
+  }
+ ],
+ "takeaway": "loads/dumps string ke liye, load/dump file ke liye; paise ko float nahi, Decimal me parse karo."
+}

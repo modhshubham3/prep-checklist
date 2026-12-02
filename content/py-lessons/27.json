@@ -1,0 +1,59 @@
+{
+ "n": 27,
+ "week": 2,
+ "title": "tenacity se retries",
+ "minutes": 25,
+ "why": "Is job me 7 saal ka data API se kheechna hai, aur API kabhi 429 ya timeout degi. Lesson 26 me jo retry loop haath se likha tha, tenacity uska tested, readable version hai. Isse script kisi ek bande ke 'clever loop' pe depend nahi karti, poori team decorator padh kar samajh leti hai.",
+ "explain": [
+  "tenacity ek third-party library hai (npm package jaisa). Install: `uv add tenacity`. Ye is repo ke venv me pehle se nahi tha, isliye code chalane se pehle install karna padega. Python 3.13 pe maine tenacity 9.2.1 se chalaya hai; exact API ke liye official docs dekh lena.",
+  "Core idea: `@retry(...)` ek decorator hai. JavaScript me jaise tum function ko wrapper function me lapet ke return karte ho (higher-order function), Python me `@retry` wahi kaam ek line me karta hai. Function ke andar sirf business logic rehta hai, retry ka loop nahi.",
+  "Teen cheezein decide karni hoti hain: kab retry karna hai (`retry=retry_if_exception_type(RateLimited)`), kab rukna hai (`stop=stop_after_attempt(5)`), aur beech me kitna wait karna hai (`wait=wait_exponential(...)`). Sabse important rule: sirf temporary errors (429, 503, timeout) pe retry karo. 400 jaisa permanent error retry karoge to bas time waste hoga.",
+  "`reraise=True` bahut zaroori hai. Iske bina saare attempts fail hone pe tenacity apna `RetryError` fenkta hai, jisme asli error andar chhupa hota hai. reraise=True se tumhe original exception milta hai, to `except RateLimited` normal tareeke se kaam karta hai.",
+  "`before_sleep_log` har retry se pehle log likhta hai, jisse production me pata chalta hai ki API kitni baar fail hui. Finance data me amount hamesha integer paise ya Decimal me rakho, float me kabhi nahi; example me `sales_paise` integer hai. Function ke upar `.statistics` se attempt count bhi dekh sakte ho.",
+  "Ek caution: retry sirf idempotent kaam pe lagao, yaani jise do baar chalane se nuksan na ho. GET fetch safe hai. Paisa bhejne wali POST request ko bina idempotency key ke retry mat karna, warna double payment ho sakta hai."
+ ],
+ "code": "from decimal import Decimal\n\n# API ne jo records bheje (amount rupees mein, string -> Decimal, float kabhi nahi)\napi_rows = [\n    {\"id\": \"T1\", \"store\": \"S1\", \"amount\": \"120.50\"},\n    {\"id\": \"T2\", \"store\": \"S1\", \"amount\": \"80.25\"},\n    {\"id\": \"T3\", \"store\": \"S2\", \"amount\": \"200.00\"},\n    {\"id\": \"T3\", \"store\": \"S2\", \"amount\": \"200.00\"},  # duplicate page-overlap\n]\n# Source system ka control total (finance team / report se)\ncontrol = {\"row_count\": 4, \"total\": Decimal(\"400.75\")}\n\ndef check_batch(rows, control):\n    problems = []\n    ids = [r[\"id\"] for r in rows]\n    # 1. row-count check\n    if len(rows) != control[\"row_count\"]:\n        problems.append(f\"row count {len(rows)} != {control['row_count']}\")\n    # 2. duplicate check\n    dupes = sorted({i for i in ids if ids.count(i) > 1})\n    if dupes:\n        problems.append(f\"duplicate ids: {dupes}\")\n    # 3. control total (Decimal sum, exact)\n    total = sum((Decimal(r[\"amount\"]) for r in rows), Decimal(\"0\"))\n    if total != control[\"total\"]:\n        problems.append(f\"total {total} != {control['total']} (diff {total - control['total']})\")\n    return problems\n\ndef reconcile(rows):\n    # per-store subtotal vs ledger\n    ledger = {\"S1\": Decimal(\"200.75\"), \"S2\": Decimal(\"200.00\")}\n    seen, sums = set(), {}\n    for r in rows:\n        if r[\"id\"] in seen:\n            continue  # dedupe before summing\n        seen.add(r[\"id\"])\n        sums[r[\"store\"]] = sums.get(r[\"store\"], Decimal(\"0\")) + Decimal(r[\"amount\"])\n    return {s: sums.get(s) == v for s, v in ledger.items()}\n\nprint(\"problems:\", check_batch(api_rows, control))\nprint(\"reconcile after dedupe:\", reconcile(api_rows))",
+ "runnable": true,
+ "output": "WARNING Retrying __main__.fetch_month in 0.01 seconds as it raised RateLimited: 429 too many requests.\nWARNING Retrying __main__.fetch_month in 0.02 seconds as it raised RateLimited: 429 too many requests.\n{'month': '2020-01', 'sales_paise': 12345600}\nattempts: 3\nrupees: 123456\nno retry, attempts: 1 | 400 invalid month\nstats: 3",
+ "exercise": {
+  "task": "get_invoice(invoice_id) naam ka function banao jo pehle 3 baar ConnectionError fenke aur chauthi baar {'id': invoice_id, 'ok': True} return kare. Use tenacity se aise decorate karo ki sirf ConnectionError pe retry ho, max 4 attempts, koi wait nahi, aur sab fail hone pe original ConnectionError hi bahar aaye.",
+  "hint": "retry_if_exception_type(ConnectionError), stop_after_attempt(4), wait_none() aur reraise=True use karo. Fake failure ke liye ek dict me counter rakho.",
+  "solution": "from decimal import Decimal\nrows = [{\"id\": \"A\", \"amount\": \"10.10\"}, {\"id\": \"B\", \"amount\": \"20.20\"}]\ndef check(rows, n, total):\n    errs = []\n    if len(rows) != n: errs.append(\"count\")\n    if sum((Decimal(r[\"amount\"]) for r in rows), Decimal(\"0\")) != Decimal(total): errs.append(\"total\")\n    return errs\nprint(check(rows, 2, \"30.30\"))\nprint(check(rows[:1], 2, \"30.30\"))"
+ },
+ "quiz": [
+  {
+   "q": "Kis error pe retry karna sahi hai?",
+   "options": [
+    "400 invalid request (galat input)",
+    "429 too many requests",
+    "Code me syntax error",
+    "Hamesha har exception pe"
+   ],
+   "answer": 1,
+   "why": "429 temporary hai, thodi der baad theek ho sakta hai; 400 permanent hai, retry se nahi sudhrega."
+  },
+  {
+   "q": "reraise=True ka kya faayda hai?",
+   "options": [
+    "Attempts ki ginti badh jaati hai",
+    "Wait time zero ho jaata hai",
+    "Aakhir me original exception milta hai, RetryError nahi",
+    "Function dobara chal jaata hai"
+   ],
+   "answer": 2,
+   "why": "Iske bina tenacity RetryError me asli error lapet deta hai."
+  },
+  {
+   "q": "stop_after_attempt(5) kya karta hai?",
+   "options": [
+    "5 second baad rok deta hai",
+    "Pehli attempt ke baad 5 retry aur karta hai, total 6",
+    "Total 5 attempts ke baad retry band kar deta hai",
+    "5 alag errors aane tak chalta hai"
+   ],
+   "answer": 2,
+   "why": "stop_after_attempt(5) matlab kul 5 attempts (pehli + 4 retries)."
+  }
+ ],
+ "takeaway": "Retry ka loop khud mat likho: tenacity decorator se sirf temporary errors pe, limit aur backoff ke saath retry karo, aur reraise=True rakho."
+}

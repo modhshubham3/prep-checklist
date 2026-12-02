@@ -1,0 +1,58 @@
+{
+ "n": 75,
+ "week": 5,
+ "title": "GitHub Actions: push par pytest",
+ "minutes": 20,
+ "why": "Tumhare job me worry hai ki 'script ek insaan par depend karti hai'. Jab har push par tests automatically chalte hain, to koi bhi script tod de to turant pata chal jata hai. Isse knowledge ek person me nahi, repo me rehti hai.",
+ "explain": [
+  "GitHub Actions ek CI (continuous integration) system hai. Tum repo me ek YAML file rakhte ho, aur GitHub har push par ek fresh machine (runner) par tumhare steps chalata hai. JavaScript se compare karo: ye bilkul 'npm test' ka automatic version hai jo har git push par chalta hai.",
+  "Workflow file hamesha .github/workflows/ folder me hoti hai, jaise tests.yml. 'on' batata hai kab chalna hai (push, pull_request), 'jobs' me kaam hote hain, aur har job ke 'steps' ek ke baad ek chalte hain.",
+  "Typical steps: actions/checkout se code lao, actions/setup-python se Python lagao, pip install se dependencies, phir pytest chalao. Agar pytest non-zero exit code deta hai (koi test fail), to step fail hota hai aur commit par red cross dikhta hai.",
+  "Ye code is machine par run nahi ho sakta kyunki ye GitHub ke servers par chalta hai, isliye runnable false hai. Action versions (v4, v5) badalte rehte hain, to likhne se pehle GitHub docs me current version check kar lena.",
+  "Tip: pytest ko local me bhi wahi command se chalao jo CI me hai (pytest -q). Secrets (API keys) kabhi YAML me hardcode mat karo; GitHub ke repository secrets use karo. Real LLM ya finance API ke tests me fakes use karo taaki CI network ke bina chale."
+ ],
+ "code": "# File: .github/workflows/tests.yml\n# (real-world snippet, GitHub par chalta hai, local pe nahi)\nname: tests\n\non:\n  push:\n    branches: [main]\n  pull_request:\n\njobs:\n  pytest:\n    runs-on: ubuntu-latest\n    steps:\n      # repo ka code runner machine par laao\n      - uses: actions/checkout@v4\n      # Python install karo (version docs me check kar lena)\n      - uses: actions/setup-python@v5\n        with:\n          python-version: \"3.13\"\n          cache: pip\n      # dependencies install\n      - run: pip install -r requirements.txt\n      # tests chalao; fail hua to job red ho jayega\n      - run: pytest -q\n",
+ "runnable": false,
+ "output": "",
+ "exercise": {
+  "task": "Ek chhota function to_paise(rupees: str) -> int likho (Decimal use karke, float nahi) aur uska pytest test likho jo CI me chal sake. Test file ka naam test_money.py rakho.",
+  "hint": "int(Decimal(rupees) * 100). Test me assert to_paise('10.25') == 1025.",
+  "solution": "from decimal import Decimal\n\ndef to_paise(rupees: str) -> int:\n    return int(Decimal(rupees) * 100)\n\ndef test_to_paise():\n    assert to_paise(\"10.25\") == 1025\n    assert to_paise(\"0.10\") == 10\n"
+ },
+ "quiz": [
+  {
+   "q": "Workflow YAML files repo me kis folder me rakhi jati hain?",
+   "options": [
+    ".github/workflows/",
+    "workflows/",
+    ".git/actions/",
+    "ci/github/"
+   ],
+   "answer": 0,
+   "why": "GitHub sirf .github/workflows/ ke andar ki YAML files ko workflow maanta hai."
+  },
+  {
+   "q": "Agar pytest step me ek test fail ho jaye to kya hota hai?",
+   "options": [
+    "Job pass ho jata hai",
+    "Step fail hota hai aur commit par red cross aata hai",
+    "GitHub test ko skip kar deta hai",
+    "Code automatically revert ho jata hai"
+   ],
+   "answer": 1,
+   "why": "pytest non-zero exit code deta hai, jisse step aur job fail hote hain."
+  },
+  {
+   "q": "Workflow me 'on: push' kya batata hai?",
+   "options": [
+    "Kaun sa Python version use hoga",
+    "Workflow kab trigger hoga",
+    "Kaun sa OS use hoga",
+    "Secrets kahan rakhe hain"
+   ],
+   "answer": 1,
+   "why": "'on' trigger events define karta hai, jaise push ya pull_request."
+  }
+ ],
+ "takeaway": "Har push par pytest automatically chalao, taaki script ki safety ek insaan par nahi, repo me ho."
+}

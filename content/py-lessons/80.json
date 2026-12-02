@@ -1,0 +1,58 @@
+{
+ "n": 80,
+ "week": 6,
+ "title": "LLM JSON ko defensively parse aur validate karna",
+ "minutes": 25,
+ "why": "Tumhare job mein LLM se transactions classify hongi aur result JSON mein aayega. LLM kabhi extra text, galat category ya bad amount bhej deta hai. Agar parse defensively nahi kiya to ek bad reply poori finance pipeline tod sakta hai.",
+ "explain": [
+  "LLM ka output ek string hai, guaranteed JSON nahi. JS mein tum JSON.parse(text) try/catch mein daalte ho; Python mein json.loads(text) same kaam karta hai aur galat input par json.JSONDecodeError (ValueError ki subclass) throw karta hai.",
+  "Pehla step extract: LLM aksar ```json fences ya 'Sure! Here you go' jaisa text add kar deta hai. Isliye pehla balanced { ... } block nikaalo aur sirf use parse karo. Code mein extract_json() yahi karta hai (simple brace counting; braces wali strings ke andar ye fail ho sakta hai, real project mein isko test karo).",
+  "Doosra step validate: JSON valid hone ka matlab ye nahi ki data sahi hai. Check karo ki category allowed list mein hai ya nahi, aur amount number jaisa hai ya nahi. JS mein tum zod use karte ho; Python mein pydantic aisa library hai, par hum yahan plain code se concept samajh rahe hain.",
+  "Money rule: amount ko float mein mat badlo. String se Decimal banao aur paise (integer) mein store karo, jaise '125.50' se 12550 paise.",
+  "Teesra step: kabhi exception bahar mat jaane do. parse_llm() ek result deta hai, {ok: True, data} ya {ok: False, error}. Caller error dekh kar retry kare ya record ko manual review queue mein daale (retry agle lesson mein)."
+ ],
+ "code": "import json\nfrom decimal import Decimal, InvalidOperation\n\ndef extract_json(text):\n    \"\"\"Pehla balanced {...} block nikalo (LLM aksar ```json fences ya extra baatein add karta hai).\"\"\"\n    start = text.find(\"{\")\n    if start == -1:\n        raise ValueError(\"no JSON object found\")\n    depth = 0\n    for i in range(start, len(text)):\n        if text[i] == \"{\":\n            depth += 1\n        elif text[i] == \"}\":\n            depth -= 1\n            if depth == 0:\n                return json.loads(text[start:i + 1])\n    raise ValueError(\"unbalanced braces\")\n\nALLOWED = {\"groceries\", \"utilities\", \"salary\", \"other\"}\n\ndef validate(d):\n    \"\"\"Schema check: galat ho to ValueError, warna clean dict (paise integer mein).\"\"\"\n    if not isinstance(d, dict):\n        raise ValueError(\"not an object\")\n    cat = d.get(\"category\")\n    if cat not in ALLOWED:\n        raise ValueError(f\"bad category: {cat!r}\")\n    try:\n        amount = Decimal(str(d.get(\"amount\")))   # float nahi, string se Decimal\n    except InvalidOperation:\n        raise ValueError(f\"bad amount: {d.get('amount')!r}\")\n    return {\"category\": cat, \"paise\": int(amount * 100)}\n\ndef parse_llm(text):\n    try:\n        return {\"ok\": True, \"data\": validate(extract_json(text))}\n    except (ValueError, json.JSONDecodeError) as e:\n        return {\"ok\": False, \"error\": str(e)}\n\nreplies = [\n    '{\"category\": \"groceries\", \"amount\": \"125.50\"}',\n    'Sure! Here you go:\\n```json\\n{\"category\": \"utilities\", \"amount\": 80}\\n```\\nHope it helps.',\n    '{\"category\": \"party\", \"amount\": \"10\"}',\n    '{\"category\": \"salary\", \"amount\": \"abc\"}',\n    'I cannot help with that.',\n    '{\"category\": \"other\", \"amount\": \"5\"',\n]\nfor r in replies:\n    print(parse_llm(r))",
+ "runnable": true,
+ "output": "{'ok': True, 'data': {'category': 'groceries', 'paise': 12550}}\n{'ok': True, 'data': {'category': 'utilities', 'paise': 8000}}\n{'ok': False, 'error': \"bad category: 'party'\"}\n{'ok': False, 'error': \"bad amount: 'abc'\"}\n{'ok': False, 'error': 'no JSON object found'}\n{'ok': False, 'error': 'unbalanced braces'}",
+ "exercise": {
+  "task": "validate() jaisa ek function likho jo amount ko Decimal mein badle, aur amount zero ya negative ho to ValueError raise kare. Paise integer return karo.",
+  "hint": "Decimal(str(value)) use karo, phir if amount <= 0: raise ValueError(...). Paise ke liye int(amount * 100).",
+  "solution": "import json\nfrom decimal import Decimal, InvalidOperation\n\ndef validate(d):\n    if not isinstance(d, dict):\n        raise ValueError(\"not an object\")\n    try:\n        amount = Decimal(str(d.get(\"amount\")))\n    except InvalidOperation:\n        raise ValueError(\"bad amount\")\n    if amount <= 0:\n        raise ValueError(\"amount must be positive\")\n    return int(amount * 100)\n\nfor raw in ['{\"amount\": \"12.5\"}', '{\"amount\": \"-3\"}', '{\"amount\": \"x\"}']:\n    try:\n        print(validate(json.loads(raw)))\n    except ValueError as e:\n        print(\"error:\", e)\n"
+ },
+ "quiz": [
+  {
+   "q": "LLM ke reply mein ```json fences ya extra text aa sakta hai. Pehla defensive step kya hai?",
+   "options": [
+    "Seedha json.loads poore text par chalana",
+    "Pehla balanced { ... } block nikaal kar parse karna",
+    "Amount ko float mein badalna",
+    "Reply ko ignore kar dena"
+   ],
+   "answer": 1,
+   "why": "Pehle JSON object extract karte hain, phir parse aur validate."
+  },
+  {
+   "q": "JSON parse ho gaya, par category 'party' hai jo allowed list mein nahi. Kya karna chahiye?",
+   "options": [
+    "Use accept kar lo kyunki JSON valid hai",
+    "Validation fail karke error return karo",
+    "Amount ko float banao",
+    "Category ko apne aap 'groceries' bana do"
+   ],
+   "answer": 1,
+   "why": "Valid JSON ka matlab valid data nahi; schema check alag se hota hai."
+  },
+  {
+   "q": "Finance example mein amount '125.50' ko kaise store kiya gaya?",
+   "options": [
+    "float 125.5",
+    "string hi rakha",
+    "Decimal se integer paise 12550",
+    "int(125)"
+   ],
+   "answer": 2,
+   "why": "Money ke liye Decimal ya integer paise use hota hai, float nahi."
+  }
+ ],
+ "takeaway": "LLM output pe bharosa mat karo: extract, parse, validate, aur error ko value ki tarah return karo."
+}

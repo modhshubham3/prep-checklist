@@ -1,0 +1,58 @@
+{
+ "n": 6,
+ "week": 1,
+ "title": "Sets, tuples aur unpacking",
+ "minutes": 25,
+ "why": "Finance API se 7 saal ka data aayega, aur usme duplicate records pakka honge. Set se dedupe aur 'kaun sa store missing hai' jaise reconciliation checks ek line mein ho jaate hain. Tuple unpacking se har record ko clean tarike se padh paoge.",
+ "explain": [
+  "Tuple ek immutable list jaisa hai: ('S01', '2020-01', Decimal('125000.50')). Ek baar ban gaya to item assign nahi kar sakte (rows[0][2] = ... TypeError dega). JS mein isse closest Object.freeze([...]) hoga, par Python mein ye built-in hai. Fixed-shape record ke liye perfect.",
+  "Unpacking JS ke destructuring jaisi hai: store, month, revenue = row ka matlab const [store, month, revenue] = row. Star version first, *others = rows JS ke const [first, ...rest] = rows jaisa hai. Swap bhi a, b = b, a se ho jata hai, temp variable nahi chahiye.",
+  "Set unique values ka collection hai, JS ke Set jaisa, par Python mein set math operators bhi hain: & (intersection), | (union), - (difference). Reconciliation mein ye bahut kaam aata hai, jaise 'Jan mein report kiya par Feb mein nahi'.",
+  "Set ke andar sirf hashable cheezein ja sakti hain. Tuple hashable hai, list nahi. Isliye set(rows) duplicate rows hata deta hai, aur tuple dict key bhi ban sakta hai: totals[(store, month)]. JS mein iske liye 'S01|2020-01' jaisi string banani padti hai.",
+  "Dhyan rakho: set ka order guarantee nahi hota, to print ya report se pehle sorted() lagao. Aur paise ke liye Decimal use karo, float nahi, warna paise ke hisab mein chhoti galtiyan aa jaati hain."
+ ],
+ "code": "import csv\nimport io\nfrom decimal import Decimal\n\n# Fake \"export\" jaisa file (real me open(\"sales.csv\", newline=\"\", encoding=\"utf-8\"))\nraw = \"\"\"store,item,qty,price\nAndheri,Atta 5kg,3,245.50\nAndheri,Milk 1L,10,56.00\nBandra,Atta 5kg,2,249.00\n\"\"\"\n\n# 1) csv.reader: har row ek list, sab values str\nrows = list(csv.reader(io.StringIO(raw, newline=\"\")))\nprint(rows[0])        # header row\nprint(rows[1])        # ['Andheri', 'Atta 5kg', '3', '245.50']\n\n# 2) DictReader: header se keys, row = dict (JS ke object jaisa)\ntotals = {}\nfor rec in csv.DictReader(io.StringIO(raw, newline=\"\")):\n    qty = int(rec[\"qty\"])              # CSV me sab string hai, convert karo\n    price = Decimal(rec[\"price\"])      # money: Decimal, float nahi\n    totals[rec[\"store\"]] = totals.get(rec[\"store\"], Decimal(\"0\")) + qty * price\nprint(totals)\n\n# 3) DictWriter: dicts se CSV likhna (newline=\"\" file open karte waqt zaroori)\nout = io.StringIO(newline=\"\")\nw = csv.DictWriter(out, fieldnames=[\"store\", \"total\"])\nw.writeheader()\nfor store, total in totals.items():\n    w.writerow({\"store\": store, \"total\": str(total)})\nprint(out.getvalue().splitlines())\n\n# 4) Quoting: comma wali value ko csv module khud quote karta hai\ntricky = io.StringIO(newline=\"\")\ncsv.writer(tricky).writerow([\"Bandra\", \"Oil, 1L\", \"180.00\"])\nprint(repr(tricky.getvalue()))",
+ "runnable": true,
+ "output": "['store', 'item', 'qty', 'price']\n['Andheri', 'Atta 5kg', '3', '245.50']\n{'Andheri': Decimal('1296.50'), 'Bandra': Decimal('498.00')}\n['store,total', 'Andheri,1296.50', 'Bandra,498.00']\n'Bandra,\"Oil, 1L\",180.00\\r\\n'",
+ "exercise": {
+  "task": "Do lists hain: seen (API se aaye (store, account) pairs, duplicates ke saath) aur expected (jo aane chahiye the). Set operations se missing (expected mein hai, seen mein nahi) aur extra (seen mein hai, expected mein nahi) nikalo, dono sorted print karo. Phir missing ko sorted karke head, *tail mein unpack karo.",
+  "hint": "set(seen) banao, phir expected - seen_set aur seen_set - expected. sorted() list return karta hai, use head, *tail = ... se unpack karo.",
+  "solution": "import csv, io\nfrom decimal import Decimal\nraw = \"emp,minutes,accuracy\\nA,12,98\\nB,20,91\\nA,8,100\\n\"\nagg = {}\nfor r in csv.DictReader(io.StringIO(raw, newline=\"\")):\n    a = agg.setdefault(r[\"emp\"], {\"n\": 0, \"minutes\": 0})\n    a[\"n\"] += 1\n    a[\"minutes\"] += int(r[\"minutes\"])\nout = io.StringIO(newline=\"\")\nw = csv.DictWriter(out, fieldnames=[\"emp\", \"avg_minutes\"])\nw.writeheader()\nfor emp, a in agg.items():\n    w.writerow({\"emp\": emp, \"avg_minutes\": Decimal(a[\"minutes\"]) / a[\"n\"]})\nprint(out.getvalue().splitlines())"
+ },
+ "quiz": [
+  {
+   "q": "set(rows) mein rows tuples ki list hai. Ye kyun kaam karta hai?",
+   "options": [
+    "Tuple hashable hai",
+    "Tuple mutable hai",
+    "Set list ko auto-convert karta hai",
+    "Set sirf strings leta hai"
+   ],
+   "answer": 0,
+   "why": "Set ke elements hashable hone chahiye; tuple hashable hai, list nahi."
+  },
+  {
+   "q": "jan - feb ka matlab kya hai (dono sets)?",
+   "options": [
+    "Dono mein common",
+    "Jan mein hai par Feb mein nahi",
+    "Dono ka union",
+    "Feb mein hai par Jan mein nahi"
+   ],
+   "answer": 1,
+   "why": "Minus operator set difference deta hai: pehle set mein, doosre mein nahi."
+  },
+  {
+   "q": "first, *others = rows ka JS equivalent kya hai?",
+   "options": [
+    "const {first, others} = rows",
+    "const first = rows.pop()",
+    "const [first, ...others] = rows",
+    "rows.slice(first)"
+   ],
+   "answer": 2,
+   "why": "Star unpacking JS ke rest destructuring jaisa hai."
+  }
+ ],
+ "takeaway": "Tuple = fixed record, set = unique + set math (&, |, -), aur unpacking se code saaf rehta hai."
+}

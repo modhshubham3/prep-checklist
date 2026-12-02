@@ -1,0 +1,50 @@
+#!/usr/bin/env node
+/* Builds py/academy.html (the Python Academy tab) from content/py-lessons/*.json + py/academy-template.html.
+   Usage: node tools/build-py.js
+   Every lesson is validated first; an invalid lesson is reported and the build fails, so a broken file never ships.
+   Lesson shape (see the keys below): n, week 1-7, title, minutes, why, explain[], code, runnable, output, exercise{task,hint,solution},
+   quiz[3] of {q, options[4], answer 0-3, why}, takeaway. */
+const fs = require("fs");
+const path = require("path");
+
+const root = path.join(__dirname, "..");
+const dir = path.join(root, "content", "py-lessons");
+const tplFile = path.join(root, "py", "academy-template.html");
+const outFile = path.join(root, "py", "academy.html");
+const KEYS = ["n", "week", "title", "minutes", "why", "explain", "code", "runnable", "output", "exercise", "quiz", "takeaway"];
+const TOTAL = 100;
+
+const lessons = [], bad = [];
+for (const f of fs.readdirSync(dir).filter(x => x.endsWith(".json")).sort()) {
+  try {
+    const d = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"));
+    const miss = KEYS.filter(k => !(k in d));
+    if (miss.length) throw new Error("missing keys: " + miss.join(", "));
+    if (!Number.isInteger(d.n) || d.n < 1 || d.n > TOTAL) throw new Error("bad n");
+    if (!Number.isInteger(d.week) || d.week < 1 || d.week > 7) throw new Error("bad week");
+    if (!Array.isArray(d.explain) || !d.explain.length) throw new Error("explain must be a non-empty array");
+    if (!d.exercise || !["task", "hint", "solution"].every(k => typeof d.exercise[k] === "string")) throw new Error("bad exercise");
+    if (!Array.isArray(d.quiz) || d.quiz.length !== 3) throw new Error("quiz must have 3 questions");
+    for (const q of d.quiz) {
+      if (!Array.isArray(q.options) || q.options.length !== 4) throw new Error("quiz question needs 4 options");
+      if (!Number.isInteger(q.answer) || q.answer < 0 || q.answer > 3) throw new Error("quiz answer must be 0-3");
+    }
+    d.runnable = !!d.runnable;
+    lessons.push(d);
+  } catch (e) { bad.push(f + ": " + e.message); }
+}
+lessons.sort((a, b) => a.n - b.n);
+const seen = new Set();
+for (const l of lessons) { if (seen.has(l.n)) bad.push("duplicate lesson number " + l.n); seen.add(l.n); }
+
+// "</" inside the JSON would end the <script> block early; "\/" is the same string in JSON.
+const data = JSON.stringify(lessons).replace(/</g, "\\u003c");
+const tpl = fs.readFileSync(tplFile, "utf8");
+if (tpl.split("__DATA__").length !== 2) { console.error("template must contain __DATA__ exactly once"); process.exit(1); }
+fs.writeFileSync(outFile, tpl.replace("__DATA__", () => data));
+
+const missing = [];
+for (let n = 1; n <= TOTAL; n++) if (!seen.has(n)) missing.push(n);
+console.log("built " + lessons.length + "/" + TOTAL + " lessons -> py/academy.html (" + Math.round(fs.statSync(outFile).size / 1024) + " KB)");
+if (missing.length) console.log("not written yet: " + missing.join(", "));
+if (bad.length) { console.error("INVALID:\n  " + bad.join("\n  ")); process.exit(1); }

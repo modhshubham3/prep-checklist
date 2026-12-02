@@ -1,0 +1,58 @@
+{
+ "n": 2,
+ "week": 1,
+ "title": "Variables, types, None aur truthiness",
+ "minutes": 25,
+ "why": "API se aane wale records mein fields aksar missing ya zero hote hain. Python mein None aur falsy values JS se alag chalte hain, aur galat check se profitability numbers chupke se galat ho sakte hain. Ye lesson tumhe wo galtiyan pehle se pakadna sikhayega.",
+ "explain": [
+  "Python dynamically typed hai, bilkul JS jaisa. Variable ke saath let/const/var nahi likhte, seedha x = 5. type(x) se type dekh sakte ho (typeof ka equivalent). Constants ke liye convention hai UPPER_CASE naam, par language enforce nahi karti.",
+  "JS mein null aur undefined dono hote hain. Python mein sirf ek hai: None. Check karne ke liye `x is None` likho (=== ki jagah `is`). Dict mein missing key pe rec[\"k\"] KeyError deta hai, aur rec.get(\"k\") None deta hai (JS ka undefined jaisa), ya rec.get(\"k\", 0) se default mil jata hai.",
+  "Truthiness: Python mein falsy hain None, False, 0, 0.0, \"\", [], {}, set() aur Decimal(\"0\"). Bada farq: JS mein [] aur {} truthy hain, Python mein falsy. String \"0\" dono mein truthy hai. Python mein True/False capital se likhte hain, aur &&, ||, ! ki jagah and, or, not use hota hai.",
+  "Gotcha jo finance code mein kaatega: `amount or default` likhoge to amount = 0 bhi default se replace ho jayega, kyunki 0 falsy hai. Jab 'missing' aur 'zero' mein farq chahiye, hamesha `is None` se check karo, plain if amount: se nahi.",
+  "Paisa: float kabhi mat use karo, 0.1 + 0.2 = 0.30000000000000004 aata hai. Ya to decimal.Decimal(\"0.1\") (string se banao, float se nahi) ya integer paise use karo. Python ke integers ki koi size limit nahi hoti, aur 1_000_000 jaisa underscore readability ke liye allowed hai."
+ ],
+ "code": "import csv\nimport io\nfrom decimal import Decimal\n\n# Fake \"export\" jaisa file (real me open(\"sales.csv\", newline=\"\", encoding=\"utf-8\"))\nraw = \"\"\"store,item,qty,price\nAndheri,Atta 5kg,3,245.50\nAndheri,Milk 1L,10,56.00\nBandra,Atta 5kg,2,249.00\n\"\"\"\n\n# 1) csv.reader: har row ek list, sab values str\nrows = list(csv.reader(io.StringIO(raw, newline=\"\")))\nprint(rows[0])        # header row\nprint(rows[1])        # ['Andheri', 'Atta 5kg', '3', '245.50']\n\n# 2) DictReader: header se keys, row = dict (JS ke object jaisa)\ntotals = {}\nfor rec in csv.DictReader(io.StringIO(raw, newline=\"\")):\n    qty = int(rec[\"qty\"])              # CSV me sab string hai, convert karo\n    price = Decimal(rec[\"price\"])      # money: Decimal, float nahi\n    totals[rec[\"store\"]] = totals.get(rec[\"store\"], Decimal(\"0\")) + qty * price\nprint(totals)\n\n# 3) DictWriter: dicts se CSV likhna (newline=\"\" file open karte waqt zaroori)\nout = io.StringIO(newline=\"\")\nw = csv.DictWriter(out, fieldnames=[\"store\", \"total\"])\nw.writeheader()\nfor store, total in totals.items():\n    w.writerow({\"store\": store, \"total\": str(total)})\nprint(out.getvalue().splitlines())\n\n# 4) Quoting: comma wali value ko csv module khud quote karta hai\ntricky = io.StringIO(newline=\"\")\ncsv.writer(tricky).writerow([\"Bandra\", \"Oil, 1L\", \"180.00\"])\nprint(repr(tricky.getvalue()))",
+ "runnable": true,
+ "output": "['store', 'item', 'qty', 'price']\n['Andheri', 'Atta 5kg', '3', '245.50']\n{'Andheri': Decimal('1296.50'), 'Bandra': Decimal('498.00')}\n['store,total', 'Andheri,1296.50', 'Bandra,498.00']\n'Bandra,\"Oil, 1L\",180.00\\r\\n'",
+ "exercise": {
+  "task": "safe_total(records) likho: records dicts ki list hai jinmein \"amount\" key ho sakti hai, missing ho sakti hai ya None ho sakti hai. None/missing skip karo, lekin 0 ko count karo. Test: [{\"amount\":100},{\"amount\":0},{},{\"amount\":None},{\"amount\":250}] ka answer 350 aana chahiye.",
+  "hint": "rec.get(\"amount\") use karo aur `is None` se check karo, `if not v` se nahi.",
+  "solution": "def safe_total(records):\n    total = 0\n    for r in records:\n        v = r.get(\"amount\")\n        if v is None:      # None skip, 0 count hoga\n            continue\n        total += v\n    return total\n\nprint(safe_total([{\"amount\": 100}, {\"amount\": 0}, {}, {\"amount\": None}, {\"amount\": 250}]))"
+ },
+ "quiz": [
+  {
+   "q": "Python mein bool([]) kya deta hai?",
+   "options": [
+    "True",
+    "False",
+    "Error",
+    "None"
+   ],
+   "answer": 1,
+   "why": "Empty list falsy hai, JS ke ulat jahan [] truthy hota hai."
+  },
+  {
+   "q": "amount = 0 ho to `amount or \"missing\"` kya return karega?",
+   "options": [
+    "0",
+    "None",
+    "\"missing\"",
+    "Error"
+   ],
+   "answer": 2,
+   "why": "0 falsy hai, isliye or doosri value de deta hai; None check ke liye `is None` use karo."
+  },
+  {
+   "q": "Finance calculations ke liye kya sahi hai?",
+   "options": [
+    "float",
+    "Decimal ya integer paise",
+    "str",
+    "bool"
+   ],
+   "answer": 1,
+   "why": "float mein 0.1 + 0.2 = 0.30000000000000004 jaisi rounding errors aati hain."
+  }
+ ],
+ "takeaway": "Python mein sirf None hai, [] aur 0 falsy hain, missing check ke liye `is None` use karo, aur paisa Decimal ya integer paise mein rakho."
+}

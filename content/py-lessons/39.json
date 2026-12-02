@@ -1,0 +1,58 @@
+{
+ "n": 39,
+ "week": 3,
+ "title": "pivot_table aur crosstab",
+ "minutes": 25,
+ "why": "Employee performance matrix (processing time, accuracy, follow-ups) basically ek pivot hai: rows employee, columns status ya din. Pandas ke pivot_table aur crosstab se ye 2-3 line mein ban jata hai, Excel ki manual pivot ki zarurat nahi.",
+ "explain": [
+  "pivot_table(index=..., columns=..., values=..., aggfunc=...) ek long table ko wide matrix mein badal deta hai. JS mein socho reduce() se nested object banana, jaise acc[employee][day] += paise. Pandas wahi kaam ek call mein karta hai.",
+  "aggfunc batata hai ki ek cell mein multiple rows aaye to kya karna hai: 'sum', 'mean', 'count', 'max'. fill_value=0 se jahan data nahi hai wahan NaN ki jagah 0 aata hai. margins=True se row/column totals mil jate hain.",
+  "crosstab(a, b) do columns ke combinations ki counting karta hai, default mein count. Employee x status ka count chahiye ho to yahi sabse short hai. normalize='index' se har row ka share (fraction) milta hai, jo accuracy jaisa metric nikalne mein kaam aata hai.",
+  "Paise integer mein rakhe hain (12000 paise = Rs 120), float nahi, taaki finance mein rounding ki galti na ho. Sum karte waqt integers exact rehte hain. Ratio (jaise 0.67) sirf display ke liye hai, paise ke liye nahi.",
+  "Rule of thumb: values ko aggregate karna hai (sum/mean) to pivot_table; sirf categories ki counting karni hai to crosstab. Dono ka result ek normal DataFrame hota hai, to aage .to_csv() ya .loc[] chal sakta hai."
+ ],
+ "code": "import pandas as pd\n\n# Paise (integer) mein amounts - float nahi\nrows = [\n    (\"Asha\", \"Mon\", \"approved\", 12000),\n    (\"Asha\", \"Tue\", \"rejected\", 5000),\n    (\"Ravi\", \"Mon\", \"approved\", 8000),\n    (\"Ravi\", \"Tue\", \"approved\", 15000),\n    (\"Ravi\", \"Tue\", \"followup\", 3000),\n    (\"Asha\", \"Mon\", \"followup\", 2000),\n]\ndf = pd.DataFrame(rows, columns=[\"employee\", \"day\", \"status\", \"paise\"])\n\n# pivot_table: Excel pivot jaisa, employee rows, day columns, sum of paise\npt = df.pivot_table(index=\"employee\", columns=\"day\", values=\"paise\",\n                    aggfunc=\"sum\", fill_value=0, margins=True, margins_name=\"Total\")\nprint(pt)\n\n# crosstab: sirf counts, employee x status\nct = pd.crosstab(df[\"employee\"], df[\"status\"])\nprint(ct)\n\n# normalize=index: har employee ka status share (accuracy jaisa metric)\nprint(pd.crosstab(df[\"employee\"], df[\"status\"], normalize=\"index\").round(2))\n",
+ "runnable": true,
+ "output": "day         Mon    Tue  Total\nemployee                     \nAsha      14000   5000  19000\nRavi       8000  18000  26000\nTotal     22000  23000  45000\nstatus    approved  followup  rejected\nemployee                              \nAsha             1         1         1\nRavi             2         1         0\nstatus    approved  followup  rejected\nemployee                              \nAsha          0.33      0.33      0.33\nRavi          0.67      0.33      0.00",
+ "exercise": {
+  "task": "Ek DataFrame banao (employee, status) aur crosstab se employee x status counts nikalo. Phir har employee ka approved share (approved / total) print karo.",
+  "hint": "ct = pd.crosstab(df['employee'], df['status']); total ke liye ct.sum(axis=1) use karo.",
+  "solution": "import pandas as pd\nrows = [(\"Asha\",\"approved\"),(\"Asha\",\"rejected\"),(\"Ravi\",\"approved\"),(\"Ravi\",\"approved\"),(\"Ravi\",\"followup\")]\ndf = pd.DataFrame(rows, columns=[\"employee\",\"status\"])\nct = pd.crosstab(df[\"employee\"], df[\"status\"])\nprint(ct)\nprint((ct[\"approved\"] / ct.sum(axis=1)).round(2))\n"
+ },
+ "quiz": [
+  {
+   "q": "Do columns ke combinations ki sirf counting ke liye sabse seedha function kaun sa hai?",
+   "options": [
+    "pivot_table with aggfunc='sum'",
+    "crosstab",
+    "df.merge",
+    "df.apply"
+   ],
+   "answer": 1,
+   "why": "crosstab default mein count karta hai."
+  },
+  {
+   "q": "pivot_table mein fill_value=0 kya karta hai?",
+   "options": [
+    "Total row jodta hai",
+    "Missing cells mein NaN ki jagah 0 daalta hai",
+    "Paise ko float banata hai",
+    "Rows ko sort karta hai"
+   ],
+   "answer": 1,
+   "why": "Jahan combination ka data nahi hota wahan 0 aata hai."
+  },
+  {
+   "q": "Har employee ke status ka fraction (row ke andar) paane ke liye crosstab mein kya dena hai?",
+   "options": [
+    "margins=True",
+    "fill_value=0",
+    "normalize='index'",
+    "aggfunc='mean'"
+   ],
+   "answer": 2,
+   "why": "normalize='index' har row ko uske total se divide karta hai."
+  }
+ ],
+ "takeaway": "Aggregate values ke liye pivot_table, sirf counts ke liye crosstab, aur paise hamesha integer mein."
+}

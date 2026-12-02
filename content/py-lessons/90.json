@@ -1,0 +1,58 @@
+{
+ "n": 90,
+ "week": 7,
+ "title": "Error handling and idempotency in pipelines",
+ "minutes": 30,
+ "why": "Finance API se 7 saal ka data aayega, aur API kabhi bhi timeout ya 503 de sakti hai. Agar pipeline beech mein fail ho aur rerun pe duplicate rows ya double paise ban jaye, to profitability numbers galat ho jayenge. Retry + idempotent write se script 'ek aadmi ke bharose' nahi rehti, koi bhi safely rerun kar sakta hai.",
+ "explain": [
+  "Pipeline mein errors do type ke hote hain. Transient error (timeout, 503, network blip) temporary hota hai, retry se theek ho jata hai. Permanent error (bad data, wrong password, 404) retry se kabhi theek nahi hoga. Pehla kaam: har error ko in dono mein classify karo. JavaScript mein tum try/catch aur custom Error class banate ho, Python mein bhi same idea hai: class TransientError(Exception).",
+  "Retry ka matlab hai fixed attempts tak dobara try karna, aur beech mein wait badhana (exponential backoff: 2, 4, 8 second). Last attempt fail ho to raise karke error upar bhej do, chupchap mat nigal lo. Sirf transient errors pe retry karo; permanent error pe retry karna time waste hai. Real code mein backoff ke liye time.sleep use hota hai, example mein hum sleep skip karte hain taaki jaldi chale.",
+  "Idempotent ka matlab: ek operation ko 1 baar chalao ya 10 baar, final result same rahe. Retry aur rerun tabhi safe hain jab write idempotent ho. Agar tum har baar plain INSERT karoge, to rerun pe duplicate rows aur double totals ban jayenge. Solution: har record ki ek stable unique key (jaise transaction id) rakho, aur upsert use karo: INSERT ... ON CONFLICT(id) DO UPDATE. JS mein ye Mongo ke upsert ya Prisma ke upsert jaisa hai.",
+  "Ek bad record poori run ko crash na kare. Har row ko try/except mein process karo, kharab row ko quarantine list mein daalo (id ke saath), baaki rows aage badhao, aur end mein report karo ki kitni loaded aur kitni quarantined. Is se 7 saal ke data mein 1 corrupt row ki wajah se pura din nahi jata, aur koi chup-chaap data bhi nahi khota.",
+  "Finance ka rule yaad rakho: paise ko integer paise ya Decimal mein rakho, float mein kabhi nahi. Example mein Decimal('120.50') * 100 se integer paise banaye. Example mein SQLite use hua hai kyunki wo Python ke saath built-in aata hai; syntax ON CONFLICT ... DO UPDATE SQLite ka hai, aur doosre databases mein thoda alag ho sakta hai, to apne DB ke docs check karna."
+ ],
+ "code": "# Runbook ko data se generate karo aur lint karo: har step me command + expected result + rollback ho\nfrom decimal import Decimal\n\nrunbook = {\n    \"title\": \"Nightly sales pull fail ho gaya\",\n    \"owner\": \"finance-automation team\",\n    \"when\": \"Alert: nightly_pull exit code != 0\",\n    \"steps\": [\n        {\"do\": \"Last log dekho\", \"cmd\": \"tail -n 50 logs/nightly.log\",\n         \"expect\": \"Error line milegi (timeout ya 401)\", \"rollback\": \"\"},\n        {\"do\": \"Sirf fail hui date dobara chalao\", \"cmd\": \"python pull.py --date 2026-12-01\",\n         \"expect\": \"rows_loaded > 0\", \"rollback\": \"python pull.py --undo 2026-12-01\"},\n    ],\n}\n\nREQUIRED = [\"title\", \"owner\", \"when\", \"steps\"]\n\ndef lint(rb):\n    problems = []\n    for key in REQUIRED:\n        if not rb.get(key):\n            problems.append(f\"missing section: {key}\")\n    for i, s in enumerate(rb.get(\"steps\", []), 1):\n        for k in (\"cmd\", \"expect\"):\n            if not s.get(k):\n                problems.append(f\"step {i}: '{k}' khali hai\")\n    return problems\n\ndef render(rb):\n    lines = [f\"# Runbook: {rb['title']}\", f\"Owner: {rb['owner']}\", f\"Trigger: {rb['when']}\", \"\"]\n    for i, s in enumerate(rb[\"steps\"], 1):\n        lines.append(f\"{i}. {s['do']}\")\n        lines.append(f\"   - Run: `{s['cmd']}`\")\n        lines.append(f\"   - Expect: {s['expect']}\")\n        if s[\"rollback\"]:\n            lines.append(f\"   - Rollback: `{s['rollback']}`\")\n    return \"\\n\".join(lines)\n\nprint(\"problems:\", lint(runbook))\nprint(render(runbook))\n\n# Bad runbook: ek step me expected result nahi\nbad = {\"title\": \"x\", \"owner\": \"\", \"when\": \"alert\", \"steps\": [{\"do\": \"run\", \"cmd\": \"make go\", \"expect\": \"\"}]}\nprint(\"bad problems:\", lint(bad))\n\n# Money example: runbook me amount paise (int) me likho, float me nahi\ntotal_paise = 125050 + 4999\nprint(\"Expected total:\", Decimal(total_paise) / 100, \"INR\")\n",
+ "runnable": true,
+ "output": "problems: []\n# Runbook: Nightly sales pull fail ho gaya\nOwner: finance-automation team\nTrigger: Alert: nightly_pull exit code != 0\n\n1. Last log dekho\n   - Run: `tail -n 50 logs/nightly.log`\n   - Expect: Error line milegi (timeout ya 401)\n2. Sirf fail hui date dobara chalao\n   - Run: `python pull.py --date 2026-12-01`\n   - Expect: rows_loaded > 0\n   - Rollback: `python pull.py --undo 2026-12-01`\nbad problems: ['missing section: owner', \"step 1: 'expect' khali hai\"]\nExpected total: 1300.49 INR",
+ "exercise": {
+  "task": "Ek table t(id TEXT PRIMARY KEY, v INTEGER) banao aur ek save(id, v) function likho jo idempotent ho (upsert). Records A=100 aur B=250 ko 3 baar save karo, phir COUNT(*) aur SUM(v) print karo. Expected: 2 rows aur sum 350, duplicate nahi.",
+  "hint": "INSERT INTO t VALUES (?,?) ON CONFLICT(id) DO UPDATE SET v=excluded.v. Parameters ke liye ? placeholders use karo, string formatting nahi.",
+  "solution": "import re\ndef has_owner_backup(text):\n    # \"Owner:\" aur \"Backup:\" dono lines hon aur non-empty\n    owner = re.search(r\"^Owner:\\s*(\\S.*)$\", text, re.M)\n    backup = re.search(r\"^Backup:\\s*(\\S.*)$\", text, re.M)\n    return bool(owner and backup)\nprint(has_owner_backup(\"Owner: Ravi\\nBackup: Asha\\n\"))\nprint(has_owner_backup(\"Owner: Ravi\\nBackup:\\n\"))\n"
+ },
+ "quiz": [
+  {
+   "q": "Idempotent write ka matlab kya hai?",
+   "options": [
+    "Write bahut tez chalta hai",
+    "Operation ek baar chalao ya kai baar, final result same rehta hai",
+    "Write sirf ek user kar sakta hai",
+    "Write fail hone par apne aap delete ho jata hai"
+   ],
+   "answer": 1,
+   "why": "Idempotent = repeat karne par bhi result same, isliye rerun safe hota hai."
+  },
+  {
+   "q": "Inme se kaunsa error retry ke layak (transient) hai?",
+   "options": [
+    "Amount field mein 'not-a-number'",
+    "Galat password (401)",
+    "503 service unavailable",
+    "Missing required column"
+   ],
+   "answer": 2,
+   "why": "503 temporary hota hai, baaki teen permanent data/config problems hain jo retry se theek nahi hongi."
+  },
+  {
+   "q": "Example mein rerun karne par rows_in_db 2 hi kyun raha?",
+   "options": [
+    "Retry ne rows delete kar di",
+    "Upsert ne same id wali row ko update kiya, nayi row nahi banayi",
+    "Float use hua tha",
+    "Bad record ne poori run rok di"
+   ],
+   "answer": 1,
+   "why": "ON CONFLICT(id) DO UPDATE se same id overwrite hoti hai, duplicate nahi banta."
+  }
+ ],
+ "takeaway": "Transient errors pe retry karo, bad rows quarantine karo, aur writes ko unique key + upsert se idempotent banao, taaki rerun hamesha safe rahe."
+}

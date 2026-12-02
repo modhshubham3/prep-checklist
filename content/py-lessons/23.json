@@ -1,0 +1,58 @@
+{
+ "n": 23,
+ "week": 2,
+ "title": "Offset/page pagination",
+ "minutes": 25,
+ "why": "Job mein 7 saal ka grocery data API se aayega, aur API ek baar mein sirf 50-100 records deti hai. Pagination sahi nahi likhi to data adhura aayega aur profitability numbers galat nikalenge. Ye loop har API script ka base hai.",
+ "explain": [
+  "Pagination ka matlab: server poora data ek saath nahi bhejta, chhote-chhote 'pages' mein bhejta hai. Tum baar-baar request karte ho jab tak data khatam na ho. JavaScript mein tum `while(true)` ke andar `await fetch(...)` karte the, Python mein bhi bilkul wahi idea hai.",
+  "Do common styles hain. Page style: `?page=3&per_page=10`. Offset style: `?offset=20&limit=10`. Dono same hain, bas offset = (page-1) * limit. Kaunsa style use hota hai, ye us API ki documentation batati hai, guess mat karo.",
+  "Loop kab rukna hai? Do tareeke: (1) server empty list de to ruko, (2) list `per_page` se choti aaye to ye last page hai. Dono check lagana safe hai. Production mein ek `max_pages` safety cap bhi lagao, taaki buggy API par infinite loop na chale.",
+  "Offset pagination ki limitation: agar fetch ke beech naye records insert/delete ho jayein, to items skip ya duplicate ho sakte hain. Isliye example mein unique ids check kiye. Bade ya live data ke liye cursor pagination better hoti hai, wo agle lesson mein.",
+  "Paise ka dhyan: example mein amount integer paise mein hai, float nahi. Finance data mein hamesha integer paise ya Decimal use karo."
+ ],
+ "code": "import random\nimport time\nfrom decimal import Decimal\n\nclass TransientError(Exception):\n    \"\"\"Temporary failure (HTTP 429/502/503, timeout). Safe to retry.\"\"\"\n\ndef backoff_delay(attempt, base=0.5, cap=30.0, rng=random.random):\n    # \"Full jitter\": random number between 0 and min(cap, base * 2**attempt)\n    return rng() * min(cap, base * (2 ** attempt))\n\ndef retry(fn, max_attempts=5, sleep=time.sleep, rng=random.random):\n    for attempt in range(max_attempts):\n        try:\n            return fn()\n        except TransientError as e:\n            if attempt == max_attempts - 1:\n                raise  # last attempt: give up, let caller see the error\n            delay = backoff_delay(attempt, rng=rng)\n            print(f\"attempt {attempt + 1} failed ({e}); sleeping {delay:.2f}s\")\n            sleep(delay)\n\n# Fake API: fails twice, then returns a finance record (paise = integer)\ncalls = {\"n\": 0}\ndef fake_fetch_invoice():\n    calls[\"n\"] += 1\n    if calls[\"n\"] <= 2:\n        raise TransientError(\"503 Service Unavailable\")\n    return {\"invoice\": \"INV-1\", \"amount_paise\": 125050}\n\nslept = []\nrandom.seed(42)\nresult = retry(fake_fetch_invoice, sleep=slept.append)\nprint(\"result:\", result, \"| total calls:\", calls[\"n\"])\nprint(\"amount Rs:\", Decimal(result[\"amount_paise\"]) / 100)\n\n# Ceiling grows 0.5, 1, 2, 4 ... and is capped at 30 (rng=1 gives the max)\nprint(\"ceilings:\", [backoff_delay(a, rng=lambda: 1.0) for a in range(8)])\n\n# Always-failing call: after max_attempts the error is re-raised\ntry:\n    retry(lambda: (_ for _ in ()).throw(TransientError(\"429\")), max_attempts=3, sleep=lambda s: None)\nexcept TransientError as e:\n    print(\"gave up:\", e)\n",
+ "runnable": true,
+ "output": "rows fetched: 23\nunique ids: 23\ntotal rupees: 2380.50\noffset for page 3, limit 10: 20\n",
+ "exercise": {
+  "task": "Ek fake_api(page, per_page) hai jo 25 items par kaam karti hai. Offset style ka fetch_offset(limit=10) likho jo offset 0, 10, 20... se chale, empty chunk par ruke, aur ek max_pages safety cap rakhe. Saare 25 items return hone chahiye.",
+  "hint": "offset ko limit se badhao. page = offset // limit + 1. Empty chunk milte hi break.",
+  "solution": "from urllib.parse import urljoin\ndef build_url(base, path):\n    return base.rstrip(\"/\") + \"/\" + path.lstrip(\"/\")\nprint(build_url(\"https://api.example.com/v1/\", \"/stores\"))\nprint(build_url(\"https://api.example.com/v1\", \"stores\"))\nassert build_url(\"http://a/v1/\", \"/x\") == build_url(\"http://a/v1\", \"x\") == \"http://a/v1/x\"\n"
+ },
+ "quiz": [
+  {
+   "q": "Page style mein page 3 aur limit 10 ho to equivalent offset kya hoga?",
+   "options": [
+    "10",
+    "20",
+    "30",
+    "3"
+   ],
+   "answer": 1,
+   "why": "offset = (page-1) * limit = 2 * 10 = 20."
+  },
+  {
+   "q": "Last page pehchanne ka ek safe tareeka kaunsa hai?",
+   "options": [
+    "Page number 10 hone par ruko",
+    "Returned items per_page se kam hon ya list empty ho",
+    "Jab tak error na aaye",
+    "Hamesha 5 pages fetch karo"
+   ],
+   "answer": 1,
+   "why": "Short ya empty page ka matlab aur data nahi bacha."
+  },
+  {
+   "q": "Offset pagination mein beech mein naye records insert hon to kya risk hai?",
+   "options": [
+    "Python crash karega",
+    "Items skip ya duplicate ho sakte hain",
+    "Amount float ban jayega",
+    "Kuch nahi hota"
+   ],
+   "answer": 1,
+   "why": "Offsets shift ho jate hain, isliye cursor pagination ya unique id check chahiye."
+  }
+ ],
+ "takeaway": "Page/offset loop: request karo, items jodo, empty ya short page par ruko, aur max_pages safety cap hamesha rakho."
+}

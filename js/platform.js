@@ -6,9 +6,9 @@
    (+ #/interview, #/revise). Route changes run inside a View Transition (fade-through / shared-axis) with a CSS fallback. */
 (() => {
   const { el, S } = P;
-  const MODS = ["home", "learn", "lab", "logic", "decide"];
+  const MODS = ["home", "learn", "lab", "logic", "decide", "py"];
   const REV = ["plan", "answers", "checklist", "practice", "cheat"];
-  const NAV = { home: "home", learn: "learn", lab: "lab", logic: "lab", decide: "lab", interview: "interview", career: "career" };
+  const NAV = { home: "home", learn: "learn", lab: "lab", logic: "lab", decide: "lab", py: "py", interview: "interview", career: "career" };
   const TITLES = { learn: "Seekho", lab: "Code Lab", decide: "Decision Lab" };
   const SCREEN = { plan: "plan", checklist: "allq", practice: "practice", cheat: "cheat", diary: "diary" };
   const $ = id => document.getElementById(id);
@@ -327,7 +327,7 @@
   window.addEventListener("hashchange", () => route({ evt: true }));
   document.querySelectorAll("#pnav [data-go]").forEach(b => b.addEventListener("click", () => {
     const g = b.dataset.go, active = body.dataset.nav === g;
-    let hash = { home: "#/home", learn: "#/learn", lab: "#/" + P.lastLab, interview: "#/" + (window.prepLastRev || "answers"), career: "#/career" }[g];
+    let hash = { home: "#/home", learn: "#/learn", lab: "#/" + P.lastLab, interview: "#/" + (window.prepLastRev || "answers"), career: "#/career", py: "#/py" }[g];
     if(active && cur && cur.id) hash = "#/" + cur.mode;
     P.nav(hash);
   }));

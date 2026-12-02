@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Academy</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--text:#14171c;--muted:#5d6673;--line:#e1e5ea;--accent:#2f6df6;--ok:#1a9d5a;--bad:#d03b3b;--code:#0f1216;--codet:#e8ebf0}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1216;--card:#181c22;--text:#e8ebf0;--muted:#98a2b0;--line:#2a3039;--accent:#6f9bff;--ok:#3fcf8e;--bad:#ff7070;--code:#0a0c0f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;gap:10px;align-items:center;z-index:5;flex-wrap:wrap}
+header b{font-size:17px}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{background:transparent;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}
+nav button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.layout{display:flex;max-width:1100px;margin:0 auto}
+aside{width:290px;flex:none;padding:12px;border-right:1px solid var(--line);height:calc(100vh - 56px);overflow:auto;position:sticky;top:56px}
+main{flex:1;min-width:0;padding:16px}
+@media(max-width:800px){.layout{display:block}aside{width:auto;height:auto;position:static;border-right:0;border-bottom:1px solid var(--line);max-height:40vh}}
+aside h3{font-size:13px;margin:12px 0 4px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+aside a{display:flex;gap:6px;padding:5px 6px;border-radius:6px;color:var(--text);text-decoration:none;font-size:14px;cursor:pointer}
+aside a:hover{background:var(--bg)}
+aside a.cur{background:var(--accent);color:#fff}
+aside a .n{color:var(--muted);width:26px;flex:none}
+aside a.cur .n{color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.stat b{display:block;font-size:26px}.stat span{color:var(--muted);font-size:13px}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--accent)}
+h1{font-size:21px;margin:0 0 4px}h2{font-size:16px;margin:18px 0 6px}
+.meta{color:var(--muted);font-size:13px;margin-bottom:10px}
+textarea.code{width:100%;min-height:150px;background:var(--code);color:var(--codet);border:0;border-radius:8px;padding:10px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;tab-size:4;white-space:pre}
+pre.out{background:var(--code);color:var(--codet);border-radius:8px;padding:10px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;margin:6px 0 0;min-height:24px}
+.lbl{font-size:12px;color:var(--muted);margin-top:8px}
+button.b{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:7px 14px;font:inherit;cursor:pointer;margin:6px 6px 0 0}
+button.g{background:transparent;color:var(--text);border:1px solid var(--line)}
+.q{margin:10px 0}
+.opt{display:block;width:100%;text-align:left;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:4px 0;font:inherit;cursor:pointer}
+.opt.right{border-color:var(--ok);background:rgba(26,157,90,.15)}
+.opt.wrong{border-color:var(--bad);background:rgba(208,59,59,.15)}
+.why{font-size:13px;color:var(--muted);margin-top:4px}
+.tk{border-left:3px solid var(--accent);padding:6px 10px;background:var(--bg);margin-top:14px}
+details{margin:6px 0}summary{cursor:pointer;color:var(--accent)}
+label.t{display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
+label.t input{margin-top:4px;width:17px;height:17px;flex:none}
+input[type=date],input[type=number],input[type=text],textarea.n{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit}
+textarea.n{width:100%;min-height:120px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px;border-top:1px solid var(--line);text-align:left}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:10px;border:1px solid var(--line);color:var(--muted)}
+</style>
+</head>
+<body>
+<header><b>Python Academy</b><nav id="nav"></nav><span style="flex:1"></span><span class="meta" id="top"></span></header>
+<div class="layout"><aside id="side"></aside><main id="main"></main></div>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+var L=JSON.parse(document.getElementById("data").textContent);
+var KEY="python-academy-v1";
+var DEF={done:{},quiz:{},code:{},log:[],notes:"",chk:{},jd:"2027-01-18"};
+var S=JSON.parse(JSON.stringify(DEF));
+try{var r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function today(){var d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)}
+var WEEKS={1:"Week 1: Python core",2:"Week 2: APIs",3:"Week 3: pandas aur data",4:"Week 4: logging, metrics, tests",5:"Week 5: Git aur Docker",6:"Week 6: LLM",7:"Week 7: Job-ready"};
+var CHK=[
+["HR: NDA aur employment agreement ki copy maango, padhne ka time poocho"],
+["HR: written salary breakup (CTC ya gross? employer PF/insurance andar hai?)"],
+["HR: 15 din ki training paid hai? service mein count? koi bond ya training-cost recovery clause?"],
+["HR: BGV ki documents list maango aur documents ready rakho"],
+["Prior inventions list banao (purani repos) aur NDA schedule mein daalne ko rakho"],
+["aqsoft-denials-command-center repo ka status clear karo (interview assignment thi?)"],
+["Manager: 'script' ka owner kaun? documentation aur handover?"],
+["Manager: pehla project kaun sa, deadline?"],
+["Manager: client ka financial data external LLM ko bheja ja sakta hai?"],
+["Manager: Dell/Lenovo servers ka OS, VPN/SSH access, laptop company ka?"],
+["Manager: performance matrix ka use kaise hoga (privacy limits)?"],
+["Day 1 par maango: staging API key, 2015 data sample, PR reviewer ka naam"]
+];
+var view="home",cur=null;
+function stats(){
+  var d=0,qc=0,qt=0;
+  L.forEach(function(l){if(S.done[l.n])d++;var q=S.quiz[l.n]||{};l.quiz.forEach(function(x,i){if(q[i]!=null){qt++;if(q[i]===x.answer)qc++}})});
+  var hrs=S.log.reduce(function(a,l){return a+(+l.h||0)},0);
+  var days=Math.round((new Date(S.jd+"T00:00:00")-new Date(today()+"T00:00:00"))/864e5);
+  return {d:d,qc:qc,qt:qt,hrs:hrs,days:days};
+}
+function nav(){
+  var t=[["home","Home"],["lessons","Lessons"],["check","Checklist"],["notes","Notes"]];
+  $("nav").innerHTML=t.map(function(x){return '<button class="'+(view===x[0]?"on":"")+'" data-v="'+x[0]+'">'+x[1]+'</button>'}).join("");
+  var s=stats();$("top").textContent=s.days+" din bache | "+s.d+"/"+L.length+" lessons";
+}
+function side(){
+  var h="",wk=0;
+  L.forEach(function(l){
+    if(l.week!==wk){wk=l.week;h+="<h3>"+esc(WEEKS[wk]||("Week "+wk))+"</h3>"}
+    h+='<a data-n="'+l.n+'" class="'+(cur===l.n&&view==="lessons"?"cur":"")+'"><span class="n">'+(S.done[l.n]?"✓":l.n)+'</span><span>'+esc(l.title)+'</span></a>';
+  });
+  $("side").innerHTML=h;
+}
+function home(){
+  var s=stats(),pct=L.length?Math.round(s.d*100/L.length):0;
+  var next=L.filter(function(l){return !S.done[l.n]})[0];
+  var h='<div class="grid"><div class="card stat"><b>'+s.days+'</b><span>din bache</span></div>'+
+  '<div class="card stat"><b>'+s.d+'/'+L.length+'</b><span>lessons complete</span><div class="bar"><i style="width:'+pct+'%"></i></div></div>'+
+  '<div class="card stat"><b>'+s.qc+'/'+s.qt+'</b><span>quiz sahi</span></div>'+
+  '<div class="card stat"><b>'+(Math.round(s.hrs*10)/10)+'</b><span>ghante logged</span></div></div>';
+  if(next)h+='<div class="card"><h1>Agla lesson</h1><div>'+next.n+'. '+esc(next.title)+' <span class="tag">'+next.minutes+' min</span></div><button class="b" data-open="'+next.n+'">Shuru karo</button></div>';
+  else h+='<div class="card"><h1>Saare lessons complete.</h1></div>';
+  h+='<div class="card"><h2 style="margin-top:0">Aaj ke ghante log karo</h2><div class="row"><input type="date" id="ld" value="'+today()+'"><input type="number" id="lh" step="0.25" min="0" placeholder="ghante"><input type="text" id="ln" placeholder="kya kiya" style="flex:1;min-width:140px"><button class="b" id="ladd">Add</button></div><table>'+
+  S.log.slice().sort(function(a,b){return a.d<b.d?1:-1}).slice(0,15).map(function(l){return '<tr><td>'+esc(l.d)+'</td><td>'+esc(l.h)+'</td><td>'+esc(l.n)+'</td><td><button class="b g" data-del="'+l.id+'">x</button></td></tr>'}).join("")+'</table></div>';
+  h+='<div class="card"><div class="row"><label>Joining date <input type="date" id="jd" value="'+S.jd+'"></label><button class="b g" id="exp">Export backup</button><button class="b g" id="imp">Import backup</button><button class="b g" id="rst">Reset</button><input type="file" id="file" accept=".json" hidden></div><div class="meta">Data sirf is browser mein save hota hai. Browser data clear karne se pehle Export backup karo.</div></div>';
+  $("main").innerHTML=h;
+}
+function lesson(n){
+  var l=L.filter(function(x){return x.n===n})[0];
+  if(!l){$("main").innerHTML='<div class="card">Ye lesson abhi bana nahi hai.</div>';return}
+  var q=S.quiz[n]||{};
+  var h='<div class="card"><h1>'+l.n+'. '+esc(l.title)+'</h1><div class="meta">'+esc(WEEKS[l.week]||"")+' | '+l.minutes+' min '+(l.runnable?'<span class="tag">code chala sakte ho</span>':'<span class="tag">sirf padho (yahan chalega nahi)</span>')+'</div>';
+  h+='<div class="tk" style="margin-top:0"><b>Kyun zaroori:</b> '+esc(l.why)+'</div>';
+  h+='<h2>Samjho</h2>'+l.explain.map(function(p){return '<p>'+esc(p)+'</p>'}).join("");
+  h+='<h2>Code</h2><textarea class="code" id="c1" spellcheck="false"></textarea>';
+  if(l.runnable)h+='<button class="b" data-run="c1" data-out="o1">Run</button>';
+  h+='<button class="b g" data-reset="c1">Original code</button>';
+  h+='<div class="lbl">'+(l.runnable?'Expected output:':'Output:')+'</div><pre class="out" id="o1">'+esc(l.runnable?l.output:"(ye code real-world snippet hai, yahan chalega nahi)")+'</pre>';
+  h+='<h2>Exercise</h2><p>'+esc(l.exercise.task)+'</p><details><summary>Hint</summary><p>'+esc(l.exercise.hint)+'</p></details>';
+  h+='<textarea class="code" id="c2" spellcheck="false" placeholder="# apna code yahan likho"></textarea><button class="b" data-run="c2" data-out="o2">Run</button><pre class="out" id="o2"></pre>';
+  h+='<details><summary>Solution dekho (pehle khud try karo)</summary><pre class="out">'+esc(l.exercise.solution)+'</pre></details>';
+  h+='<h2>Quiz</h2>';
+  l.quiz.forEach(function(x,i){
+    h+='<div class="q"><b>'+(i+1)+'. '+esc(x.q)+'</b>';
+    x.options.forEach(function(o,j){
+      var c="opt";if(q[i]!=null){if(j===x.answer)c+=" right";else if(q[i]===j)c+=" wrong"}
+      h+='<button class="'+c+'" data-q="'+i+'" data-a="'+j+'">'+esc(o)+'</button>';
+    });
+    if(q[i]!=null)h+='<div class="why">'+(q[i]===x.answer?"Sahi. ":"Galat. ")+esc(x.why)+'</div>';
+    h+='</div>';
+  });
+  h+='<div class="tk"><b>Yaad rakho:</b> '+esc(l.takeaway)+'</div>';
+  h+='<button class="b" data-done="'+n+'">'+(S.done[n]?"Complete hai (undo)":"Lesson complete mark karo")+'</button>';
+  var nx=L.filter(function(x){return x.n>n})[0];
+  if(nx)h+='<button class="b g" data-open="'+nx.n+'">Agla lesson</button>';
+  h+='</div>';
+  $("main").innerHTML=h;
+  $("c1").value=S.code[n+"a"]!=null?S.code[n+"a"]:l.code;
+  $("c2").value=S.code[n+"b"]!=null?S.code[n+"b"]:"";
+  $("c1").oninput=function(){S.code[n+"a"]=this.value;save()};
+  $("c2").oninput=function(){S.code[n+"b"]=this.value;save()};
+  l._orig=l.code;
+}
+function check(){
+  var h='<div class="card"><h1>Joining checklist</h1>';
+  CHK.forEach(function(c,i){h+='<label class="t"><input type="checkbox" data-c="'+i+'" '+(S.chk[i]?"checked":"")+'><span>'+esc(c[0])+'</span></label>'});
+  $("main").innerHTML=h+'</div>';
+}
+function notes(){
+  $("main").innerHTML='<div class="card"><h1>Notes</h1><div class="meta">HR/manager ke jawab, salary breakup, kuch bhi.</div><textarea class="n" id="nt"></textarea></div>';
+  $("nt").value=S.notes||"";$("nt").oninput=function(){S.notes=this.value;save()};
+}
+function show(){
+  nav();side();
+  if(view==="home")home();else if(view==="lessons"){if(cur==null&&L.length)cur=L[0].n;lesson(cur)}else if(view==="check")check();else notes();
+}
+var pyP=null;
+function getPy(){
+  if(!pyP){pyP=new Promise(function(res,rej){
+    var s=document.createElement("script");s.src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js";
+    s.onload=function(){loadPyodide().then(res,rej)};
+    s.onerror=function(){rej(new Error("Python engine load nahi hua. Internet chahiye (pehli baar).")) };
+    document.head.appendChild(s)})}
+  return pyP;
+}
+function runPy(code,out){
+  out.textContent="Chal raha hai... (pehli baar 10-20 sec lagte hain)";
+  getPy().then(async function(py){
+    var buf=[];py.setStdout({batched:function(s){buf.push(s)}});py.setStderr({batched:function(s){buf.push(s)}});
+    try{await py.loadPackagesFromImports(code);await py.runPythonAsync(code);out.textContent=buf.join("\n")||"(koi output nahi)"}
+    catch(e){out.textContent=(buf.join("\n")+"\n"+e.message).trim()}
+  }).catch(function(e){out.textContent=e.message;pyP=null});
+}
+document.addEventListener("click",function(e){
+  var t=e.target,g=function(a){return t.getAttribute&&t.getAttribute(a)};
+  if(g("data-v")){view=g("data-v");show();return}
+  var a=t.closest&&t.closest("aside a[data-n]");
+  if(a){view="lessons";cur=+a.getAttribute("data-n");show();window.scrollTo(0,0);return}
+  if(g("data-open")){view="lessons";cur=+g("data-open");show();window.scrollTo(0,0);return}
+  if(g("data-run")){runPy($(g("data-run")).value,$(g("data-out")));return}
+  if(g("data-reset")){var l=L.filter(function(x){return x.n===cur})[0];$("c1").value=l.code;delete S.code[cur+"a"];save();return}
+  if(g("data-q")!=null&&g("data-a")!=null){S.quiz[cur]=S.quiz[cur]||{};if(S.quiz[cur][g("data-q")]==null){S.quiz[cur][g("data-q")]=+g("data-a");save();show()}return}
+  if(g("data-done")){var n=+g("data-done");if(S.done[n])delete S.done[n];else S.done[n]=1;save();show();return}
+  if(g("data-del")){S.log=S.log.filter(function(x){return String(x.id)!==g("data-del")});save();show();return}
+  if(t.id==="ladd"){var h=parseFloat($("lh").value);if(!(h>0)){alert("Ghante daalo");return}S.log.push({id:Date.now(),d:$("ld").value||today(),h:h,n:$("ln").value});save();show();return}
+  if(t.id==="exp"){var b=new Blob([JSON.stringify(S,null,1)],{type:"application/json"}),x=document.createElement("a");x.href=URL.createObjectURL(b);x.download="python-academy-backup.json";x.click();return}
+  if(t.id==="imp"){$("file").click();return}
+  if(t.id==="rst"){if(confirm("Sab progress delete kar dun?")){S=JSON.parse(JSON.stringify(DEF));save();show()}return}
+});
+document.addEventListener("change",function(e){
+  var t=e.target;
+  if(t.id==="jd"){S.jd=t.value||S.jd;save();show();return}
+  if(t.getAttribute&&t.getAttribute("data-c")!=null){var i=t.getAttribute("data-c");if(t.checked)S.chk[i]=1;else delete S.chk[i];save();return}
+  if(t.id==="file"){var f=t.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{S=Object.assign(JSON.parse(JSON.stringify(DEF)),JSON.parse(r.result));save();show()}catch(x){alert("File sahi nahi hai")}};r.readAsText(f)}
+});
+show();
+</script>
+</body>
+</html>

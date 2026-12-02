@@ -1,0 +1,58 @@
+{
+ "n": 92,
+ "week": 7,
+ "title": "Handover docs: 'script ek bande par depend' risk khatam",
+ "minutes": 25,
+ "why": "Job mein ye worry hai ki script ek person par depend karti hai. Tum naye ho, to tumhara kaam hai ki script aisi chhodo jo koi bhi chala sake. Achha handover doc tumhe bhi trusted engineer banata hai.",
+ "explain": [
+  "Bus factor ka matlab: kitne log chale jayein to project ruk jaye. Agar answer 1 hai, to wo risk hai. Python script ka code toh repo mein hai, lekin 'kaise chalana hai, kaun si key chahiye, fail ho to kya karna hai' aksar sirf kisi ke dimaag mein hota hai.",
+  "Ek chhota RUNBOOK.md rakho jisme fixed sections hon: Purpose (script kya karti hai), How to run (exact command), Config (saare env vars aur unka matlab, values nahi), Failure modes (kaunsa error aaye to kya karein), Contacts (owner aur backup). Ye JS project ke README + .env.example jaisa hi hai, bas thoda zyada operational.",
+  "Secrets kabhi doc ya repo mein mat likho. Sirf variable ke naam likho (API_KEY), value password manager ya server ke secret store mein rahe. JS mein process.env.X jaisa, Python mein os.environ['X'].",
+  "Doc purana ho jata hai, isliye ek chhota automated check lagao jo CI mein chale: runbook mein required sections hain? Code mein jo env vars use hue, wo doc mein mention hain? Neeche ka code yehi karta hai, regex se. Ye perfect nahi hai, sirf basic guard hai.",
+  "Aadat banao: har incident ke baad Failure modes mein ek line add karo. Aur ek baar kisi aur se bolo ki sirf runbook dekh ke script chalaye. Jahan wo atke, wahi doc ki kami hai."
+ ],
+ "code": "# Runbook ko data se generate karo aur lint karo: har step me command + expected result + rollback ho\nfrom decimal import Decimal\n\nrunbook = {\n    \"title\": \"Nightly sales pull fail ho gaya\",\n    \"owner\": \"finance-automation team\",\n    \"when\": \"Alert: nightly_pull exit code != 0\",\n    \"steps\": [\n        {\"do\": \"Last log dekho\", \"cmd\": \"tail -n 50 logs/nightly.log\",\n         \"expect\": \"Error line milegi (timeout ya 401)\", \"rollback\": \"\"},\n        {\"do\": \"Sirf fail hui date dobara chalao\", \"cmd\": \"python pull.py --date 2026-12-01\",\n         \"expect\": \"rows_loaded > 0\", \"rollback\": \"python pull.py --undo 2026-12-01\"},\n    ],\n}\n\nREQUIRED = [\"title\", \"owner\", \"when\", \"steps\"]\n\ndef lint(rb):\n    problems = []\n    for key in REQUIRED:\n        if not rb.get(key):\n            problems.append(f\"missing section: {key}\")\n    for i, s in enumerate(rb.get(\"steps\", []), 1):\n        for k in (\"cmd\", \"expect\"):\n            if not s.get(k):\n                problems.append(f\"step {i}: '{k}' khali hai\")\n    return problems\n\ndef render(rb):\n    lines = [f\"# Runbook: {rb['title']}\", f\"Owner: {rb['owner']}\", f\"Trigger: {rb['when']}\", \"\"]\n    for i, s in enumerate(rb[\"steps\"], 1):\n        lines.append(f\"{i}. {s['do']}\")\n        lines.append(f\"   - Run: `{s['cmd']}`\")\n        lines.append(f\"   - Expect: {s['expect']}\")\n        if s[\"rollback\"]:\n            lines.append(f\"   - Rollback: `{s['rollback']}`\")\n    return \"\\n\".join(lines)\n\nprint(\"problems:\", lint(runbook))\nprint(render(runbook))\n\n# Bad runbook: ek step me expected result nahi\nbad = {\"title\": \"x\", \"owner\": \"\", \"when\": \"alert\", \"steps\": [{\"do\": \"run\", \"cmd\": \"make go\", \"expect\": \"\"}]}\nprint(\"bad problems:\", lint(bad))\n\n# Money example: runbook me amount paise (int) me likho, float me nahi\ntotal_paise = 125050 + 4999\nprint(\"Expected total:\", Decimal(total_paise) / 100, \"INR\")\n",
+ "runnable": true,
+ "output": "problems: []\n# Runbook: Nightly sales pull fail ho gaya\nOwner: finance-automation team\nTrigger: Alert: nightly_pull exit code != 0\n\n1. Last log dekho\n   - Run: `tail -n 50 logs/nightly.log`\n   - Expect: Error line milegi (timeout ya 401)\n2. Sirf fail hui date dobara chalao\n   - Run: `python pull.py --date 2026-12-01`\n   - Expect: rows_loaded > 0\n   - Rollback: `python pull.py --undo 2026-12-01`\nbad problems: ['missing section: owner', \"step 1: 'expect' khali hai\"]\nExpected total: 1300.49 INR\n",
+ "exercise": {
+  "task": "Ek function has_owner_backup(text) likho jo True de sirf tab jab runbook text mein 'Owner: <naam>' aur 'Backup: <naam>' dono lines non-empty hon.",
+  "hint": "re.search with r'^Owner:\\s*(\\S.*)$' aur re.M flag use karo.",
+  "solution": "import re\ndef has_owner_backup(text):\n    # \"Owner:\" aur \"Backup:\" dono lines hon aur non-empty\n    owner = re.search(r\"^Owner:\\s*(\\S.*)$\", text, re.M)\n    backup = re.search(r\"^Backup:\\s*(\\S.*)$\", text, re.M)\n    return bool(owner and backup)\nprint(has_owner_backup(\"Owner: Ravi\\nBackup: Asha\\n\"))\nprint(has_owner_backup(\"Owner: Ravi\\nBackup:\\n\"))\n"
+ },
+ "quiz": [
+  {
+   "q": "Bus factor 1 ka kya matlab hai?",
+   "options": [
+    "Ek hi server par script chalti hai",
+    "Sirf ek insaan ke jaane se project ruk sakta hai",
+    "Script mein ek hi function hai",
+    "Ek hi env var hai"
+   ],
+   "answer": 1,
+   "why": "Bus factor = kitne log jayein to project ruk jaye; 1 matlab single point of failure."
+  },
+  {
+   "q": "Runbook ke Config section mein kya likhna chahiye?",
+   "options": [
+    "API key ki actual value",
+    "Env var ke naam aur matlab, value nahi",
+    "Sirf server ka password",
+    "Kuch nahi, code padh lo"
+   ],
+   "answer": 1,
+   "why": "Secrets doc mein nahi jaate; sirf variable ke naam aur description."
+  },
+  {
+   "q": "Lesson ka automated check kya pakadta hai?",
+   "options": [
+    "Runbook mein missing sections aur undocumented env vars",
+    "Code ki speed",
+    "Float se paise ki galti",
+    "Network errors"
+   ],
+   "answer": 0,
+   "why": "check_repo missing headings aur code mein use hue par doc mein na likhe env vars report karta hai."
+  }
+ ],
+ "takeaway": "Script wahi achhi jo tumhare bina bhi chale: runbook, env var list, failure modes aur backup owner, sab likha hua."
+}

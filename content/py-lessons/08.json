@@ -1,0 +1,58 @@
+{
+ "n": 8,
+ "week": 1,
+ "title": "Functions: default args, mutable trap, *args/**kwargs",
+ "minutes": 25,
+ "why": "Job me tum API client aur data-cleaning helper functions likhoge, jahan optional filters (store, year, retry) bahut aate hain. Mutable-default trap ek classic bug hai jo silently records mix kar deta hai, finance data me ye bohot costly hai. *args/**kwargs samajh liya to dusron ka code padhna aur 'script ek bande pe depend' wali problem solve karna easy hoga.",
+ "explain": [
+  "Default args JS jaise hi hain: def f(x, rate=18). Call karte waqt positional ya keyword dono chalte hain: f(100, 5) ya f(100, rate=12). Keyword style readable hota hai, to API wale functions me ise prefer karo.",
+  "Trap yahan hai: Python me default value function define hote waqt EK baar evaluate hoti hai, har call pe nahi. JS me `function f(a = [])` har call pe naya array banata hai, lekin Python me `def f(a=[])` wahi ek list baar baar reuse karta hai. Upar output me dekho: dusri call me 'a' pehle se maujood tha.",
+  "Fix standard hai: default None rakho aur function ke andar `if bucket is None: bucket = []`. List, dict, set ko kabhi default mat banao. Int, str, None, Decimal jaise immutable defaults safe hain.",
+  "*args extra positional arguments ko tuple me pakadta hai (JS ka `...rest`). **kwargs extra keyword arguments ko dict me pakadta hai (JS me options object destructure karne jaisa). Function call me `*list` aur `**dict` unpack karte hain, bilkul JS spread `...` jaisa.",
+  "Practical tip: wrapper functions (logging, retry) me `*args, **kwargs` aage forward karte hain. Lekin zyada use mat karo, kyunki signature chhup jata hai aur doosre developer ko pata nahi chalta kya pass karna hai. Clear named params best hain. Money ke liye integer paise ya Decimal use karo, float nahi."
+ ],
+ "code": "from decimal import Decimal\n\n# 1. Default args: JS jaisa hi\ndef gst_amount(paise, rate_percent=18):\n    return paise * rate_percent // 100   # integer paise, no float\n\nprint(gst_amount(10000))                   # default rate\nprint(gst_amount(10000, 5))                # positional override\nprint(gst_amount(10000, rate_percent=12))  # keyword arg\n\n# 2. Mutable default trap: default list def time pe EK baar banti hai\ndef add_record_bad(rec, bucket=[]):\n    bucket.append(rec)\n    return bucket\n\nprint(add_record_bad(\"a\"))\nprint(add_record_bad(\"b\"))      # \"a\" abhi bhi yahan hai!\n\n# Fix: None sentinel (JS me har call pe naya [] banta hai, Python me nahi)\ndef add_record(rec, bucket=None):\n    if bucket is None:\n        bucket = []\n    bucket.append(rec)\n    return bucket\n\nprint(add_record(\"a\"))\nprint(add_record(\"b\"))\n\n# 3. *args = extra positional (tuple), **kwargs = extra keyword (dict)\ndef total(*amounts):            # JS: (...amounts) => ...\n    return sum(amounts, Decimal(\"0\"))\n\nprint(total(Decimal(\"10.50\"), Decimal(\"4.25\"), Decimal(\"1.00\")))\n\ndef log_call(name, **details):  # JS: (name, {...details})\n    return f\"{name}: {details}\"\n\nprint(log_call(\"fetch\", store=\"S1\", year=2019))\n\n# Unpack: * list ko, ** dict ko expand karta hai (JS spread ...)\nnums = [Decimal(\"1.5\"), Decimal(\"2.5\")]\nopts = {\"store\": \"S2\", \"year\": 2020}\nprint(total(*nums))\nprint(log_call(\"fetch\", **opts))",
+ "runnable": true,
+ "output": "1800\n500\n1200\n['a']\n['a', 'b']\n['a']\n['b']\n15.75\nfetch: {'store': 'S1', 'year': 2019}\n4.0\nfetch: {'store': 'S2', 'year': 2020}",
+ "exercise": {
+  "task": "Ek function merge(*dicts, **extra) likho jo kitne bhi dicts ko ek me merge kare (baad wala pehle ko override kare) aur end me keyword overrides apply kare. merge({'a':1},{'b':2},c=3) ka result {'a':1,'b':2,'c':3} hona chahiye. Har call pe naya dict return ho (shared default mat use karo).",
+  "hint": "Andar `out = {}` banao, `for d in dicts: out.update(d)` karo, phir `out.update(extra)`.",
+  "solution": "def merge(*dicts, **extra):\n    out = {}\n    for d in dicts:       # *dicts = tuple of dicts\n        out.update(d)\n    out.update(extra)     # **extra = keyword overrides\n    return out\n\nprint(merge({\"a\": 1}, {\"b\": 2}, c=3))\nprint(merge({\"a\": 1}))\nprint(merge({\"a\": 1}))\nprint(merge())"
+ },
+ "quiz": [
+  {
+   "q": "def add(x, bucket=[]) me bucket=[] kab evaluate hota hai?",
+   "options": [
+    "Har call pe",
+    "Sirf function define hone ke time, ek baar",
+    "Sirf pehli call pe jab bucket pass na ho, phir har baar naya",
+    "Kabhi nahi, error aata hai"
+   ],
+   "answer": 1,
+   "why": "Default value def ke time ek baar banti hai, isliye wahi list reuse hoti hai."
+  },
+  {
+   "q": "Mutable default trap ka standard fix kya hai?",
+   "options": [
+    "Default list ko global bana do",
+    "Default None rakho aur andar nayi list banao",
+    "Default me tuple ki jagah float do",
+    "Function ko dobara define karo"
+   ],
+   "answer": 1,
+   "why": "None sentinel se har call pe fresh list banti hai."
+  },
+  {
+   "q": "def f(*args, **kwargs) me f(1, 2, a=3) call karne pe args aur kwargs kya hote hain?",
+   "options": [
+    "args=[1,2], kwargs=[a]",
+    "args=(1,2), kwargs={'a':3}",
+    "args={1,2}, kwargs=(a,3)",
+    "args=1, kwargs=2"
+   ],
+   "answer": 1,
+   "why": "*args tuple banata hai aur **kwargs dict banata hai."
+  }
+ ],
+ "takeaway": "Mutable default kabhi nahi, None sentinel use karo; *args tuple deta hai, **kwargs dict deta hai."
+}

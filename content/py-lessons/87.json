@@ -1,0 +1,58 @@
+{
+ "n": 87,
+ "week": 6,
+ "title": "Evals: a tiny test set for LLM output",
+ "minutes": 25,
+ "why": "LLM ka output har baar thoda alag aata hai, to 'mujhe lagta hai theek hai' se kaam nahi chalega. Finance data (amounts, invoices) mein ek galat number bhi bada issue hai. Chhota golden test set bana ke tum prompt ya model badalte waqt turant dekh sakte ho ki kuch bigda ya nahi, aur 'script ek bande par depend karti hai' wali tension bhi kam hoti hai.",
+ "explain": [
+  "Eval matlab LLM ke liye unit test. JavaScript mein tum Jest se function test karte ho: input do, expected output compare karo. LLM ke saath same idea hai, bas output kabhi-kabhi galat format mein aata hai, isliye check thoda zyada careful likhna padta hai.",
+  "Golden set ek chhoti list hoti hai: (input, expected answer). 20-50 real examples bhi shuru karne ke liye kaafi hote hain. Is lesson mein sirf 4 hain taaki code chhota rahe. Jab bhi koi nayi galti pakdi jaye, wo example list mein jod do.",
+  "Check do level par karo. Pehle format: kya output valid JSON hai? Phir content: kya item aur total sahi hai? Money ke liye Decimal use kiya hai, float nahi, kyunki finance mein 0.1 + 0.2 jaisi rounding galtiyan nahi chalti.",
+  "Score nikalo (passed / total) aur ek threshold rakho. Score threshold se neeche gaya to release block. Ye bilkul CI check jaisa hai, aur baad mein tum ise pytest ya GitHub Actions mein laga sakte ho.",
+  "Yahan fake_llm asli model ki jagah hai, to code bina network ya API key ke chalta hai. Asli project mein sirf model_fn badal dena; baaki eval code same rahega. Aur eval set repo mein commit karo, taaki poori team use kar sake."
+ ],
+ "code": "# Runbook ko data se generate karo aur lint karo: har step me command + expected result + rollback ho\nfrom decimal import Decimal\n\nrunbook = {\n    \"title\": \"Nightly sales pull fail ho gaya\",\n    \"owner\": \"finance-automation team\",\n    \"when\": \"Alert: nightly_pull exit code != 0\",\n    \"steps\": [\n        {\"do\": \"Last log dekho\", \"cmd\": \"tail -n 50 logs/nightly.log\",\n         \"expect\": \"Error line milegi (timeout ya 401)\", \"rollback\": \"\"},\n        {\"do\": \"Sirf fail hui date dobara chalao\", \"cmd\": \"python pull.py --date 2026-12-01\",\n         \"expect\": \"rows_loaded > 0\", \"rollback\": \"python pull.py --undo 2026-12-01\"},\n    ],\n}\n\nREQUIRED = [\"title\", \"owner\", \"when\", \"steps\"]\n\ndef lint(rb):\n    problems = []\n    for key in REQUIRED:\n        if not rb.get(key):\n            problems.append(f\"missing section: {key}\")\n    for i, s in enumerate(rb.get(\"steps\", []), 1):\n        for k in (\"cmd\", \"expect\"):\n            if not s.get(k):\n                problems.append(f\"step {i}: '{k}' khali hai\")\n    return problems\n\ndef render(rb):\n    lines = [f\"# Runbook: {rb['title']}\", f\"Owner: {rb['owner']}\", f\"Trigger: {rb['when']}\", \"\"]\n    for i, s in enumerate(rb[\"steps\"], 1):\n        lines.append(f\"{i}. {s['do']}\")\n        lines.append(f\"   - Run: `{s['cmd']}`\")\n        lines.append(f\"   - Expect: {s['expect']}\")\n        if s[\"rollback\"]:\n            lines.append(f\"   - Rollback: `{s['rollback']}`\")\n    return \"\\n\".join(lines)\n\nprint(\"problems:\", lint(runbook))\nprint(render(runbook))\n\n# Bad runbook: ek step me expected result nahi\nbad = {\"title\": \"x\", \"owner\": \"\", \"when\": \"alert\", \"steps\": [{\"do\": \"run\", \"cmd\": \"make go\", \"expect\": \"\"}]}\nprint(\"bad problems:\", lint(bad))\n\n# Money example: runbook me amount paise (int) me likho, float me nahi\ntotal_paise = 125050 + 4999\nprint(\"Expected total:\", Decimal(total_paise) / 100, \"INR\")",
+ "runnable": true,
+ "output": "problems: []\n# Runbook: Nightly sales pull fail ho gaya\nOwner: finance-automation team\nTrigger: Alert: nightly_pull exit code != 0\n\n1. Last log dekho\n   - Run: `tail -n 50 logs/nightly.log`\n   - Expect: Error line milegi (timeout ya 401)\n2. Sirf fail hui date dobara chalao\n   - Run: `python pull.py --date 2026-12-01`\n   - Expect: rows_loaded > 0\n   - Rollback: `python pull.py --undo 2026-12-01`\nbad problems: ['missing section: owner', \"step 1: 'expect' khali hai\"]\nExpected total: 1300.49 INR",
+ "exercise": {
+  "task": "Ek function check_keys(output) likho jo True de sirf tab jab output valid JSON ho aur uske keys exactly 'item' aur 'total' hon, warna False.",
+  "hint": "json.loads ko try/except JSONDecodeError mein rakho, phir set(d) == {'item','total'} compare karo.",
+  "solution": "def lint_rollback(rb):\n    # Jis step me cmd \"delete\" ya \"load\" hai, uska rollback hona chahiye\n    out = []\n    for i, s in enumerate(rb[\"steps\"], 1):\n        if any(w in s[\"cmd\"] for w in (\"delete\", \"load\", \"pull\")) and not s.get(\"rollback\"):\n            out.append(f\"step {i}: rollback missing\")\n    return out\nrb = {\"steps\": [{\"cmd\": \"python pull.py\", \"rollback\": \"\"}, {\"cmd\": \"ls\", \"rollback\": \"\"}]}\nprint(lint_rollback(rb))"
+ },
+ "quiz": [
+  {
+   "q": "Golden set kya hota hai?",
+   "options": [
+    "Input aur expected answer ki chhoti list jisse model ko baar-baar test karte hain",
+    "Model ki training ka poora data",
+    "Ek paid API plan",
+    "Prompt ka backup copy"
+   ],
+   "answer": 0,
+   "why": "Golden set = (input, expected) examples jo har change ke baad dobara chalte hain."
+  },
+  {
+   "q": "Is lesson mein amount ke liye Decimal kyun use kiya?",
+   "options": [
+    "Kyunki float tez hai",
+    "Kyunki finance mein float rounding galtiyan de sakta hai",
+    "Kyunki JSON sirf Decimal support karta hai",
+    "Kyunki Decimal ko import nahi karna padta"
+   ],
+   "answer": 1,
+   "why": "Money mein exact value chahiye, float se rounding error aa sakta hai."
+  },
+  {
+   "q": "Score 50% aaya aur threshold 75% hai. Kya hoga?",
+   "options": [
+    "release OK",
+    "release BLOCKED",
+    "Code crash",
+    "Threshold apne aap 50% ho jayega"
+   ],
+   "answer": 1,
+   "why": "Score threshold se neeche hai, isliye output mein 'release BLOCKED' aata hai."
+  }
+ ],
+ "takeaway": "LLM output ko bhi test karo: chhota golden set, format + content check, aur score threshold."
+}

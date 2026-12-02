@@ -154,7 +154,7 @@
     if(e.altKey && !e.ctrlKey && !e.metaKey && e.code === "KeyF"){ e.preventDefault(); e.stopImmediatePropagation(); isOpen() ? close() : open(document.activeElement); return; }
     if(!isOpen()) return;
     if(e.key === "Escape"){ e.preventDefault(); e.stopImmediatePropagation(); close(); }
-    else if(e.altKey && /^Digit[1-5]$/.test(e.code)){ e.preventDefault(); e.stopImmediatePropagation(); }
+    else if(e.altKey && /^Digit[1-6]$/.test(e.code)){ e.preventDefault(); e.stopImmediatePropagation(); }
     else if(e.key === "Tab"){
       const f = [...panel.querySelectorAll(FOCUSABLE)].filter(n => n.offsetWidth || n.offsetHeight); if(!f.length) return;
       const first = f[0], last = f[f.length - 1], a = document.activeElement;

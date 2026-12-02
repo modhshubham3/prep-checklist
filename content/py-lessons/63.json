@@ -1,0 +1,58 @@
+{
+ "n": 63,
+ "week": 5,
+ "title": "git basics: commit, branch, log, diff",
+ "minutes": 25,
+ "why": "Job me 'script sirf ek bande pe depend karti hai' wali problem ka seedha ilaaj git hai. Har change ka history, kaun-sa version chal raha hai, aur galti hone par wapas jaana, sab git se milta hai. GitHub aur PR workflow bhi isi par khade hain.",
+ "explain": [
+  "Git ek version-control system hai, jaise code ka 'save history'. Har commit ek snapshot hai jisme message aur author hota hai. JS me tum npm/Next.js projects me git use kar chuke ho, to ye concepts wahi hain, Python me kuch alag nahi. Git language-independent hai.",
+  "Basic flow: file edit karo, `git add` se staging area me daalo, phir `git commit -m` se snapshot save karo. Staging isliye hai ki tum decide kar sako ki is commit me kaun-si files/changes jaayenge. `git diff` abhi ke unstaged changes dikhata hai (staged ke liye `git diff --staged`).",
+  "Branch ek alag line of work hai. `git switch -c feature/margin` naya branch banata hai aur us par le jaata hai. Main branch bina chhede rehta hai, jab tak tum merge na karo. Upar ke example me dekho: feature branch me function add hua, par main par jaake file me wo function nahi tha.",
+  "`git log --oneline --graph` history dikhata hai. Merge commit (`--no-ff`) graph me branch ka rasta saaf dikhata hai. Finance scripts me ye important hai: kisi number ke badalne par `git log` aur `git diff` batate hain kab, kisne, kya badla. Isse 'ek aadmi pe depend' wali problem kam hoti hai.",
+  "Example Python me subprocess se git chalata hai taaki hum output exact capture kar sakein, tum normally terminal me seedha `git ...` likhoge. Hum `-c user.name=... -c user.email=...` inline de rahe hain; asli machine par ek baar `git config --global user.name` / `user.email` set karna hota hai. Ye lesson local git hai, remote (GitHub push/pull) agle lessons me."
+ ],
+ "code": "import subprocess, tempfile, pathlib\n\n# Ek temp folder me chhota git repo banate hain (koi network nahi chahiye)\nrepo = pathlib.Path(tempfile.mkdtemp())\n\ndef git(*args):\n    # -c se identity inline set: global config pe depend nahi\n    cmd = [\"git\", \"-c\", \"user.name=Dev\", \"-c\", \"user.email=dev@example.com\", *args]\n    r = subprocess.run(cmd, cwd=repo, capture_output=True, text=True, check=True)\n    return r.stdout.strip()\n\ngit(\"init\", \"-q\", \"-b\", \"main\")\nscript = repo / \"profit.py\"\n\n# Commit 1: pehla version (paise integers me)\nscript.write_text(\"def profit(sales, cost):\\n    return sales - cost\\n\")\ngit(\"add\", \"profit.py\")\ngit(\"commit\", \"-q\", \"-m\", \"Add profit calculation\")\n\n# Branch: main ko chhedhe bina naya kaam\ngit(\"switch\", \"-q\", \"-c\", \"feature/margin\")\nscript.write_text(\"def profit(sales, cost):\\n    return sales - cost\\n\\n\"\n                  \"def margin_pct(sales, cost):\\n    return (sales - cost) * 100 // sales\\n\")\nprint(\"--- git diff (unstaged change) ---\")\nprint(git(\"diff\"))\ngit(\"add\", \"profit.py\")\ngit(\"commit\", \"-q\", \"-m\", \"Add margin_pct\")\n\n# Wapas main: naya function yahan nahi hai\ngit(\"switch\", \"-q\", \"main\")\nprint(\"--- main par file ---\")\nprint(script.read_text().strip())\n\n# Merge karke feature main me lao\ngit(\"merge\", \"-q\", \"--no-ff\", \"feature/margin\", \"-m\", \"Merge feature/margin\")\nprint(\"--- git log ---\")\nprint(git(\"log\", \"--oneline\", \"--graph\", \"--format=%s\"))\nprint(\"--- branches ---\")\nprint(git(\"branch\", \"--format=%(refname:short)\"))",
+ "runnable": true,
+ "output": "--- git diff (unstaged change) ---\ndiff --git a/profit.py b/profit.py\nindex 3a9336b..4c06fd9 100644\n--- a/profit.py\n+++ b/profit.py\n@@ -1,2 +1,5 @@\n def profit(sales, cost):\n     return sales - cost\n+\n+def margin_pct(sales, cost):\n+    return (sales - cost) * 100 // sales\n--- main par file ---\ndef profit(sales, cost):\n    return sales - cost\n--- git log ---\n*   Merge feature/margin\n|\\  \n| * Add margin_pct\n|/  \n* Add profit calculation\n--- branches ---\nfeature/margin\nmain",
+ "exercise": {
+  "task": "Ek naya temp repo banao, 'a.txt' me 'one' likh ke commit karo, phir branch 'fix/typo' banao, usme 'two' add karke commit karo. Fir print karo: (1) main se aage wale commits ke messages, (2) `git diff --stat main fix/typo`.",
+  "hint": "`git log main..fix/typo --format=%s` sirf wo commits dikhata hai jo fix/typo me hain par main me nahi. Helper function git(*args) wahi rakho jo lesson me tha.",
+  "solution": "import subprocess, tempfile, pathlib\nrepo = pathlib.Path(tempfile.mkdtemp())\ndef git(*a):\n    return subprocess.run([\"git\",\"-c\",\"user.name=Dev\",\"-c\",\"user.email=d@e.com\",*a],cwd=repo,capture_output=True,text=True,check=True).stdout.strip()\ngit(\"init\",\"-q\",\"-b\",\"main\")\n(repo/\"a.txt\").write_text(\"one\\n\")\ngit(\"add\",\"a.txt\"); git(\"commit\",\"-q\",\"-m\",\"first\")\ngit(\"switch\",\"-q\",\"-c\",\"fix/typo\")\n(repo/\"a.txt\").write_text(\"one\\ntwo\\n\")\ngit(\"add\",\"a.txt\"); git(\"commit\",\"-q\",\"-m\",\"second\")\nprint(git(\"log\",\"--oneline\",\"main..fix/typo\",\"--format=%s\"))\nprint(git(\"diff\",\"--stat\",\"main\",\"fix/typo\"))"
+ },
+ "quiz": [
+  {
+   "q": "`git add` ke baad aur `git commit` se pehle changes kahan hote hain?",
+   "options": [
+    "Staging area me",
+    "Remote GitHub par",
+    "Sirf branch ke naam me",
+    "Deleted ho jaate hain"
+   ],
+   "answer": 0,
+   "why": "add changes ko staging area me rakhta hai, commit unhe snapshot banata hai."
+  },
+  {
+   "q": "Feature branch me function add karke main par switch karne par file me kya dikhega?",
+   "options": [
+    "Naya function bhi dikhega",
+    "Purana version, naya function nahi",
+    "File delete ho jaayegi",
+    "Error aayega"
+   ],
+   "answer": 1,
+   "why": "Branch alag line hai; merge ke bina main ki file nahi badalti."
+  },
+  {
+   "q": "Abhi ke unstaged changes dekhne ke liye kaun-sa command?",
+   "options": [
+    "git log",
+    "git branch",
+    "git diff",
+    "git init"
+   ],
+   "answer": 2,
+   "why": "git diff working folder aur last staged/committed version ka fark dikhata hai."
+  }
+ ],
+ "takeaway": "Chhote commits, alag branch par kaam, aur log/diff se history padhna: yahi git ka core hai."
+}

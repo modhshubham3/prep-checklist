@@ -1,0 +1,58 @@
+{
+ "n": 53,
+ "week": 4,
+ "title": "Median, mean aur p90 durations",
+ "minutes": 20,
+ "why": "Employee performance matrix mein processing time sabse pehla metric hai. Agar sirf mean use kiya to ek slow task poore insaan ko bura dikha dega. Median aur p90 se fair aur sachchi tasveer milti hai.",
+ "explain": [
+  "Mean (average) = sab durations ka sum / count. JavaScript mein tum `arr.reduce((a,b)=>a+b,0)/arr.length` likhte ho; Python mein `statistics.mean(list)`. Problem: ek bada outlier mean ko bahut upar kheench leta hai.",
+  "Median = sorted list ka beech wala value (even count par dono beech walon ka average). Outlier ka asar nahi padta, isliye 'typical' task time batane ke liye median better hai. Python mein `statistics.median(list)`.",
+  "p90 (90th percentile) = woh value jisse 90% tasks tez ya barabar the. Matlab 'bure din ka' time. Ops teams SLA ke liye p90 ya p95 dekhti hain. Yahan hum nearest-rank method use kar rahe hain: sorted list mein `ceil(0.9*n)`-th item. Alag libraries (jaise pandas ya numpy) interpolation se thoda alag p90 de sakti hain, isliye team mein ek method fix karo aur document karo.",
+  "Example mein 10 tasks hain, 9 lagbhag 120-150 second ke, ek 3600 second ka. Mean 481 aa gaya, jo kisi task jaisa nahi lagta, lekin median 136.5 hai jo sahi picture deta hai. Isliye report mein mean, median aur p90 teeno saath dikhao.",
+  "Finance data mein time ko integer seconds mein rakho (float nahi). Paisa ho to Decimal ya paise integer; durations ke liye integer seconds simple aur exact hain."
+ ],
+ "code": "import statistics\nimport math\n\n# Processing time (seconds) per task for one employee.\n# Ek task bahut slow tha (outlier): 3600s\ndurations = [120, 135, 150, 140, 125, 130, 145, 138, 128, 3600]\n\ndef p90(values):\n    \"\"\"Nearest-rank p90: sorted list ka ceil(0.9*n)-th item.\"\"\"\n    s = sorted(values)\n    rank = math.ceil(0.9 * len(s))   # 1-based rank\n    return s[rank - 1]\n\nmean = statistics.mean(durations)      # outlier se kheench jata hai\nmedian = statistics.median(durations)  # middle value, outlier-proof\nprint(\"count :\", len(durations))\nprint(\"mean  :\", round(mean, 1))\nprint(\"median:\", median)\nprint(\"p90   :\", p90(durations))\nprint(\"max   :\", max(durations))\n\n# Outlier hata ke dekho\nclean = [d for d in durations if d != 3600]\nprint(\"mean without outlier:\", round(statistics.mean(clean), 1))\nprint(\"p90 without outlier :\", p90(clean))\n",
+ "runnable": true,
+ "output": "count : 10\nmean  : 481.1\nmedian: 136.5\np90   : 150\nmax   : 3600\nmean without outlier: 134.6\np90 without outlier : 150",
+ "exercise": {
+  "task": "Ek function summarize(durations) likho jo dict return kare {'median': ..., 'p90': ...}. p90 nearest-rank method se nikalo. [10,20,...,100] par median 55.0 aur p90 90 aana chahiye.",
+  "hint": "Pehle sorted() karo. p90 ke liye index = math.ceil(0.9*len(s)) - 1 (Python index 0 se shuru hota hai).",
+  "solution": "import math\nfrom statistics import median\n\ndef summarize(durations):\n    s = sorted(durations)\n    p90 = s[math.ceil(0.9 * len(s)) - 1]\n    return {\"median\": median(s), \"p90\": p90}\n\nprint(summarize([10, 20, 30, 40, 50, 60, 70, 80, 90, 100]))\nprint(summarize([5, 7, 9]))\n"
+ },
+ "quiz": [
+  {
+   "q": "Ek bahut bada outlier task hai. Kaun sa metric sabse zyada hilega?",
+   "options": [
+    "Median",
+    "Mean",
+    "Dono barabar",
+    "Koi nahi"
+   ],
+   "answer": 1,
+   "why": "Mean sab values ka sum use karta hai, isliye outlier use kheench leta hai; median beech ka value hai."
+  },
+  {
+   "q": "p90 ka matlab kya hai?",
+   "options": [
+    "90% tasks isse tez ya barabar the",
+    "Sabse slow 90 tasks",
+    "Mean ka 90%",
+    "Max ka 90%"
+   ],
+   "answer": 0,
+   "why": "p90 woh value hai jiske neeche ya barabar 90% data aata hai."
+  },
+  {
+   "q": "Nearest-rank method mein 10 values par p90 kaun sa sorted item hai?",
+   "options": [
+    "8th",
+    "9th",
+    "10th",
+    "1st"
+   ],
+   "answer": 1,
+   "why": "ceil(0.9*10)=9, yaani sorted list ka 9th item."
+  }
+ ],
+ "takeaway": "Mean akela mat dikhao: median typical time batata hai aur p90 bure din ka time."
+}

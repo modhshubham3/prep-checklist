@@ -10,6 +10,23 @@ After editing run `node tools/check-lab.js` — it runs every reference solution
 frames, predict answers and scenario fields. Progress is stored in `localStorage` (`prep-platform-v1`; no cross-device
 sync yet). `api/tutor.js` gives optional AI hints (same keys as the judge) and never returns the solution.
 
+## Python Academy (tab "Python", `#/py`, Alt+6)
+
+A 100-lesson Python path (7 weeks: core, APIs, pandas, logging/metrics/pytest, Git/Docker, LLM, job-ready) with
+runnable code, an exercise and a 3-question quiz per lesson, plus a joining checklist and a study-hours log.
+Lessons live in `content/py-lessons/NN.json`; the page `py/academy.html` is built from them and
+`py/academy-template.html`:
+
+```
+node tools/build-py.js
+```
+
+The build validates every lesson (keys, 3 quiz questions with 4 options, answer 0-3) and fails on a bad one;
+commit the JSON and the built page. The tab shows the page in an iframe (`js/py.js`), so it keeps its own progress
+(`localStorage` key `python-academy-v1`, not synced across devices; use its Export backup). The "Run" button loads
+Pyodide from the jsDelivr CDN on first use, so it needs internet; lessons marked "sirf padho" are not runnable there
+(Docker, GitHub Actions, real LLM or SSH snippets).
+
 # Interview prep checklist
 
 C#, ASP.NET Core, Angular and PostgreSQL topics with a three-state checklist

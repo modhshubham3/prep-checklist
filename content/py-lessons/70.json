@@ -1,0 +1,58 @@
+{
+ "n": 70,
+ "week": 5,
+ "title": "CLIs with argparse",
+ "minutes": 25,
+ "why": "Job mein script 'ek bande pe depend' nahi honi chahiye. Agar script ko command line se arguments (store, year, dry-run) mil jaayein, toh koi bhi teammate bina code badle usse chala sakta hai. Cron, Docker aur GitHub Actions sab isi tarah scripts ko call karte hain.",
+ "explain": [
+  "JavaScript mein tum process.argv padhte ho ya commander/yargs use karte ho. Python mein built-in module argparse yehi kaam karta hai, koi install nahi chahiye. Tum arguments declare karte ho, aur argparse parsing, type conversion, --help aur error messages khud handle karta hai.",
+  "Do tarah ke arguments hote hain. Positional (jaise store) required hota hai aur uska naam nahi likhte. Optional (jaise --year) dash se shuru hota hai, aur default ya required=True de sakte ho. Flag ke liye action='store_true' use karo: flag diya toh True, nahi diya toh False (--dry-run jaisa).",
+  "type= se argument ko convert karte ho: type=int, type=Decimal. Finance mein float kabhi nahi, isliye type=Decimal. Dhyan rakho: bad input par int() ValueError deta hai jise argparse pakad ke clean error + exit code 2 deta hai. Lekin Decimal('abc') decimal.InvalidOperation raise karta hai, aur argparse sirf TypeError/ValueError/ArgumentTypeError pakadta hai, toh wo error traceback ke saath nikal sakta hai (maine isse alag se test nahi kiya, toh apni script mein check kar lena).",
+  "parse_args(argv) mein list pass kar sakte ho. Isse testing aasan ho jaati hai: pytest mein main(['S101', '--revenue', '10', '--cost', '5']) call karo, terminal ki zaroorat nahi. argv=None ho toh sys.argv[1:] padha jaata hai. Galat input par argparse SystemExit raise karta hai (JS ke process.exit(2) jaisa).",
+  "Pattern yaad rakho: build_parser() aur main(argv=None) alag functions, aur file ke end mein if __name__ == '__main__': block (JS ke require.main === module jaisa). Is tarah wahi script Docker CMD ya cron se chal sakti hai: python profit.py S101 --revenue 1000 --cost 800."
+ ],
+ "code": "import argparse\nfrom decimal import Decimal\n\ndef build_parser():\n    p = argparse.ArgumentParser(prog=\"profit\", description=\"Store profit report\")\n    p.add_argument(\"store\", help=\"store id, e.g. S101\")          # positional (required)\n    p.add_argument(\"--year\", type=int, default=2026)             # option with default\n    p.add_argument(\"--revenue\", type=Decimal, required=True)     # Decimal, not float\n    p.add_argument(\"--cost\", type=Decimal, required=True)\n    p.add_argument(\"--dry-run\", action=\"store_true\")             # flag: True if present\n    return p\n\ndef main(argv=None):\n    args = build_parser().parse_args(argv)   # argv=None -> reads sys.argv[1:]\n    profit = args.revenue - args.cost\n    margin = (profit / args.revenue * 100).quantize(Decimal(\"0.01\"))\n    mode = \"DRY-RUN\" if args.dry_run else \"LIVE\"\n    print(f\"[{mode}] {args.store} {args.year}: profit={profit} margin={margin}%\")\n    return 0\n\nif __name__ == \"__main__\":\n    # Real terminal: python profit.py S101 --revenue 1000 --cost 800\n    # Here we pass a list so it runs without a terminal:\n    main([\"S101\", \"--year\", \"2025\", \"--revenue\", \"125000.50\", \"--cost\", \"98000.25\", \"--dry-run\"])\n    try:\n        main([\"S101\", \"--year\", \"abc\", \"--revenue\", \"1\", \"--cost\", \"1\"])\n    except SystemExit as e:   # argparse exits on bad input, like process.exit(2)\n        print(\"exit code:\", e.code)\n",
+ "runnable": true,
+ "output": "[DRY-RUN] S101 2025: profit=27000.25 margin=21.60%\nexit code: 2",
+ "exercise": {
+  "task": "Ek parser banao jisme --start aur --end (dono int, required) aur --verbose flag ho. Years ki list range(start, end+1) se banao, verbose ho toh 'fetching [...]' print karo, aur aakhir mein years ki ginti print karo. Test ke liye parse_args mein list pass karo.",
+  "hint": "add_argument('--start', type=int, required=True); flag ke liye action='store_true'; range ka end exclusive hota hai, isliye end+1.",
+  "solution": "import argparse\np = argparse.ArgumentParser()\np.add_argument(\"--start\", type=int, required=True)\np.add_argument(\"--end\", type=int, required=True)\np.add_argument(\"--verbose\", action=\"store_true\")\na = p.parse_args([\"--start\", \"2019\", \"--end\", \"2022\", \"--verbose\"])\nyears = list(range(a.start, a.end + 1))\nif a.verbose:\n    print(\"fetching\", years)\nprint(len(years))\n"
+ },
+ "quiz": [
+  {
+   "q": "argparse mein --dry-run jaisa on/off flag banane ke liye kya use karte hain?",
+   "options": [
+    "type=bool",
+    "action='store_true'",
+    "required=True",
+    "default=Decimal"
+   ],
+   "answer": 1,
+   "why": "store_true flag diya toh True, nahi diya toh False deta hai."
+  },
+  {
+   "q": "Script ko bina terminal ke (jaise pytest se) test karne ke liye kya karte hain?",
+   "options": [
+    "parse_args(argv) mein list pass karte hain",
+    "sys.exit() call karte hain",
+    "input() use karte hain",
+    "Docker chalate hain"
+   ],
+   "answer": 0,
+   "why": "parse_args(['S101','--revenue','10']) jaisi list se terminal ki zaroorat nahi padti."
+  },
+  {
+   "q": "Finance amount ke liye --revenue argument ka type kya rakha gaya?",
+   "options": [
+    "float",
+    "int",
+    "Decimal",
+    "str ke baad round()"
+   ],
+   "answer": 2,
+   "why": "Paise ka hisaab float se galat ho sakta hai, isliye type=Decimal use kiya."
+  }
+ ],
+ "takeaway": "argparse se script ko ek proper CLI banao: build_parser + main(argv) + __main__ guard, taaki koi bhi bina code padhe chala sake."
+}

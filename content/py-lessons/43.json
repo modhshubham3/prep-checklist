@@ -1,0 +1,58 @@
+{
+ "n": 43,
+ "week": 3,
+ "title": "Profit math: revenue, COGS, gross margin %",
+ "minutes": 25,
+ "why": "Tumhara main kaam 7 saal ke grocery records se profitability nikalna hai. Revenue, COGS aur gross margin ka formula galat hua toh poori report galat. Paise mein integer + Decimal use karoge toh finance team ka bharosa banega.",
+ "explain": [
+  "Revenue = qty x selling price. COGS (Cost of Goods Sold) = qty x cost price, yaani jo maal kharidne mein laga. Gross profit = revenue - COGS. Gross margin % = gross profit / revenue x 100. Dhyan rahe, denominator revenue hai, COGS nahi (COGS se divide karo toh woh markup % hota hai, margin nahi).",
+  "Money ke liye float mat use karo. JS mein 0.1 + 0.2 = 0.30000000000000004 hota hai, Python float mein bhi same. Isliye amounts integer paise mein rakho (Rs 280.00 = 28000) aur percentage ke liye Decimal use karo. Python ka int arbitrary size ka hota hai, JS Number ki tarah 2^53 ki limit nahi.",
+  "Decimal ka quantize() rounding control deta hai, jaise ROUND_HALF_UP. Python ka built-in round() 'banker's rounding' karta hai (round-half-even), jo finance reports mein surprise de sakta hai. Isliye rounding rule explicitly likho.",
+  "Edge cases: revenue 0 ho toh margin ka division by zero hoga. JS mein Infinity/NaN milta, Python mein ZeroDivisionError aata hai (Decimal mein bhi error). Isliye guard lagao aur None return karo. Returns/discount ho toh net revenue use karo, gross nahi, aur team se confirm karo ki company ki definition kya hai.",
+  "Total margin hamesha totals se nikalo (total gross / total revenue), individual margins ka average mat lo. Upar ke example mein 12.50% aur 9.09% ka simple average 10.80% banta, par asli total margin 10.66% hai, kyunki milk ka volume zyada hai."
+ ],
+ "code": "import pandas as pd\n\n# Paise (integer) mein profit: 1 rupee = 100 paise\ndf = pd.DataFrame({\n    \"product\": [\"Atta\", \"Rice\", \"Oil\", \"Sugar\", \"Tea\", \"Salt\", \"Soap\", \"Milk\"],\n    \"profit_paise\": [120000, 450000, 450000, 80000, 300000, 15000, 300000, 90000],\n})\n\n# Total profit per product, phir sort (JS: arr.sort((a,b)=>b-a))\ntop = df.sort_values(\"profit_paise\", ascending=False)\n\n# Top 3 aur bottom 3\nprint(top.head(3).to_string(index=False))\nprint(df.nsmallest(3, \"profit_paise\").to_string(index=False))\n\n# Rank: method=\"min\" -> tie wale ko same rank (1,2,2,4 style)\ndf[\"rank\"] = df[\"profit_paise\"].rank(method=\"min\", ascending=False).astype(int)\nprint(df.sort_values([\"rank\", \"product\"]).to_string(index=False))\n\n# Stable tie-break: pehle profit desc, phir naam asc\nstable = df.sort_values([\"profit_paise\", \"product\"], ascending=[False, True])\nprint(stable[\"product\"].head(4).tolist())\n\n# Share of total (integer math, basis points = 1/100 of a percent)\ntotal = df[\"profit_paise\"].sum()\ndf[\"share_bp\"] = df[\"profit_paise\"] * 10000 // total\nprint(df.nlargest(2, \"profit_paise\")[[\"product\", \"share_bp\"]].to_string(index=False))",
+ "runnable": true,
+ "output": "product  profit_paise\n   Rice        450000\n    Oil        450000\n   Soap        300000\nproduct  profit_paise\n   Salt         15000\n  Sugar         80000\n   Milk         90000\nproduct  profit_paise  rank\n    Oil        450000     1\n   Rice        450000     1\n   Soap        300000     3\n    Tea        300000     3\n   Atta        120000     5\n   Milk         90000     6\n  Sugar         80000     7\n   Salt         15000     8\n['Oil', 'Rice', 'Soap', 'Tea']\nproduct  share_bp\n   Rice      2493\n    Oil      2493",
+ "exercise": {
+  "task": "margin_pct(net_revenue, cogs) likho jo returns minus karke net revenue pe margin % (2 decimals, Decimal) de, aur revenue 0 ho toh None. Test: revenue 50000 paise, returns 10000, cogs 40000.",
+  "hint": "net = revenue - returns; Decimal(net - cogs) * 100 / Decimal(net); quantize(Decimal('0.01')); pehle net == 0 check karo.",
+  "solution": "from decimal import Decimal\ndef margin_pct(revenue, cogs):\n    if revenue == 0:\n        return None\n    return (Decimal(revenue - cogs) * 100 / Decimal(revenue)).quantize(Decimal(\"0.01\"))\n# Rs 500 revenue, Rs 400 COGS, plus Rs 100 returns -> net revenue\nrevenue, returns, cogs = 50000, 10000, 40000\nprint(margin_pct(revenue - returns, cogs))\nprint(margin_pct(0, 0))"
+ },
+ "quiz": [
+  {
+   "q": "Gross margin % ka sahi formula kaunsa hai?",
+   "options": [
+    "(revenue - COGS) / COGS x 100",
+    "(revenue - COGS) / revenue x 100",
+    "COGS / revenue x 100",
+    "revenue / COGS x 100"
+   ],
+   "answer": 1,
+   "why": "Margin hamesha revenue pe nikalta hai; COGS pe nikalo toh markup hota hai."
+  },
+  {
+   "q": "Finance amounts ke liye float kyun avoid karte hain?",
+   "options": [
+    "Float slow hota hai",
+    "Float negative nahi ho sakta",
+    "Binary rounding errors aate hain (0.1+0.2 exact nahi)",
+    "Float JSON mein save nahi hota"
+   ],
+   "answer": 2,
+   "why": "Float decimal fractions exact store nahi karta, isliye integer paise ya Decimal use karo."
+  },
+  {
+   "q": "Do products ke margin % ka simple average vs total margin kyun alag aata hai?",
+   "options": [
+    "Python bug hai",
+    "Revenue weights alag hote hain, isliye totals se nikalo",
+    "COGS add nahi hota",
+    "Decimal approximate hota hai"
+   ],
+   "answer": 1,
+   "why": "Zyada revenue wale product ka margin total pe zyada asar daalta hai (10.80% vs 10.66%)."
+  }
+ ],
+ "takeaway": "Paise mein integer, Decimal se margin, revenue-zero guard, aur total margin totals se nikalo."
+}

@@ -1,0 +1,59 @@
+{
+ "n": 7,
+ "week": 1,
+ "title": "Control flow: if, for, while, enumerate, zip, range",
+ "minutes": 25,
+ "why": "Job mein 7 saal ke records par loop chalana hai, har employee ka processing time check karna hai aur API retry karni hai. Ye sab if/for/while se hota hai, to ye basics pakke karne zaroori hain.",
+ "explain": [
+  "Python mein curly braces {} nahi hote. Block indentation (4 spaces) se bante hain, aur line ke end mein colon (:) lagta hai. JS mein `if (x) { ... }` hota hai, Python mein `if x:` aur neeche indented code.",
+  "if/elif/else JS ke if/else if/else jaisa hai. Conditions ke around brackets zaroori nahi, aur && / || ki jagah `and` / `or` / `not` likhte hain.",
+  "`for x in items:` seedha elements deta hai (JS ke for...of jaisa), index nahi. Index chahiye to `enumerate(items, start=1)` use karo. Do lists saath chalani hon to `zip(a, b)`; agar lengths alag hon to chhoti list par ruk jata hai.",
+  "`range(n)` 0 se n-1 tak deta hai, end exclusive. `range(start, stop, step)` bhi chalta hai. Ye lazy hota hai, isliye list chahiye to `list(range(3))` likho.",
+  "`while` tab tak chalta hai jab tak condition True ho. `break` loop rok deta hai aur `continue` agla round shuru karta hai. Retry logic ke liye `while True` + `break` common pattern hai.",
+  "Python ka ek khaas feature: loop ke saath `else`. Ye tab chalta hai jab loop bina `break` ke khatam hua. Isse 'koi outlier nahi mila' jaisi checks saaf likhi jati hain. Paisa hamesha integer paise mein rakha hai (divmod se rupees/paise), float nahi."
+ ],
+ "code": "# Employee records: (name, processing time in minutes, amount in paise)\nrecords = [\n    (\"Asha\", 12, 125050),\n    (\"Ravi\", 45, 99900),\n    (\"Asha\", 8, 50000),\n    (\"Meena\", 30, 250075),\n]\n\n# for + enumerate: index bhi chahiye to (JS: forEach((r, i) => ...))\nfor i, (name, mins, paise) in enumerate(records, start=1):\n    # if / elif / else (JS ke else if jaisa)\n    if mins <= 15:\n        speed = \"fast\"\n    elif mins <= 35:\n        speed = \"ok\"\n    else:\n        speed = \"slow\"\n    rupees, p = divmod(paise, 100)  # integer paise, no float\n    print(f\"{i}. {name}: {mins} min ({speed}), Rs {rupees}.{p:02d}\")\n\n# zip: do lists ko saath chalana\nnames = [\"Asha\", \"Ravi\"]\ntargets = [10, 40]\nfor n, t in zip(names, targets):\n    print(n, \"target\", t)\n\n# range: 0 se n-1 tak (end exclusive)\nprint(list(range(3)), list(range(2, 10, 3)))\n\n# while + break: retry loop (jaise API retry)\nattempt = 0\nwhile True:\n    attempt += 1\n    ok = attempt >= 3  # fake API: 3rd try pe success\n    if ok:\n        print(\"success on attempt\", attempt)\n        break\n    print(\"retry\", attempt)\n\n# for-else: else tab chalta hai jab break NAHI hua\nfor name, mins, _ in records:\n    if mins > 60:\n        print(\"outlier:\", name)\n        break\nelse:\n    print(\"no outlier found\")\n",
+ "runnable": true,
+ "output": "1. Asha: 12 min (fast), Rs 1250.50\n2. Ravi: 45 min (slow), Rs 999.00\n3. Asha: 8 min (fast), Rs 500.00\n4. Meena: 30 min (ok), Rs 2500.75\nAsha target 10\nRavi target 40\n[0, 1, 2] [2, 5, 8]\nretry 1\nretry 2\nsuccess on attempt 3\nno outlier found",
+ "exercise": {
+  "task": "records list mein se un logon ke naam ek list mein collect karo jinka processing time 35 minute se zyada hai, aur list print karo. Phir range ka use karke 1 se 3 tak numbers print karo.",
+  "hint": "Khali list banao, for loop mein tuple unpack karo (name, mins), if mins > 35 par append karo. range(1, 4) 1,2,3 deta hai.",
+  "solution": "records = [(\"Asha\", 12), (\"Ravi\", 45), (\"Asha\", 8), (\"Meena\", 30)]\nslow = []\nfor name, mins in records:\n    if mins > 35:\n        slow.append(name)\nprint(slow)\nfor i in range(1, 4):\n    print(i)\n"
+ },
+ "quiz": [
+  {
+   "q": "Python mein code block kaise banta hai?",
+   "options": [
+    "Curly braces {} se",
+    "Indentation aur colon (:) se",
+    "begin/end keywords se",
+    "Semicolon se"
+   ],
+   "answer": 1,
+   "why": "Python mein block indentation se banta hai aur header line colon par khatam hoti hai."
+  },
+  {
+   "q": "range(2, 10, 3) kya deta hai?",
+   "options": [
+    "[2, 5, 8]",
+    "[2, 5, 8, 10]",
+    "[3, 6, 9]",
+    "[2, 3, 4]"
+   ],
+   "answer": 0,
+   "why": "Start 2, step 3, aur 10 exclusive hai, to 2, 5, 8."
+  },
+  {
+   "q": "for-else mein else block kab chalta hai?",
+   "options": [
+    "Jab loop mein break hua",
+    "Jab loop kabhi nahi chala",
+    "Jab loop bina break ke khatam hua",
+    "Hamesha"
+   ],
+   "answer": 2,
+   "why": "Loop ka else tab chalta hai jab break nahi hua, jaise 'no outlier found'."
+  }
+ ],
+ "takeaway": "Python mein indentation hi braces hai; for + enumerate/zip/range se loop karo, aur while True + break se retry likho."
+}

@@ -1,0 +1,59 @@
+{
+ "n": 59,
+ "week": 4,
+ "title": "pytest parametrize",
+ "minutes": 20,
+ "why": "Tumhare finance script me profitability aur employee matrix ke formulas ke bahut saare edge cases honge (loss, zero revenue, same-day processing). Parametrize se ek test function me sab cases cover ho jaate hain, aur 'script ek bande par depend karti hai' wali problem kam hoti hai kyunki tests behavior document karte hain.",
+ "explain": [
+  "JavaScript me tum Jest ka test.each([...]) use karte ho na? Python pytest me uska equivalent hai @pytest.mark.parametrize. Ek test function likho, aur uske upar inputs ki list do. Pytest har row ke liye alag test banata hai aur alag pass/fail dikhata hai.",
+  "Syntax: pehla argument argument-names ki comma-separated string hai (\"revenue, cost, expected\"), doosra argument rows ki list. Function ke parameters ke naam exactly wahi hone chahiye jo string me diye hain.",
+  "ids=[...] optional hai. Iske bina pytest naam khud banata hai (jaise test_margin[10000-8000-expected0]). Readable ids dene se failure report me turant samajh aata hai kaun sa case toot gaya.",
+  "Exception wale cases ke liye pytest.raises(ValueError) use karo. Wo bhi parametrize ke saath chal sakta hai, jaise zero revenue ya end date start se pehle wale cases.",
+  "Finance me float mat use karo. Example me paise integer me hain aur result Decimal me, isliye == comparison exact hai. Agar kabhi approx compare chahiye ho to pytest.approx hai, par money ke liye Decimal/paise hi better hain.",
+  "Ek baat dhyan me rakho: bahut zyada rows se test slow nahi hote, par har row ek alag test count hota hai. Rows ko meaningful rakho: normal case, boundary case (0, barabar), aur error case."
+ ],
+ "code": "from decimal import Decimal\nimport pytest\n\n# Ek simple profit function (paise me, integer)\ndef margin_percent(revenue_paise, cost_paise):\n    if revenue_paise == 0:\n        raise ValueError(\"revenue zero\")\n    return Decimal(revenue_paise - cost_paise) * 100 / Decimal(revenue_paise)\n\n# JS ke test.each([...]) jaisa: ek test, kai cases\n@pytest.mark.parametrize(\n    \"revenue, cost, expected\",\n    [\n        (10000, 8000, Decimal(\"20\")),\n        (20000, 15000, Decimal(\"25\")),\n        (5000, 6000, Decimal(\"-20\")),\n    ],\n    ids=[\"profit\", \"bigger-profit\", \"loss\"],\n)\ndef test_margin(revenue, cost, expected):\n    assert margin_percent(revenue, cost) == expected\n\n@pytest.mark.parametrize(\"revenue\", [0])\ndef test_zero_revenue(revenue):\n    with pytest.raises(ValueError):\n        margin_percent(revenue, 100)\n\n# Chalao: pytest -v test_margin.py\n# Output me 4 PASSED aate hain: test_margin[profit], [bigger-profit], [loss], test_zero_revenue[0]\n",
+ "runnable": false,
+ "output": "",
+ "exercise": {
+  "task": "Ek function processing_days(start_day, end_day) likho jo end_day - start_day return kare, aur agar end_day < start_day ho to ValueError raise kare. Phir parametrize se 3 normal cases aur 2 error cases ka test likho.",
+  "hint": "Do alag test functions banao: ek value check ke liye, ek pytest.raises ke liye, dono par @pytest.mark.parametrize lagao.",
+  "solution": "from decimal import Decimal\nimport pytest\n\ndef processing_days(start_day, end_day):\n    if end_day < start_day:\n        raise ValueError(\"end before start\")\n    return end_day - start_day\n\n@pytest.mark.parametrize(\"s,e,exp\", [(1, 3, 2), (5, 5, 0), (10, 17, 7)])\ndef test_days(s, e, exp):\n    assert processing_days(s, e) == exp\n\n@pytest.mark.parametrize(\"s,e\", [(5, 4), (10, 1)])\ndef test_bad(s, e):\n    with pytest.raises(ValueError):\n        processing_days(s, e)\n"
+ },
+ "quiz": [
+  {
+   "q": "Jest ke test.each ka pytest me closest equivalent kya hai?",
+   "options": [
+    "@pytest.fixture",
+    "@pytest.mark.parametrize",
+    "pytest.raises",
+    "@pytest.skip"
+   ],
+   "answer": 1,
+   "why": "parametrize ek test function ko kai input rows ke saath chalata hai."
+  },
+  {
+   "q": "parametrize me ids=[...] ka kya fayda hai?",
+   "options": [
+    "Tests tez chalte hain",
+    "Failure report me har case ka readable naam dikhta hai",
+    "Rows ka order randomize hota hai",
+    "Exceptions apne aap pass ho jaate hain"
+   ],
+   "answer": 1,
+   "why": "ids test ke naam me bracket me dikhte hain, jaise test_margin[loss]."
+  },
+  {
+   "q": "Is lesson ke example me 4 test PASSED kyun aaye jabki function 2 hain?",
+   "options": [
+    "Pytest har function ko do baar chalata hai",
+    "Teen rows wala test_margin 3 tests bana, aur test_zero_revenue 1",
+    "ids ki wajah se extra test bante hain",
+    "Decimal ki wajah se"
+   ],
+   "answer": 1,
+   "why": "Har parametrize row ek alag test hota hai: 3 + 1 = 4."
+  }
+ ],
+ "takeaway": "Ek test function + parametrize ki rows = kam code me zyada edge cases cover."
+}

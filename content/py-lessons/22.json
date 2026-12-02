@@ -1,0 +1,59 @@
+{
+ "n": 22,
+ "week": 2,
+ "title": "Client/Session reuse and base URLs",
+ "minutes": 25,
+ "why": "Tumhara job 7 saal ka grocery data API se kheenchna hai, yaani hazaaron requests. Har request pe naya connection aur header dobara likhna slow aur messy hota hai. Ek reusable client class se code clean rehta hai aur 'script ek bande pe depend karti hai' wali problem kam hoti hai.",
+ "explain": [
+  "JS mein tum axios.create({ baseURL, headers }) ya ek fetch wrapper banate ho. Python mein requests.Session() wahi kaam karta hai: ek baar headers (Authorization, etc.) set karo, phir har call pe automatically lagte hain.",
+  "Session ka doosra fayda connection reuse hai. requests.get() har baar naya connection kholta hai; Session purana TCP/TLS connection (keep-alive) reuse karta hai, to hazaaron calls pe time bachta hai. Exact speedup server aur network pe depend karta hai, isliye number guess mat karo, measure karo.",
+  "Base URL ke liye requests mein axios jaisa built-in baseURL option nahi hai (as far as I know; docs check kar lena). To apni chhoti class likho jo base_url + path jodti hai. rstrip('/') aur lstrip('/') se double slash ya missing slash ka bug nahi aata.",
+  "Query params ko URL mein f-string se mat jodo; params=dict do, requests encoding khud karta hai (JS ke URLSearchParams jaisa). Timeout bhi ek jagah (self.timeout) rakho taaki koi call bina timeout ke na reh jaye.",
+  "Session ko close karna na bhoolo: session.close() ya with requests.Session() as s: block. Ye JS ke try/finally jaisa hai. Aur secrets (token) client ko argument se do, hard-code mat karo; env var wali lesson yaad rakho.",
+  "Is example mein ek chhota local fake server thread mein chalta hai, isliye internet ya real API key ki zaroorat nahi."
+ ],
+ "code": "import random\nimport time\nfrom decimal import Decimal\n\nclass TransientError(Exception):\n    \"\"\"Temporary failure (HTTP 429/502/503, timeout). Safe to retry.\"\"\"\n\ndef backoff_delay(attempt, base=0.5, cap=30.0, rng=random.random):\n    # \"Full jitter\": random number between 0 and min(cap, base * 2**attempt)\n    return rng() * min(cap, base * (2 ** attempt))\n\ndef retry(fn, max_attempts=5, sleep=time.sleep, rng=random.random):\n    for attempt in range(max_attempts):\n        try:\n            return fn()\n        except TransientError as e:\n            if attempt == max_attempts - 1:\n                raise  # last attempt: give up, let caller see the error\n            delay = backoff_delay(attempt, rng=rng)\n            print(f\"attempt {attempt + 1} failed ({e}); sleeping {delay:.2f}s\")\n            sleep(delay)\n\n# Fake API: fails twice, then returns a finance record (paise = integer)\ncalls = {\"n\": 0}\ndef fake_fetch_invoice():\n    calls[\"n\"] += 1\n    if calls[\"n\"] <= 2:\n        raise TransientError(\"503 Service Unavailable\")\n    return {\"invoice\": \"INV-1\", \"amount_paise\": 125050}\n\nslept = []\nrandom.seed(42)\nresult = retry(fake_fetch_invoice, sleep=slept.append)\nprint(\"result:\", result, \"| total calls:\", calls[\"n\"])\nprint(\"amount Rs:\", Decimal(result[\"amount_paise\"]) / 100)\n\n# Ceiling grows 0.5, 1, 2, 4 ... and is capped at 30 (rng=1 gives the max)\nprint(\"ceilings:\", [backoff_delay(a, rng=lambda: 1.0) for a in range(8)])\n\n# Always-failing call: after max_attempts the error is re-raised\ntry:\n    retry(lambda: (_ for _ in ()).throw(TransientError(\"429\")), max_attempts=3, sleep=lambda s: None)\nexcept TransientError as e:\n    print(\"gave up:\", e)\n",
+ "runnable": true,
+ "output": "{'store': 'str', 'status': 'str', 'amount_paise': 'int64'}\n{'store': 'category', 'status': 'category', 'amount_paise': 'int16'}\nbefore bytes: 1167632\nafter bytes: 40514\nsaved %: 97\n['PAID', 'PENDING', 'REFUND']",
+ "exercise": {
+  "task": "build_url(base, path) function likho jo base aur path ke beech hamesha exactly ek '/' rakhe, chahe base ke end mein '/' ho ya path ke start mein. 'https://api.example.com/v1/' + '/stores' ka result 'https://api.example.com/v1/stores' hona chahiye.",
+  "hint": "base.rstrip('/') aur path.lstrip('/') use karo, beech mein '/' jodo.",
+  "solution": "def build_url(base, path):\n    return base.rstrip(\"/\") + \"/\" + path.lstrip(\"/\")\n\nprint(build_url(\"https://api.example.com/v1/\", \"/stores\"))\nprint(build_url(\"https://api.example.com/v1\", \"stores\"))\nassert build_url(\"http://a/v1/\", \"/x\") == build_url(\"http://a/v1\", \"x\") == \"http://a/v1/x\"\n"
+ },
+ "quiz": [
+  {
+   "q": "requests.Session() ka ek bada fayda kya hai?",
+   "options": [
+    "Response automatically cache ho jata hai",
+    "Headers ek baar set hote hain aur connection reuse hota hai",
+    "Timeout kabhi nahi lagta",
+    "JSON parse karne ki zaroorat khatam"
+   ],
+   "answer": 1,
+   "why": "Session shared headers rakhta hai aur keep-alive connection reuse karta hai."
+  },
+  {
+   "q": "Base URL aur path jodte waqt rstrip('/') / lstrip('/') kyun?",
+   "options": [
+    "Speed badhane ke liye",
+    "Auth header lagane ke liye",
+    "Double ya missing slash bug rokne ke liye",
+    "Timeout set karne ke liye"
+   ],
+   "answer": 2,
+   "why": "Isse base ke end ya path ke start ka slash URL ko tootne nahi deta."
+  },
+  {
+   "q": "Session ko sahi tarah band karne ka tareeka kaun sa hai?",
+   "options": [
+    "with requests.Session() as s: block ya s.close()",
+    "del s likhna kaafi hai",
+    "Server band karna",
+    "Python restart karna"
+   ],
+   "answer": 0,
+   "why": "with block ya close() connections release karta hai, JS ke finally jaisa."
+  }
+ ],
+ "takeaway": "Ek Session + ek chhoti client class: headers, base URL aur timeout ek jagah, aur hamesha close karo."
+}
