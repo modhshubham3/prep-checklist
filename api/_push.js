@@ -23,7 +23,7 @@ function init() {
 async function sendPush(msg, only) {
   if (!configured()) return { sent: 0, failed: 0, removed: 0, reason: "VAPID keys are not set" };
   init();
-  const payload = JSON.stringify({ title: msg.title, body: msg.body, url: msg.url || "/", tag: msg.tag || "prep" });
+  const payload = JSON.stringify({ title: msg.title, body: msg.body, url: msg.url || "/", tag: msg.tag || "prep", actions: msg.actions, mark: msg.mark });
   const out = { sent: 0, failed: 0, removed: 0 };
   const list = only ? [{ key: null, sub: only }] : await devices();
   for (const d of list) {
