@@ -7,6 +7,7 @@
 const { redis, configured: redisOk } = require("./_redis");
 const { sendPush, configured: pushOk } = require("./_push");
 const QUESTIONS = require("./_questions.json");
+const act = require("./_act");
 
 const RECENT = 220;                                  // do not repeat a question for this many sends
 const NO_QUIZ = /coding round/i;                     // hand-written code is hard to answer in a quick quiz
@@ -54,6 +55,10 @@ module.exports = async function (req, res) {
   const hour = istHour(new Date());
   if (!q.force && quiet(hour)) return res.status(200).json({ ok: true, skipped: "quiet hours", istHour: hour });
 
+  // Called from more than one scheduler (GitHub is unreliable, so another one backs it up): never send twice in an hour.
+  const last = Number((await redis(["GET", "lastsend"])) || 0);
+  if (!q.force && !q.kind && Date.now() - last < 50 * 60000) return res.status(200).json({ ok: true, skipped: "already sent this hour", minutesAgo: Math.round((Date.now() - last) / 60000) });
+
   const kind = q.kind === "quiz" || q.kind === "question" ? q.kind : (hour % 4 === 0 ? "quiz" : "question");
   try {
     const recent = new Set((await redis(["LRANGE", "recent", 0, RECENT - 1])) || []);
@@ -62,14 +67,19 @@ module.exports = async function (req, res) {
     if (kind === "quiz") {
       const two = pick(2, recent, x => !NO_QUIZ.test(x.g), marks);
       ids = two.map(x => x.id);
-      msg = { title: "Quiz time: 2 sawaal", body: two.map((x, i) => (i + 1) + ") " + clip(x.p || x.q, 90)).join("\n"), url: "/?quiz=" + ids.join(","), tag: "quiz" };
+      msg = { title: "\ud83e\udde0 Quiz time: 2 sawaal", actions: [{ action: "open", title: "Quiz kholo" }], body: two.map((x, i) => (i + 1) + ") " + clip(x.p || x.q, 90)).join("\n"), url: "/?quiz=" + ids.join(","), tag: "quiz" };
     } else {
       const one = pick(1, recent, null, marks)[0];
       ids = [one.id];
-      msg = { title: "Prep: " + clip(one.g, 40), body: clip(one.p || one.q, 140), url: "/?q=" + one.id, tag: "question" };
+      msg = {
+        title: "\ud83d\udcd8 " + clip(one.g, 40), body: clip(one.p || one.q, 160), url: "/?q=" + one.id, tag: "question",
+        // Mark it right from the notification: nothing to open, and the hourly pick learns from it.
+        actions: [{ action: "naa", title: "Naa bhai" }, { action: "thoda", title: "Thoda" }, { action: "haan", title: "Haan bhai" }],
+        mark: act.mint(one.id),
+      };
     }
     const r = await sendPush(msg);
-    if (r.sent > 0) { await redis(["LPUSH", "recent", ...ids]); await redis(["LTRIM", "recent", 0, RECENT - 1]); }
+    if (r.sent > 0) { await redis(["SET", "lastsend", String(Date.now())]); await redis(["LPUSH", "recent", ...ids]); await redis(["LTRIM", "recent", 0, RECENT - 1]); }
     return res.status(200).json({ ok: true, kind, istHour: hour, ids, push: r });
   } catch (e) {
     return res.status(500).json({ error: e.message });

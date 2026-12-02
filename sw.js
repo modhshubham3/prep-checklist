@@ -3,7 +3,7 @@
 // Same-origin files: cache-first with background revalidation (stale-while-revalidate). A launch never waits on
 // the network; the fresh copy is stored for the next launch. Bump CACHE on every deploy so the precache is rebuilt.
 // The QR library CDN: cache-first. The sync / push APIs are never cached: progress must always be live.
-const CACHE = "prep-v17";
+const CACHE = "prep-v18";
 const SHELL = [
   "/", "/index.html",
   "/css/style.css", "/css/skin.css", "/css/platform.css", "/css/lamplight.css", "/css/mascot.css", "/css/friday.css",
@@ -63,23 +63,62 @@ self.addEventListener("fetch", e => {
   }
 });
 
-// Study notifications: the server sends { title, body, url, tag }; a tap opens that question or quiz.
+// Study notifications: the server sends { title, body, url, tag, actions, mark }; a tap opens that question or quiz, and the
+// buttons mark the question (haan / thoda / naa) without opening the app.
+const LABEL = { haan: "Haan bhai", thoda: "Thoda thoda", naa: "Naa bhai" };
+
 self.addEventListener("push", e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (x) {}
-  e.waitUntil(self.registration.showNotification(d.title || "Prep", {
+  const opts = {
     body: d.body || "", tag: d.tag || "prep", renotify: true,
-    icon: "/icons/icon-192.png", badge: "/icons/icon-192.png", data: { url: d.url || "/" }
-  }));
+    icon: "/icons/icon-192.png", badge: "/icons/icon-192.png", vibrate: [120, 60, 120],
+    data: { url: d.url || "/", mark: d.mark || null }
+  };
+  if (Array.isArray(d.actions) && d.actions.length) opts.actions = d.actions.slice(0, 3).map(a => ({ action: String(a.action), title: String(a.title).slice(0, 24) }));
+  e.waitUntil(self.registration.showNotification(d.title || "Prep", opts));
 });
 
 self.addEventListener("notificationclick", e => {
-  e.notification.close();
-  const url = (e.notification.data && e.notification.data.url) || "/";
+  const n = e.notification, data = n.data || {};
+  n.close();
+  if (LABEL[e.action] && data.mark) {
+    // A button: write the mark, then confirm in a notification that closes itself.
+    e.waitUntil((async () => {
+      let ok = false;
+      try {
+        const r = await fetch("/api/mark", { method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: data.mark.id, v: e.action, exp: data.mark.exp, sig: data.mark.sig }) });
+        ok = r.ok;
+      } catch (x) {}
+      await self.registration.showNotification(ok ? "Mark ho gaya: " + LABEL[e.action] : "Mark nahi hua", {
+        body: ok ? "Aage ke sawaal isi hisaab se aayenge." : "Net check karke app kholo.", tag: n.tag + "-done", silent: true,
+        icon: "/icons/icon-192.png", badge: "/icons/icon-192.png"
+      });
+      await new Promise(r => setTimeout(r, 3500));
+      (await self.registration.getNotifications({ tag: n.tag + "-done" })).forEach(x => x.close());
+    })());
+    return;
+  }
+  const url = data.url || "/";
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
     for (const c of list) {
       if ("focus" in c) { c.postMessage({ open: url }); return c.focus(); }
     }
     return self.clients.openWindow(url);
   }));
+});
+
+// The browser can replace a phone's push address at any time. Without this the server's copy goes stale, the server forgets the
+// phone (404/410) and notifications stop for good until the app is opened and turned on again.
+const b64 = s => { const p = "=".repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from([...r].map(c => c.charCodeAt(0))); };
+self.addEventListener("pushsubscriptionchange", e => {
+  e.waitUntil((async () => {
+    try {
+      const cfg = await (await fetch("/api/push")).json();
+      if (!cfg.publicKey) return;
+      const sub = await self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(cfg.publicKey) });
+      await fetch("/api/push", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ subscription: sub.toJSON() }) });
+    } catch (x) {}
+  })());
 });
