@@ -22,6 +22,8 @@ for (const f of fs.readdirSync(dir).filter(x => x.endsWith(".json")).sort()) {
     if (miss.length) throw new Error("missing keys: " + miss.join(", "));
     if (!Number.isInteger(d.n) || d.n < 1 || d.n > TOTAL) throw new Error("bad n");
     if (!Number.isInteger(d.week) || d.week < 1 || d.week > 7) throw new Error("bad week");
+    const wk = d.n <= 16 ? 1 : d.n <= 30 ? 2 : d.n <= 46 ? 3 : d.n <= 62 ? 4 : d.n <= 76 ? 5 : d.n <= 88 ? 6 : 7;   // curriculum ranges
+    if (d.week !== wk) throw new Error("week " + d.week + " does not match lesson " + d.n + " (expected " + wk + ")");
     if (!Array.isArray(d.explain) || !d.explain.length) throw new Error("explain must be a non-empty array");
     if (!d.exercise || !["task", "hint", "solution"].every(k => typeof d.exercise[k] === "string")) throw new Error("bad exercise");
     if (!Array.isArray(d.quiz) || d.quiz.length !== 3) throw new Error("quiz must have 3 questions");

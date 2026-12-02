@@ -1,6 +1,6 @@
 {
  "n": 13,
- "week": 2,
+ "week": 1,
  "title": "Exceptions: try/except/else/finally",
  "minutes": 25,
  "why": "Aapko 7 saal ka data API se kheenchna hai, aur usme kuch rows kharab hongi (bad amount, missing field). Exceptions sahi handle nahi kiye to ek bad row poori script crash kar degi. Achhe custom errors se 'script ek aadmi pe depend karti hai' wali problem bhi kam hoti hai, kyunki errors khud batate hain kya galat hua.",

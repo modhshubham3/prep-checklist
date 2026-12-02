@@ -1,6 +1,6 @@
 {
  "n": 15,
- "week": 3,
+ "week": 1,
  "title": "dataclasses, TypedDict aur pydantic intro",
  "minutes": 25,
  "why": "Finance API se aane wale JSON records ko typed objects mein badalna zaroori hai, warna 7 saal ke data mein ek galat field poora profitability calculation bigaad dega. Employee performance matrix ke rows bhi dataclass se clean rahenge. Typed models se code padhna aasan hota hai, jo 'script ek bande par depend karti hai' wali problem kam karta hai.",
