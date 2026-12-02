@@ -8,7 +8,7 @@
 (() => {
   const { el, btn } = P;
   const PP = () => window.prepPush;
-  const EVERY = [[1, "Har ghante"], [2, "Har 2 ghante"], [3, "Har 3 ghante"], [4, "Har 4 ghante"], [6, "Har 6 ghante"], [12, "Din mein 2 baar"]];
+  const EVERY = [[1, "Har ghante"], [2, "Har 2 ghante"], [3, "Har 3 ghante"], [4, "Har 4 ghante"], [6, "Har 6 ghante"], [12, "Har 12 ghante"]];
   const QUIZ = [[0, "Quiz nahi"], [2, "Har 2 ghante"], [3, "Har 3 ghante"], [4, "Har 4 ghante"], [6, "Har 6 ghante"]];
   const HOURS = Array.from({ length: 24 }, (_, h) => [h, (h % 12 || 12) + (h < 12 ? " AM" : " PM")]);
   const KIND = { question: "Sawaal", quiz: "Quiz", test: "Test" };
@@ -94,7 +94,7 @@
     const ctl = el("div", "pbox"); ctl.appendChild(el("h3", null, "Control"));
     const row = (label, node, hint) => { const r = el("div", "al-row"); const t = el("div", "al-lab"); t.appendChild(el("span", null, label)); if(hint) t.appendChild(el("small", null, hint)); r.append(t, node); ctl.appendChild(r); };
     row("Notification", btn(s.on ? "Pause karo" : "Chalu karo", "pbtn ghost", () => save({ on: !s.on })), s.on ? "Abhi chalu hain" : "Abhi pause hain");
-    row("Sawaal kab", select(EVERY, s.every, v => save({ every: v }), "Kitni der mein"));
+    row("Sawaal kab", select(EVERY, s.every, v => save({ every: v }), "Kitni der mein"), "Clock ke ghanton par (jaise 12 PM, 6 PM). Chup ghante chhod diye jaate hain");
     row("Quiz kab", select(QUIZ, s.quizEvery, v => save({ quizEvery: v }), "Quiz kitni der mein"), "Sirf us ghante jab notification ka time ho");
     row("Chup raho se", select(HOURS, s.quietFrom, v => save({ quietFrom: v }), "Chup hone ka time"));
     row("Chup raho tak", select(HOURS, s.quietTo, v => save({ quietTo: v }), "Chup rehne ka end time"), "India time (IST). Dono barabar = kabhi chup nahi");
