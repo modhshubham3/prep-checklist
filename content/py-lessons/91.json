@@ -1,0 +1,57 @@
+{
+ "n": 91,
+ "week": 7,
+ "title": "Architecture note aur runbook likhna",
+ "minutes": 25,
+ "why": "'Script mujh par depend karti hai' ka sabse seedha ilaaj hai: do chhote documents. Ek jo batata hai system kaise bana hai, doosra jo batata hai ki kuch toot jaye to kya karna hai.",
+ "explain": [
+  "Architecture note ek page ka hota hai: kya karta hai, data kahan se aata hai aur kahan jaata hai, kaun se components hain, kya kabhi nahi karta. Diagram nahi bhi ho to chalega, par flow ek line mein likho.",
+  "Runbook alag cheez hai. Yeh 3 baje raat ko kisi aur ke liye hota hai jo tumhe phone nahi kar sakta. Format: lakshan (symptom), kaaran (likely cause), kya check karo, kya command chalao, kab escalate karo.",
+  "Dono documents repo mein `docs/` folder mein rakho, README se link karo. Wiki par rakhoge to code se alag ho jayenge aur purane ho jayenge.",
+  "Chhota rule: agar koi naya banda sirf README aur runbook se script chala aur theek kar sake, to tumhara bus-factor kam hua."
+ ],
+ "code": "# Runbook ko data se banao taaki format hamesha ek jaisa rahe\nrunbook = [\n    {\"symptom\": \"Job 02:30 par nahi chali\",\n     \"cause\": \"cron band ya server restart\",\n     \"check\": \"crontab -l; systemctl status cron\",\n     \"fix\": \"cron start karo, job haath se chalao\",\n     \"escalate\": \"30 min mein na chale to team lead\"},\n    {\"symptom\": \"API 429 de rahi hai\",\n     \"cause\": \"rate limit\",\n     \"check\": \"logs mein Retry-After dekho\",\n     \"fix\": \"10 min ruko, job dobara chalao (resume support hai)\",\n     \"escalate\": \"roz ho raha ho to API vendor\"},\n]\n\nfor i, r in enumerate(runbook, 1):\n    print(\"%d. Lakshan : %s\" % (i, r[\"symptom\"]))\n    print(\"   Kaaran  : %s\" % r[\"cause\"])\n    print(\"   Check   : %s\" % r[\"check\"])\n    print(\"   Fix     : %s\" % r[\"fix\"])\n    print(\"   Escalate: %s\" % r[\"escalate\"])",
+ "runnable": true,
+ "output": "1. Lakshan : Job 02:30 par nahi chali\n   Kaaran  : cron band ya server restart\n   Check   : crontab -l; systemctl status cron\n   Fix     : cron start karo, job haath se chalao\n   Escalate: 30 min mein na chale to team lead\n2. Lakshan : API 429 de rahi hai\n   Kaaran  : rate limit\n   Check   : logs mein Retry-After dekho\n   Fix     : 10 min ruko, job dobara chalao (resume support hai)\n   Escalate: roz ho raha ho to API vendor",
+ "exercise": {
+  "task": "Runbook mein ek aur entry jodo: 'Report mein row count kam hai'. Phir sab entries ke symptom print karo.",
+  "hint": "runbook.append({...}) karo, phir list comprehension se symptoms nikalo.",
+  "solution": "runbook = [{\"symptom\": \"Job nahi chali\"}]\nrunbook.append({\"symptom\": \"Report mein row count kam hai\"})\nprint([r[\"symptom\"] for r in runbook])"
+ },
+ "quiz": [
+  {
+   "q": "Runbook kiske liye likha jaata hai?",
+   "options": [
+    "Sirf likhne wale ke liye",
+    "Us insaan ke liye jo raat ko bina tumhe phone kiye theek karna chahta hai",
+    "Client ke liye marketing",
+    "Auditor ke liye gaana"
+   ],
+   "answer": 1,
+   "why": "Runbook ka maqsad dusre ko akele sambhalne dena hai."
+  },
+  {
+   "q": "Docs kahan rakhna behtar hai?",
+   "options": [
+    "Alag wiki par",
+    "Repo ke docs folder mein, code ke saath",
+    "Email mein",
+    "Apne laptop par"
+   ],
+   "answer": 1,
+   "why": "Code ke saath rahenge to saath hi update honge."
+  },
+  {
+   "q": "Runbook entry mein kaunsa hissa zaroori hai?",
+   "options": [
+    "Lakshan aur kya check/fix karna hai",
+    "Sirf author ka naam",
+    "Sirf code ka link",
+    "Kuch nahi"
+   ],
+   "answer": 0,
+   "why": "Symptom, check, fix aur escalate ek entry banate hain."
+  }
+ ],
+ "takeaway": "Do chhote documents (architecture note + runbook) bus-factor sabse jaldi ghataate hain."
+}

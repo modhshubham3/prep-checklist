@@ -1,0 +1,57 @@
+{
+ "n": 98,
+ "week": 7,
+ "title": "FastAPI se chhota tracker app",
+ "minutes": 30,
+ "why": "Job description mein 'Aq tracker' tha. Chhota web API banana jaanna ek bada plus hai, aur FastAPI Python mein sabse aasan raaston mein se ek hai.",
+ "explain": [
+  "FastAPI ek framework hai jo Python functions ko web endpoints bana deta hai. `@app.get(\"/tasks\")` ek GET route hai, bilkul Express ke `app.get` jaisa.",
+  "Request body ke liye `pydantic.BaseModel` use hota hai. Ye automatic validation karta hai: galat type bheja to 422 error khud aata hai. TypeScript ke interface jaisa hai, par runtime par bhi check karta hai.",
+  "Neeche code mein data memory ki list mein hai, isliye server restart par ud jaayega. Asli app mein SQLite ya PostgreSQL lagana padega (lesson 50 dekho).",
+  "Chalane ke liye: `pip install fastapi uvicorn`, phir `uvicorn main:app --reload`, aur browser mein `/docs` kholo. Wahan khud ka test page milta hai. Ye lesson yahan chalaya nahi gaya, kyunki fastapi is environment mein install nahi hai."
+ ],
+ "code": "# main.py   (pip install fastapi uvicorn ; uvicorn main:app --reload)\nfrom fastapi import FastAPI, HTTPException\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\nclass Task(BaseModel):\n    title: str\n    done: bool = False\n\ntasks: list[Task] = []          # demo: memory mein. Asli app: database\n\n@app.post(\"/tasks\", status_code=201)\ndef add_task(task: Task):\n    tasks.append(task)\n    return {\"id\": len(tasks) - 1}\n\n@app.get(\"/tasks\")\ndef list_tasks():\n    return tasks\n\n@app.patch(\"/tasks/{task_id}/done\")\ndef finish(task_id: int):\n    if not 0 <= task_id < len(tasks):\n        raise HTTPException(status_code=404, detail=\"task nahi mila\")\n    tasks[task_id].done = True\n    return tasks[task_id]",
+ "runnable": false,
+ "output": "",
+ "exercise": {
+  "task": "Ek DELETE route likho: /tasks/{task_id} jo task hata de, aur galat id par 404 de.",
+  "hint": "tasks.pop(task_id) use karo, pehle range check karo.",
+  "solution": "@app.delete(\"/tasks/{task_id}\")\ndef remove(task_id: int):\n    if not 0 <= task_id < len(tasks):\n        raise HTTPException(status_code=404, detail=\"task nahi mila\")\n    return tasks.pop(task_id)"
+ },
+ "quiz": [
+  {
+   "q": "Pydantic model request mein kya karta hai?",
+   "options": [
+    "Database banata hai",
+    "Types validate karta hai, galat par 422 deta hai",
+    "Server chalata hai",
+    "CSS lagata hai"
+   ],
+   "answer": 1,
+   "why": "BaseModel validation aur parsing karta hai."
+  },
+  {
+   "q": "FastAPI ka built-in test page kahan milta hai?",
+   "options": [
+    "/test",
+    "/docs",
+    "/admin",
+    "/help"
+   ],
+   "answer": 1,
+   "why": "uvicorn chalane ke baad /docs par interactive page hota hai."
+  },
+  {
+   "q": "Is demo ka data server restart par kya hota hai?",
+   "options": [
+    "Bacha rehta hai",
+    "Ud jaata hai kyunki memory mein hai",
+    "Cloud mein jaata hai",
+    "Encrypt ho jaata hai"
+   ],
+   "answer": 1,
+   "why": "List memory mein hai, database nahi."
+  }
+ ],
+ "takeaway": "FastAPI + pydantic se 20 line mein validated API bante hain. Asli app mein database lagao."
+}

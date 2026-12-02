@@ -1,0 +1,57 @@
+{
+ "n": 94,
+ "week": 7,
+ "title": "Doosre ka Python code padhna",
+ "minutes": 25,
+ "why": "Naukri mein tumhe zyadatar purana code padhna padega, likhna kam. Ek systematic tareeka seekh lo to ghabrahat nahi hogi.",
+ "explain": [
+  "Pehle nakshe se shuru karo: entry point (`if __name__ == \"__main__\"`), phir imports, phir functions ke naam. Line-by-line padhne se pehle yeh dekho ki code kis cheez se baat karta hai: files, DB, API.",
+  "Code chalao aur chhote sample data par dekho, sirf padhne se mat samjho. Ek `print` ya debugger se ek function ka input aur output dekhna kaafi hota hai.",
+  "Git history bhi padho: `git log -p filename`. Commit message batata hai ki ye kyun badla gaya, jo code kabhi nahi batata.",
+  "Neeche ek chhota tool hai jo `ast` module se kisi bhi code ka imports, functions aur classes ki list nikalta hai. Bade file ko samajhne ka yeh pehla qadam hota hai."
+ ],
+ "code": "import ast\n\nlegacy = \"\"\"\nimport os, json\nfrom pathlib import Path\n\ndef load(p):\n    return json.load(open(p))\n\ndef run(cfg):\n    for k in cfg:\n        print(k)\n\nclass Job:\n    def go(self):\n        pass\n\"\"\"\n\ntree = ast.parse(legacy)\nimports, funcs, classes = [], [], []\nfor node in ast.walk(tree):\n    if isinstance(node, ast.Import):\n        imports += [a.name for a in node.names]\n    elif isinstance(node, ast.ImportFrom):\n        imports.append(node.module)\n    elif isinstance(node, ast.FunctionDef):\n        funcs.append((node.name, node.lineno))\n    elif isinstance(node, ast.ClassDef):\n        classes.append(node.name)\n\nprint(\"imports:\", sorted(imports))\nprint(\"functions:\", sorted(funcs))\nprint(\"classes:\", classes)",
+ "runnable": true,
+ "output": "imports: ['json', 'os', 'pathlib']\nfunctions: [('go', 13), ('load', 5), ('run', 8)]\nclasses: ['Job']",
+ "exercise": {
+  "task": "Upar ke code mein `legacy` ke har function ke argument ke naam bhi print karo (jaise load: ['p']).",
+  "hint": "node.args.args mein har argument ka .arg naam hota hai.",
+  "solution": "import ast\nsrc = \"def load(p):\\n    pass\\ndef run(cfg, debug):\\n    pass\\n\"\nfor n in ast.walk(ast.parse(src)):\n    if isinstance(n, ast.FunctionDef):\n        print(n.name, [a.arg for a in n.args.args])"
+ },
+ "quiz": [
+  {
+   "q": "Naya code padhne ka behtar pehla qadam kya hai?",
+   "options": [
+    "Har line ghur kar padhna",
+    "Entry point aur imports se naksha banana",
+    "Sab kuch dobara likh dena",
+    "Comments delete karna"
+   ],
+   "answer": 1,
+   "why": "Pehle structure samjho, phir details."
+  },
+  {
+   "q": "`git log -p filename` kya batata hai?",
+   "options": [
+    "File ka size",
+    "Us file mein kab, kyun aur kya badla",
+    "Kaun si Python version",
+    "Test coverage"
+   ],
+   "answer": 1,
+   "why": "History se badlav ka kaaran pata chalta hai."
+  },
+  {
+   "q": "ast module is lesson mein kis kaam aaya?",
+   "options": [
+    "Code ko chalaya",
+    "Code chalaye bina uska structure nikala",
+    "Internet se data kheencha",
+    "File delete ki"
+   ],
+   "answer": 1,
+   "why": "ast code ko parse karta hai, execute nahi."
+  }
+ ],
+ "takeaway": "Pehle naksha (entry point, imports, functions), phir chhote sample par chalana, phir git history."
+}

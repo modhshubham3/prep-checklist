@@ -1,0 +1,57 @@
+{
+ "n": 97,
+ "week": 7,
+ "title": "Jobs ko schedule karna: cron aur systemd timer",
+ "minutes": 20,
+ "why": "Tumhari script roz raat ko apne aap chalni chahiye, aur jab server restart ho tab bhi. Dell/Lenovo Linux servers par yahi cron ya systemd se hota hai (OS poochna mat bhulna).",
+ "explain": [
+  "`cron` sabse purana aur simple tareeka hai. `crontab -e` se line likhte hain: minute, ghanta, din, mahina, hafte ka din, phir command. Full path do, kyunki cron ka environment chhota hota hai.",
+  "Cron mein output aur errors ko file mein bhejna zaroori hai (`>> file 2>&1`), nahi to fail hone par kuch dikhega nahi.",
+  "`systemd timer` naya tareeka hai. Fayda: `Persistent=true` se server band hone par missed run restart ke baad chal jaata hai, aur `journalctl` se logs milte hain. Isme do files hoti hain: service aur timer.",
+  "Dono mein do baar ek saath chalne se bachne ka tareeka sochna padta hai (lock file ya `flock`), aur script idempotent honi chahiye."
+ ],
+ "code": "# --- crontab -e (roz 02:30 par) ---\n30 2 * * * cd /opt/grocery && /opt/grocery/.venv/bin/python run.py >> /var/log/grocery.log 2>&1\n\n# --- /etc/systemd/system/grocery.service ---\n[Unit]\nDescription=Grocery pipeline\n\n[Service]\nType=oneshot\nWorkingDirectory=/opt/grocery\nExecStart=/opt/grocery/.venv/bin/python run.py\n\n# --- /etc/systemd/system/grocery.timer ---\n[Unit]\nDescription=Run grocery pipeline daily\n\n[Timer]\nOnCalendar=*-*-* 02:30:00\nPersistent=true\n\n[Install]\nWantedBy=timers.target\n\n# enable: sudo systemctl enable --now grocery.timer\n# logs  : journalctl -u grocery.service",
+ "runnable": false,
+ "output": "",
+ "exercise": {
+  "task": "Cron line likho jo har Monday subah 6:15 par /opt/job/run.sh chalaye aur output /var/log/job.log mein jaye.",
+  "hint": "Hafte ka din 1 = Monday. Format: min ghanta din mahina weekday.",
+  "solution": "15 6 * * 1 /opt/job/run.sh >> /var/log/job.log 2>&1"
+ },
+ "quiz": [
+  {
+   "q": "Cron mein full path kyun dete hain?",
+   "options": [
+    "Sundar dikhta hai",
+    "Cron ka environment chhota hota hai, PATH nahi milta",
+    "Python tez chalta hai",
+    "Zaroori nahi"
+   ],
+   "answer": 1,
+   "why": "Cron ka PATH aur env user shell jaisa nahi hota."
+  },
+  {
+   "q": "systemd timer mein Persistent=true ka fayda?",
+   "options": [
+    "Log nahi banta",
+    "Server band tha to missed run restart ke baad chalta hai",
+    "Job do baar chalti hai",
+    "Password lagta hai"
+   ],
+   "answer": 1,
+   "why": "Missed runs catch up ho jaate hain."
+  },
+  {
+   "q": "`>> file 2>&1` kya karta hai?",
+   "options": [
+    "Output aur errors dono file mein jaate hain",
+    "Sirf errors chhupata hai",
+    "Job rok deta hai",
+    "File delete karta hai"
+   ],
+   "answer": 0,
+   "why": "stdout aur stderr dono file mein append hote hain."
+  }
+ ],
+ "takeaway": "Cron simple hai, systemd timer missed runs aur logs deta hai. Dono mein full path aur logging rakho."
+}
