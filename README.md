@@ -56,7 +56,9 @@ node tools/build-py.js
 ```
 
 The build validates every lesson (keys, 3 quiz questions with 4 options, answer 0-3) and fails on a bad one;
-commit the JSON and the built page. The tab shows the page in an iframe (`js/py.js`), so it keeps its own progress
+commit the JSON and the built page. The page also has **C# se Python** (`content/py-bridge.json`: 46 side-by-side rows for a .NET / Angular developer, built in by the same script;
+Python snippets are run when the file is written, C# / TypeScript ones are text only) and a **Level check** (placement test).
+The tab shows the page in an iframe (`js/py.js`), so it keeps its own progress
 (`localStorage` key `python-academy-v1`, not synced across devices; use its Export backup). The "Run" button loads
 Pyodide from the jsDelivr CDN on first use, so it needs internet; lessons marked "sirf padho" are not runnable there
 (Docker, GitHub Actions, real LLM or SSH snippets).

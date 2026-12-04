@@ -36,17 +36,28 @@ for (const f of fs.readdirSync(dir).filter(x => x.endsWith(".json")).sort()) {
   } catch (e) { bad.push(f + ": " + e.message); }
 }
 lessons.sort((a, b) => a.n - b.n);
+
+// "C# / Angular se Python" reference (content/py-bridge.json): sections of { cs, py, note, run, out? } rows
+const bridge = JSON.parse(fs.readFileSync(path.join(root, "content", "py-bridge.json"), "utf8"));
+bridge.forEach((sec, i) => {
+  if (typeof sec.title !== "string" || !Array.isArray(sec.rows) || !sec.rows.length) bad.push("py-bridge.json: bad section " + i);
+  (sec.rows || []).forEach((r, j) => {
+    if (!["cs", "py", "note"].every(k => typeof r[k] === "string") || typeof r.run !== "boolean") bad.push("py-bridge.json: bad row " + i + "." + j);
+    else if (r.run && typeof r.out !== "string") bad.push("py-bridge.json: row " + i + "." + j + " is marked as run but has no output");
+  });
+});
 const seen = new Set();
 for (const l of lessons) { if (seen.has(l.n)) bad.push("duplicate lesson number " + l.n); seen.add(l.n); }
 
 // "</" inside the JSON would end the <script> block early; "\/" is the same string in JSON.
 const data = JSON.stringify(lessons).replace(/</g, "\\u003c");
 const tpl = fs.readFileSync(tplFile, "utf8");
-if (tpl.split("__DATA__").length !== 2) { console.error("template must contain __DATA__ exactly once"); process.exit(1); }
-fs.writeFileSync(outFile, tpl.replace("__DATA__", () => data));
+if (tpl.split("__DATA__").length !== 2 || tpl.split("__BRIDGE__").length !== 2) { console.error("template must contain __DATA__ and __BRIDGE__ exactly once"); process.exit(1); }
+fs.writeFileSync(outFile, tpl.replace("__DATA__", () => data).replace("__BRIDGE__", () => JSON.stringify(bridge).replace(/</g, "\\u003c")));
 
 const missing = [];
 for (let n = 1; n <= TOTAL; n++) if (!seen.has(n)) missing.push(n);
+console.log("bridge: " + bridge.length + " sections, " + bridge.reduce((n, s) => n + s.rows.length, 0) + " rows");
 console.log("built " + lessons.length + "/" + TOTAL + " lessons -> py/academy.html (" + Math.round(fs.statSync(outFile).size / 1024) + " KB)");
 if (missing.length) console.log("not written yet: " + missing.join(", "));
 if (bad.length) { console.error("INVALID:\n  " + bad.join("\n  ")); process.exit(1); }
