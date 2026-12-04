@@ -39,6 +39,29 @@ lessons.sort((a, b) => a.n - b.n);
 
 // "C# / Angular se Python" reference (content/py-bridge.json): sections of { cs, py, note, run, out? } rows
 const bridge = JSON.parse(fs.readFileSync(path.join(root, "content", "py-bridge.json"), "utf8"));
+const readJson = (f, dflt) => { try { return JSON.parse(fs.readFileSync(path.join(root, "content", f), "utf8")); } catch (e) { return dflt; } };
+
+// Animated explainers (content/py-visuals.json): { id, lesson, title, w, h, items[], steps[{cap, set}] }; a video, when py/videos/<id>.mp4 exists
+const visuals = readJson("py-visuals.json", []);
+visuals.forEach(v => {
+  const ids = (v.items || []).map(i => i.id);
+  if (!v.id || !Number.isInteger(v.lesson) || !v.w || !v.h || !ids.length || !Array.isArray(v.steps) || !v.steps.length) { bad.push("py-visuals.json: bad visual " + v.id); return; }
+  if (new Set(ids).size !== ids.length) bad.push("py-visuals.json: duplicate item id in " + v.id);
+  v.steps.forEach((s, k) => {
+    if (typeof s.cap !== "string" || !s.cap) bad.push("py-visuals.json: " + v.id + " step " + k + " has no caption");
+    Object.keys(s.set || {}).forEach(id => { if (!ids.includes(id)) bad.push("py-visuals.json: " + v.id + " step " + k + " sets unknown item " + id); });
+  });
+  if (fs.existsSync(path.join(root, "py", "videos", v.id + ".mp4"))) v.video = "videos/" + v.id + ".mp4";
+});
+
+// Per-lesson enrichment (content/py-enrich.json): { "<n>": { eli5, deep, job } }, shown in the lesson under "Samjho"
+const enrich = readJson("py-enrich.json", {});
+Object.keys(enrich).forEach(n => {
+  const e = enrich[n];
+  if (!seen0(n) || !["eli5", "deep", "job"].every(k => typeof e[k] === "string" && e[k].length >= 20)) bad.push("py-enrich.json: bad entry " + n);
+});
+if (Object.keys(enrich).length !== TOTAL) bad.push("py-enrich.json must have an entry for each of the " + TOTAL + " lessons (has " + Object.keys(enrich).length + ")");
+function seen0(n) { return Number.isInteger(+n) && +n >= 1 && +n <= TOTAL; }
 bridge.forEach((sec, i) => {
   if (typeof sec.title !== "string" || !Array.isArray(sec.rows) || !sec.rows.length) bad.push("py-bridge.json: bad section " + i);
   (sec.rows || []).forEach((r, j) => {
@@ -52,11 +75,14 @@ for (const l of lessons) { if (seen.has(l.n)) bad.push("duplicate lesson number 
 // "</" inside the JSON would end the <script> block early; "\/" is the same string in JSON.
 const data = JSON.stringify(lessons).replace(/</g, "\\u003c");
 const tpl = fs.readFileSync(tplFile, "utf8");
-if (tpl.split("__DATA__").length !== 2 || tpl.split("__BRIDGE__").length !== 2) { console.error("template must contain __DATA__ and __BRIDGE__ exactly once"); process.exit(1); }
-fs.writeFileSync(outFile, tpl.replace("__DATA__", () => data).replace("__BRIDGE__", () => JSON.stringify(bridge).replace(/</g, "\\u003c")));
+if (["__DATA__", "__BRIDGE__", "__VISUALS__", "__ENRICH__"].some(k => tpl.split(k).length !== 2)) { console.error("template must contain __DATA__, __BRIDGE__, __VISUALS__ and __ENRICH__ exactly once"); process.exit(1); }
+const embed = o => JSON.stringify(o).replace(/</g, "\\u003c");
+fs.writeFileSync(outFile, tpl.replace("__DATA__", () => data).replace("__BRIDGE__", () => embed(bridge)).replace("__VISUALS__", () => embed(visuals)).replace("__ENRICH__", () => embed(enrich)));
 
 const missing = [];
 for (let n = 1; n <= TOTAL; n++) if (!seen.has(n)) missing.push(n);
+["csharp-to-python", "roadmap", "pipeline"].forEach(n => { if (!fs.existsSync(path.join(root, "py", "posters", n + ".png"))) bad.push("py/posters/" + n + ".png is missing (node tools/make-py-posters.js)"); });
+console.log("visuals: " + visuals.length + " (" + visuals.filter(v => v.video).length + " with video), enrichment: " + Object.keys(enrich).length + "/" + TOTAL);
 console.log("bridge: " + bridge.length + " sections, " + bridge.reduce((n, s) => n + s.rows.length, 0) + " rows");
 console.log("built " + lessons.length + "/" + TOTAL + " lessons -> py/academy.html (" + Math.round(fs.statSync(outFile).size / 1024) + " KB)");
 if (missing.length) console.log("not written yet: " + missing.join(", "));
