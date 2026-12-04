@@ -166,6 +166,24 @@ const run = async () => {
   rec = JSON.parse(store.str["prep:" + SYNC]);
   ok("mark: an old-shape record is upgraded without losing marks", rec.e["a:" + q1].v === "haan" && rec.e["a:" + q0].v === "naa");
 
+  /* ---- the Android app's pinned card (api/_pin.js) ---- */
+  const qa = QS[0], qb = QS[1], qc = QS[2];
+  const sameG = QS.filter(x => x.g === qa.g).slice(0, 3);
+  const todayIST = new Date(Date.now() + 5.5 * 3600000).toISOString().slice(0, 10), yIST = new Date(Date.now() + 5.5 * 3600000 - 86400000).toISOString().slice(0, 10);
+  const PC = "pinpinpinpinpinpinpinpinpin1";
+  store.str["prep:" + PC] = JSON.stringify({
+    e: { ["a:" + qa.id]: { v: "naa", t: 10 }, ["a:" + qb.id]: { v: "naa", t: 5 }, ["a:" + qc.id]: { v: "haan", t: 7 } },
+    n: {}, x: { ["p:" + todayIST + ":d1"]: { t: 1, n: 3 }, ["p:" + yIST + ":d1"]: { t: 1, n: 2 }, "j:1": { t: 1, c: "Acme", fu: "2999-01-01", st: "Tech" }, "j:2": { t: 1, c: "Dead", fu: "2020-01-01", st: "Rejected" } } });
+  let pn = await call(push, { method: "GET", query: { pin: "1", code: PC } });
+  ok("pin: status needs a real sync code", (await call(push, { method: "GET", query: { pin: "1", code: "short" } }))._c === 404 && (await call(push, { method: "GET", query: { pin: "1", code: "x".repeat(30) } }))._c === 404);
+  ok("pin: counts (known, practised today, streak)", pn.haan === 1 && pn.naa === 2 && pn.today === 3 && pn.streak === 2 && pn.total === QS.length);
+  ok("pin: next question is the 'Nahi aata' one left alone longest", pn.next && pn.next.id === qb.id && pn.next.v === "naa");
+  ok("pin: weakest topic listed with its numbers", pn.weak.length >= 1 && pn.weak[0].naa >= 1 && pn.weak[0].total >= 1);
+  ok("pin: follow-up is the live job, not the rejected one", pn.follow && pn.follow.c === "Acme" && pn.follow.st === "Tech");
+  let pm = await post({ action: "pinmark", code: PC, qid: qb.id, v: "haan" });
+  ok("pinmark: marks, and answers with the fresh card (next moves on)", pm.ok === true && pm.status.haan === 2 && pm.status.next.id === qa.id);
+  ok("pinmark: wrong code / question / value refused", (await post({ action: "pinmark", code: "x".repeat(30), qid: qa.id, v: "haan" }))._c === 404 && (await post({ action: "pinmark", code: PC, qid: "nosuchid", v: "haan" }))._c === 400 && (await post({ action: "pinmark", code: PC, qid: qa.id, v: "x" }))._c === 400);
+
   console.log(bad ? "\n" + bad + " check(s) FAILED" : "\nOK — all notification checks passed");
   process.exit(bad ? 1 : 0);
 };

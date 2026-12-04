@@ -25,6 +25,7 @@
     }catch(e){}
   }
   go(location.href, window.prepBootHashQuery);
+  window.routeUrl = u => go(u, null);                 // the Android app: a tap on its pinned card names a page ("/?q=ID")
   if("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { if(e.data && e.data.open) go(e.data.open); });
 
   /* ---- bell: opens the Alerts screen (js/alerts.js); the bell and the Me row mirror this phone's subscription ---- */

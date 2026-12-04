@@ -1,0 +1,1 @@
+{"appId": "app.prepchecklist", "appName": "Prep", "webDir": "www", "server": {"url": "https://prep-checklist.vercel.app", "cleartext": false}, "android": {"backgroundColor": "#0f1716"}, "plugins": {"SystemBars": {"style": "DARK"}}}

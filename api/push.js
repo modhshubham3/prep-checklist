@@ -2,6 +2,7 @@
 //   GET  /api/push                                 -> { configured, publicKey }
 //   POST /api/push { subscription }                -> remember this phone (at most 10)
 //   POST /api/push { unsubscribe: true, endpoint } -> forget it
+//   GET  /api/push?pin=1&code=<sync code>          -> the Android app's pinned card (api/_pin.js); POST { action:"pinmark", code, qid, v } marks from it
 //   POST /api/push { test: true, subscription }    -> send a test to THAT phone only
 //   POST /api/push { action: "status" | "settings" | "remove" | "clear-log" | "snooze" | "unsnooze" | "mark", subscription, ... }
 //        the Alerts screen and the buttons on a notification. Only a phone that is registered here may read or change anything
@@ -14,6 +15,7 @@ const { redis, configured: redisOk } = require("./_redis");
 const { sendPush, configured, devices } = require("./_push");
 const N = require("./_notif");
 const QUESTIONS = require("./_questions.json");
+const PIN = require("./_pin");
 
 const MAX_DEVICES = 10;
 const key = endpoint => crypto.createHash("sha256").update(String(endpoint)).digest("hex").slice(0, 24);
@@ -65,11 +67,23 @@ async function control(body, sub, res) {
 
 module.exports = async function (req, res) {
   try {
+    if (req.method === "GET" && req.query && req.query.pin) {            // the Android app's pinned card: the sync code is the key
+      if (!redisOk()) return res.status(503).json({ error: "storage set nahi hai" });
+      const st = await PIN.status(req.query.code);
+      return st ? res.status(200).json(st) : res.status(404).json({ error: "Sync code nahi mila" });
+    }
     if (req.method === "GET") return res.status(200).json({ configured: configured() && redisOk(), publicKey: process.env.VAPID_PUBLIC_KEY || "" });
     if (req.method !== "POST") return res.status(405).json({ error: "method" });
     if (!redisOk()) return res.status(503).json({ error: "storage set nahi hai" });
     const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
 
+    if (body.action === "pinmark") {                                      // "Aata hai" / "Nahi aata" on the pinned card: marks, answers with the fresh card
+      const q = QUESTIONS.find(x => x.id === body.qid);
+      if (!q || !["haan", "thoda", "naa"].includes(body.v)) return res.status(400).json({ error: "mark theek nahi hai" });
+      if (!(await PIN.load(body.code))) return res.status(404).json({ error: "Sync code nahi mila" });
+      await markInSync(body.code, q.id, body.v, Date.now());
+      return res.status(200).json({ ok: true, status: await PIN.status(body.code) });
+    }
     if (body.unsubscribe) {
       if (typeof body.endpoint === "string") { await redis(["HDEL", "pushsubs", key(body.endpoint)]); await N.dropDevice(key(body.endpoint)); }
       return res.status(200).json({ ok: true });

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="pin_text">#FFF4F0EC</color>
+    <color name="pin_text2">#FFB9B1A8</color>
+    <color name="pin_track">#40FFFFFF</color>
+</resources>

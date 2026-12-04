@@ -156,3 +156,23 @@ Hosted on Vercel as a static site: import the repo, framework preset
 
 `robots.txt` and a `noindex` meta tag keep it out of search results. Remove
 both if it should be findable.
+
+## Android app (pinned card)
+
+`android-app/` is a thin Capacitor shell around the site (it loads the live site, so every web change reaches it at once) plus what a web
+page cannot do: a **notification that stays pinned**. It shows today's practice against a target (5), how much is known, the question to
+revise next ("Nahi aata" first, then "Thoda", then never marked), the two weakest topics, the streak and the next follow-up, with buttons
+*Aata hai* / *Nahi aata* that mark the question without opening the app.
+
+| Part | File | Does |
+|---|---|---|
+| Card data | `api/_pin.js` | computes it from `prep:<sync code>` and the question list; the sync code is the key |
+| Endpoints | `api/push.js` | `GET ?pin=1&code=` (status), `POST {action:"pinmark", code, qid, v}` (mark, answers with the fresh card) |
+| Page side | `js/native.js`, `js/alerts.js` | the Alerts screen shows the card's switch inside the app, a download link in a browser; `native.js` keeps the card on the right sync code and offers in-app updates |
+| Service | `android-app/.../PinService.java` | foreground service, redraws every 5 minutes and on every button; swiped away on Android 14 it comes back |
+| Build | `.github/workflows/apk.yml` | builds on every change under `android-app/`, publishes `PrepChecklist.apk` + `apk.json` (build number, sha256) on the site |
+
+Install once from `/PrepChecklist.apk`, then put the sync code in the app (Me, Sync) and press *Chalu karo* in Alerts. After that the app offers
+every new build itself (apk.json is compared with the installed version on open); Android still asks for one tap to install. The hourly
+questions and quizzes stay on browser push (Chrome / the installed site): a WebView has none. Signing uses the committed `prepchecklist.p12`
+so a new build installs over the old one.

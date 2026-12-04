@@ -51,7 +51,30 @@
     return { level: "ok", title: "Notification chal rahi hain", detail: (c.healed ? "Phone server par dobara jod diya gaya. " : "") + "Agli: " + when(c.data.nextAt) + "." };
   }
 
+  /* Inside the Android app there is no browser push: this screen shows the pinned card instead (the hourly questions still come
+     through the installed site / Chrome, which this card tells). */
+  async function drawNative(body) {
+    body.innerHTML = "";
+    const N = window.prepNative, pn = N.pin(), code = N.syncCode();
+    let st = {}; try{ st = await pn.state(); }catch(e){}
+    const lvl = !code ? "warn" : !st.on ? "warn" : st.notifications === false ? "bad" : st.lastError ? "warn" : "ok";
+    const card = el("div", "pbox al-status al-" + lvl), head = el("div", "al-head");
+    const title = !code ? "Pehle sync code jodo" : !st.on ? "Atka hua card band hai" : st.notifications === false ? "Phone ne is app ki notification block ki hai" : st.lastError ? "Aakhri update nahi ho paaya (" + st.lastError + ")" : "Atka hua card chalu hai";
+    head.append(el("span", "al-dot"), el("strong", null, title)); card.appendChild(head);
+    card.appendChild(el("p", "al-detail", !code ? "Card tumhare progress se banta hai. Home par Me (profile) \u2192 Sync me wahi code daalo jo purane phone ya website me hai. Phir yahan aakar Chalu karo." : !st.on ? "Chalu karoge to upar atka rehta hai: aaj ka practice, abhi revise karne wala sawaal, kamzor topic, aur \u201cAata hai / Nahi aata\u201d buttons. App band hone par bhi." : st.notifications === false ? "Phone Settings \u2192 Apps \u2192 Prep \u2192 Notifications \u2192 Allow." : "Aakhri update " + (st.lastAt ? ago(st.lastAt) : "abhi tak nahi") + ". Har 5 minute me khud taaza hota hai; buttons dabane par turant."));
+    const acts = el("div", "al-acts");
+    if(code && !st.on) acts.appendChild(act("Chalu karo", "pbtn", () => pn.start({ origin: location.origin, key: code }), "Chalu ho gaya"));
+    if(code && st.on) acts.append(act("Abhi taaza karo", "pbtn", () => pn.start({ origin: location.origin, key: code }), "Taaza kar raha hoon"), act("Band karo", "pbtn ghost danger", () => pn.stop(), "Band ho gaya"));
+    if(!code) { const b = btn("Sync kholo", "pbtn"); b.addEventListener("click", () => { P.nav("#/home"); setTimeout(() => { const s = document.getElementById("syncbtn"); if(s) s.click(); }, 400); }); acts.appendChild(b); }
+    if(acts.childNodes.length) card.appendChild(acts);
+    body.appendChild(card);
+    const info = el("div", "pbox"); info.appendChild(el("h3", null, "Ghante wale sawaal"));
+    info.appendChild(el("p", "al-detail", "Har ghante ka sawaal / quiz browser push se aata hai, jo is app ke andar nahi chal sakta. Wo tumhare Chrome ya home-screen wale Prep se aata hai. Wo wala band mat karna: dono saath chalenge."));
+    body.appendChild(info);
+  }
+
   async function load(body) {
+    if(window.prepNative && window.prepNative.isNative() && window.prepNative.pin()) return drawNative(body);
     const pp = PP(), c = { supported: pp.supported, perm: "Notification" in window ? Notification.permission : "denied" };
     try{
       if(pp.supported){
@@ -138,6 +161,11 @@
     });
     if(data.log.length) his.appendChild(act("History saaf karo", "pbtn ghost", () => pp.control(c.sub, { action: "clear-log" }), "Saaf"));
     body.appendChild(his);
+    const apk = el("div", "pbox"); apk.appendChild(el("h3", null, "Android app (atka hua card)"));
+    apk.appendChild(el("p", "al-detail", "Notification bar me hamesha: aaj ka practice, abhi revise karne wala sawaal aur \u201cAata hai / Nahi aata\u201d buttons. Browser me aisa atka hua notification nahi ban sakta."));
+    const dl = el("a", "pbtn", "Android app download karo"); dl.href = "/PrepChecklist.apk"; dl.setAttribute("download", ""); dl.style.cssText = "display:inline-block;text-decoration:none"; apk.appendChild(dl);
+    apk.appendChild(el("p", "al-detail", "File kholo, \u201cUnknown sources / is source se install\u201d allow karo. Phir app me Me \u2192 Sync me apna code daalo, yahan Alerts me \u201cChalu karo\u201d dabao."));
+    body.appendChild(apk);
     body.appendChild(help());
   }
 
