@@ -190,6 +190,7 @@ const run = async () => {
   await post({ action: "pypush", code: PC, device: "dev2", py: { d: [], qc: 0, qt: 0, hrs: 0, jd: "2999-01-10" } });          // a fresh device with nothing must not hide real progress
   pn = await call(push, { method: "GET", query: { pin: "1", code: PC } });
   ok("pin: python card from the furthest-along device (3 lessons, junk dropped, next is lesson 4)", pn.py && pn.py.done === 3 && pn.py.total === 100 && pn.py.next.n === 4 && pn.py.hrs === 3.5 && pn.py.qc === 4 && pn.py.days > 0);
+  ok("pin: python card names the week, its progress and why the next lesson matters", pn.py.week === "Week 1: Python core" && pn.py.weekTotal === 16 && pn.py.weekDone === 3 && typeof pn.py.next.why === "string" && pn.py.next.why.length > 10);
 
   console.log(bad ? "\n" + bad + " check(s) FAILED" : "\nOK — all notification checks passed");
   process.exit(bad ? 1 : 0);

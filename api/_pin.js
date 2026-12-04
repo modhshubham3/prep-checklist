@@ -4,7 +4,8 @@
 // The sync code is the key (it is the password of the progress record already); nothing here is readable without it.
 const { redis } = require("./_redis");
 const QUESTIONS = require("./_questions.json");
-const LESSONS = require("./_pylessons.json");          // [n, title, minutes] (built by tools/build-py.js)
+const LESSONS = require("./_pylessons.json");          // [n, title, minutes, week, why] (built by tools/build-py.js)
+const WEEKS = { 1: "Week 1: Python core", 2: "Week 2: APIs", 3: "Week 3: pandas aur data", 4: "Week 4: logging, metrics, tests", 5: "Week 5: Git aur Docker", 6: "Week 6: LLM", 7: "Week 7: Job-ready" };
 
 const CODE_RE = /^[A-Za-z0-9_-]{20,64}$/;
 const TARGET = 5;                                   // practice target per day (the bar on the card)
@@ -38,8 +39,10 @@ function pyCard(v, now) {
   if (!v) return null;
   const done = new Set(v.d), nx = LESSONS.find(l => !done.has(l[0]));
   const days = /^\d{4}-\d{2}-\d{2}$/.test(v.jd || "") ? Math.round((Date.parse(v.jd) - Date.parse(istDay(now))) / 86400000) : null;
+  const wk = nx ? nx[3] : 7, inWeek = LESSONS.filter(l => l[3] === wk);
   return { done: v.d.filter(n => LESSONS.some(l => l[0] === n)).length, total: LESSONS.length, hrs: Math.round((v.hrs || 0) * 10) / 10, qc: v.qc || 0, qt: v.qt || 0, days,
-    next: nx ? { n: nx[0], title: clip(nx[1], 60), minutes: nx[2] } : null };
+    week: WEEKS[wk] || "", weekDone: inWeek.filter(l => done.has(l[0])).length, weekTotal: inWeek.length,
+    next: nx ? { n: nx[0], title: clip(nx[1], 60), minutes: nx[2], why: nx[4] || "" } : null };
 }
 
 function compute(rec, now, py) {

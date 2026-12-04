@@ -10,9 +10,10 @@
   function go(raw, fromHash){
     let u; try{ u = new URL(raw, location.href); }catch(e){ return; }
     let sp = u.searchParams;
-    if(!/(^|&)(q|quiz|drill)=/.test(u.search.slice(1)) && fromHash) sp = new URLSearchParams(fromHash);     // legacy "#/answers?drill=..." links
-    const q = sp.get("q"), quiz = sp.get("quiz"), drill = sp.get("drill");
+    if(!/(^|&)(q|quiz|drill|py)=/.test(u.search.slice(1)) && fromHash) sp = new URLSearchParams(fromHash);     // legacy "#/answers?drill=..." links
+    const q = sp.get("q"), quiz = sp.get("quiz"), drill = sp.get("drill"), py = sp.get("py");
     try{
+      if(py){ P.nav("#/py"); return; }                                  // the Android card: "Lesson kholo"
       if(drill){ const t = drill.split(",").filter(x => /^[a-z]{2,10}$/.test(x)).slice(0, 6); const c = (sp.get("c") || "").slice(0, 40); if(window.prepDrill && window.prepDrill(t, c ? "Interview: " + c : "Interview prep")) return; }
       if(quiz){ const ids = quiz.split(",").filter(x => /^[a-z0-9]+$/.test(x)).slice(0, 5); if(ids.length && window.prepQuiz && window.prepQuiz(ids)) return; }
       if(q && /^[a-z0-9]+$/.test(q) && window.prepOpenCard && window.prepOpenCard(q)) return;

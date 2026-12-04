@@ -78,8 +78,8 @@ const tpl = fs.readFileSync(tplFile, "utf8");
 if (["__DATA__", "__BRIDGE__", "__VISUALS__", "__ENRICH__"].some(k => tpl.split(k).length !== 2)) { console.error("template must contain __DATA__, __BRIDGE__, __VISUALS__ and __ENRICH__ exactly once"); process.exit(1); }
 const embed = o => JSON.stringify(o).replace(/</g, "\\u003c");
 fs.writeFileSync(outFile, tpl.replace("__DATA__", () => data).replace("__BRIDGE__", () => embed(bridge)).replace("__VISUALS__", () => embed(visuals)).replace("__ENRICH__", () => embed(enrich)));
-// the lesson index the Android app's pinned card needs on the server (next lesson = first one not done): n, title, minutes
-fs.writeFileSync(path.join(root, "api", "_pylessons.json"), JSON.stringify(lessons.map(l => [l.n, l.title, l.minutes])));
+// the lesson index the Android app's pinned card needs on the server (next lesson = first one not done): n, title, minutes, week, the first sentence of why
+fs.writeFileSync(path.join(root, "api", "_pylessons.json"), JSON.stringify(lessons.map(l => [l.n, l.title, l.minutes, l.week, String(l.why || "").split(/(?<=[.!?])\s/)[0].slice(0, 150)])));
 
 const missing = [];
 for (let n = 1; n <= TOTAL; n++) if (!seen.has(n)) missing.push(n);

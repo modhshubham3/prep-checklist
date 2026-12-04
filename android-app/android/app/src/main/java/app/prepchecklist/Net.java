@@ -22,16 +22,6 @@ final class Net {
         }
     }
 
-    /** POST /api/push {action:"pinmark"}: marks one question ("haan" | "thoda" | "naa"); the answer carries the fresh card. */
-    static JSONObject mark(String origin, String code, String qid, String v) {
-        try {
-            JSONObject body = new JSONObject();
-            body.put("action", "pinmark"); body.put("code", code); body.put("qid", qid); body.put("v", v);
-            return call(origin + "/api/push", body.toString());
-        } catch (Exception e) {
-            return null;
-        }
-    }
 
     private static JSONObject call(String url, String post) throws Exception {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
