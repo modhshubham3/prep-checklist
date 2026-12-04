@@ -5,7 +5,7 @@
  "minutes": 20,
  "why": "Job me 7 saal ka grocery data aur profitability numbers hain, aur 'script ek bande par depend karti hai' ka darr hai. Coverage batati hai kaunsi lines tests ne kabhi chali hi nahi, to team ko pata chalta hai kahan blind spot hai. Lekin high coverage ka matlab 'bug-free' nahi hota, ye samajhna zaroori hai.",
  "explain": [
-  "Coverage ka matlab: tests chalte waqt tumhare code ki kaunsi lines (aur optionally branches) execute hui. JS me jaise Jest ka --coverage ya c8/istanbul hota hai, Python me wahi kaam coverage.py karta hai; pytest ke saath pytest-cov plugin use hota hai. Ye dono is venv me installed nahi the, isliye maine unke commands verify nahi kiye, install karke docs check karna: pip install pytest-cov, phir pytest --cov=yourpkg --cov-report=term-missing.",
+  "Coverage ka matlab: tests chalte waqt tumhare code ki kaunsi lines (aur optionally branches) execute hui. C# mein jaise Coverlet / dotnet test --collect coverage hota hai, Python me wahi kaam coverage.py karta hai; pytest ke saath pytest-cov plugin use hota hai. Ye dono is venv me installed nahi the, isliye maine unke commands verify nahi kiye, install karke docs check karna: pip install pytest-cov, phir pytest --cov=yourpkg --cov-report=term-missing.",
   "term-missing report me 'Missing' column dikhata hai ki kaunsi line numbers kabhi chali hi nahi. Ye sabse useful hissa hai: untested error-handling paths, rare if-branches, wagairah seedha nazar aate hain. Branch coverage (--cov-branch) alag se check karta hai ki har if ka True aur False dono side chala ya nahi.",
   "Ab limit: coverage sirf 'line chali' batata hai, 'sahi answer aaya' nahi. Neeche code me margin_pct ke ek hi test se 100% line coverage hai, test pass bhi hai, phir bhi revenue = 0 par ZeroDivision crash hota hai. Kyunki ek line me bahut saare inputs ho sakte hain, aur coverage inputs nahi gintaa.",
   "Isse bhi bura: bina assert ke test bhi coverage badha deta hai. Function call kar do, kuch check mat karo, line 'covered' ho gayi. Isliye coverage ko target nahi, ek diagnostic samjho: low coverage = pakka blind spot, high coverage = kuch guarantee nahi. 100% ke peeche bhaagna time barbaad hai; finance logic (margins, tax, rounding) par edge cases (zero, negative, empty list) khud socho.",
@@ -13,7 +13,7 @@
  ],
  "code": "import sys\nfrom decimal import Decimal\n\n# Function under test: margin percent = profit / revenue * 100\ndef margin_pct(revenue, cost):\n    profit = revenue - cost\n    return profit * 100 / revenue   # BUG: revenue == 0 pe ZeroDivisionError\n\ndef tiny_coverage(func, *calls):\n    \"\"\"Mini line-coverage tracker (coverage.py ka idea, sys.settrace se).\"\"\"\n    hit = set()\n    def tracer(frame, event, arg):\n        if frame.f_code is func.__code__ and event == \"line\":\n            hit.add(frame.f_lineno)\n        return tracer\n    sys.settrace(tracer)\n    try:\n        for args in calls:\n            func(*args)\n    finally:\n        sys.settrace(None)\n    first = func.__code__.co_firstlineno\n    body = {l for _, _, l in func.__code__.co_lines() if l and l > first}\n    return len(hit & body), len(body)\n\n# \"Test\": sirf ek normal case, paise mein (integer) / Decimal\ntest_calls = [(Decimal(\"1000\"), Decimal(\"800\"))]\ngot, total = tiny_coverage(margin_pct, *test_calls)\nprint(f\"line coverage: {got}/{total} = {got * 100 // total}%\")\nprint(\"test result:\", margin_pct(*test_calls[0]), \"(test pass)\")\n\n# 100% coverage, phir bhi bug zinda hai:\ntry:\n    margin_pct(Decimal(\"0\"), Decimal(\"50\"))\nexcept Exception as e:\n    print(\"real life me crash:\", type(e).__name__)\n",
  "runnable": true,
- "output": "line coverage: 2/2 = 100%\ntest result: 20 (test pass)\nreal life me crash: DivisionByZero\n",
+ "output": "line coverage: 2/2 = 100%\ntest result: 20 (test pass)\nreal life me crash: DivisionByZero",
  "exercise": {
   "task": "margin_pct ka zero-revenue bug fix karo: revenue 0 ho to None return karo. Do tests likho (zero revenue aur normal case) jo assert se result check karein, sirf call na karein.",
   "hint": "Function ke start me 'if revenue == 0: return None'. Test me 'assert margin_pct(Decimal(\"0\"), Decimal(\"50\")) is None'.",
@@ -54,5 +54,6 @@
    "why": "term-missing report me Missing column me line numbers dikhte hain."
   }
  ],
- "takeaway": "Coverage batati hai kya test nahi hua, ye nahi ki jo test hua wo sahi hai."
+ "takeaway": "Coverage batati hai kya test nahi hua, ye nahi ki jo test hua wo sahi hai.",
+ "browser": true
 }

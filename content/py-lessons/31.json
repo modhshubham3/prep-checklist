@@ -5,13 +5,13 @@
  "minutes": 25,
  "why": "Tumhare job mein 7 saal ke grocery records aur employee performance matrix pandas se hi banega. Agar Series, DataFrame aur index ka model clear hai, to baaki pandas (groupby, merge) aasan lagta hai. Ye foundation hai.",
  "explain": [
-  "Series ek single column hai jisme har value ka ek label hota hai, jise index kehte hain. JavaScript mein socho to ek array aur ek object ka mix: values array ki tarah ordered, lekin lookup label se, jaise paise['rice'].",
-  "DataFrame ek table hai: bahut saari Series jo ek hi index share karti hain. Har column ek Series hai (df['amount_paise']). Isse JS ke array of objects ki jagah 'object of arrays' samjho, bas columns ke type fixed hote hain (int64, object, etc.).",
+  "Series ek single column hai jisme har value ka ek label hota hai, jise index kehte hain. C# mein socho to ek List aur Dictionary ka mix: values list ki tarah ordered, lekin lookup label se, jaise paise['rice'].",
+  "DataFrame ek table hai: bahut saari Series jo ek hi index share karti hain. Har column ek Series hai (df['amount_paise']). Isse C# ke List<Row> ki jagah 'har column ek array' samjho (DataTable jaisa), bas columns ke type fixed hote hain (int64, object, etc.).",
   "Index sirf row number nahi hai, ye row ka label hai. Default 0,1,2 hota hai, lekin set_index('item') se tum kisi bhi column ko label bana sakte ho aur df.loc[label, column] se value nikaal sakte ho. groupby ka result bhi ek Series hota hai jiska index group ka naam hota hai.",
   "Finance ka rule: amount ko integer paise mein rakho (int64 column), float mein nahi. Rupees dikhane ke time Decimal(paise) / 100 use karo. Float se 0.1 + 0.2 jaisi rounding errors aati hain, jo accounting mein bilkul nahi chalti.",
-  "Yaad rakho: har DataFrame operation aksar naya object return karta hai, original change nahi hota (jaise JS mein map/filter). Isliye result ko variable mein assign karna padta hai, jaise df = df.set_index('item')."
+  "Yaad rakho: har DataFrame operation aksar naya object return karta hai, original change nahi hota (jaise LINQ Select/Where original list nahi badalte). Isliye result ko variable mein assign karna padta hai, jaise df = df.set_index('item')."
  ],
- "code": "import pandas as pd\nfrom decimal import Decimal\n\n# Series = ek column, index = row labels (JS: object/Map jaisa)\npaise = pd.Series([12050, 8000, 15075], index=[\"milk\", \"rice\", \"oil\"])\nprint(paise[\"rice\"])\n\n# DataFrame = table; har column ek Series\ndf = pd.DataFrame({\n    \"store\": [\"A\", \"A\", \"B\"],\n    \"item\": [\"milk\", \"rice\", \"milk\"],\n    \"amount_paise\": [12050, 8000, 11900],\n})\nprint(df.index.tolist())          # default index: 0,1,2\ndf = df.set_index(\"item\")          # ab item se row dhundho\nprint(df.loc[\"rice\", \"amount_paise\"])\n\ntotals = df.groupby(\"store\")[\"amount_paise\"].sum()\nprint(totals.index.tolist(), totals.dtype)\n\n# Paise integer hai, rupees ke liye Decimal\nfor store, p in totals.items():\n    print(store, Decimal(int(p)) / 100)",
+ "code": "import pandas as pd\nfrom decimal import Decimal\n\n# Series = ek column, index = row labels (C#: Dictionary jaisa)\npaise = pd.Series([12050, 8000, 15075], index=[\"milk\", \"rice\", \"oil\"])\nprint(paise[\"rice\"])\n\n# DataFrame = table; har column ek Series\ndf = pd.DataFrame({\n    \"store\": [\"A\", \"A\", \"B\"],\n    \"item\": [\"milk\", \"rice\", \"milk\"],\n    \"amount_paise\": [12050, 8000, 11900],\n})\nprint(df.index.tolist())          # default index: 0,1,2\ndf = df.set_index(\"item\")          # ab item se row dhundho\nprint(df.loc[\"rice\", \"amount_paise\"])\n\ntotals = df.groupby(\"store\")[\"amount_paise\"].sum()\nprint(totals.index.tolist(), totals.dtype)\n\n# Paise integer hai, rupees ke liye Decimal\nfor store, p in totals.items():\n    print(store, Decimal(int(p)) / 100)",
  "runnable": true,
  "output": "8000\n[0, 1, 2]\n8000\n['A', 'B'] int64\nA 200.5\nB 119",
  "exercise": {
@@ -54,5 +54,6 @@
    "why": "Integer paise exact hote hain, float mein rounding errors aati hain."
   }
  ],
- "takeaway": "Series = labelled column, DataFrame = Series ka table, index = row ka label; paise integer mein rakho."
+ "takeaway": "Series = labelled column, DataFrame = Series ka table, index = row ka label; paise integer mein rakho.",
+ "browser": true
 }

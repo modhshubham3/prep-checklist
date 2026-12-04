@@ -5,9 +5,9 @@
  "minutes": 25,
  "why": "Finance API ki key company ki sabse sensitive cheez hai. Agar key code ya GitHub me chali gayi to leak ho jayegi. Env vars se script kisi ek insaan ke laptop pe depend nahi karti, naya banda .env.example se setup kar leta hai.",
  "explain": [
-  "Secret (API key, token, password) kabhi code me hard-code mat karo. JavaScript me tum process.env.API_KEY use karte ho; Python me wahi cheez os.environ['API_KEY'] hai. Concept same hai: config code ke bahar rehta hai.",
-  "os.environ ek dict jaisa object hai. os.environ['X'] missing hone pe KeyError deta hai, os.environ.get('X') None deta hai (JS ke undefined jaisa), aur os.environ.get('X', 'default') default deta hai. Required secret ke liye clear error raise karo, jaisa code me get_required() karta hai.",
-  "Local development me tum .env file banate ho (Next.js me .env.local jaisa). Python me python-dotenv package ka load_dotenv() us file ko os.environ me daal deta hai. Hamare venv me dotenv installed nahi hai, isliye code me ek chhota hand-written parser hai taaki idea chal ke dikhe. Real project me python-dotenv use karo (docs check kar lena).",
+  "Secret (API key, token, password) kabhi code me hard-code mat karo. C# mein tum Environment.GetEnvironmentVariable ya IConfiguration use karte ho; Python me wahi cheez os.environ['API_KEY'] hai. Concept same hai: config code ke bahar rehta hai.",
+  "os.environ ek dict jaisa object hai. os.environ['X'] missing hone pe KeyError deta hai, os.environ.get('X') None deta hai (GetEnvironmentVariable ke null jaisa), aur os.environ.get('X', 'default') default deta hai. Required secret ke liye clear error raise karo, jaisa code me get_required() karta hai.",
+  "Local development me tum .env file banate ho (.NET mein appsettings.Development.json / user-secrets jaisa). Python me python-dotenv package ka load_dotenv() us file ko os.environ me daal deta hai. Hamare venv me dotenv installed nahi hai, isliye code me ek chhota hand-written parser hai taaki idea chal ke dikhe. Real project me python-dotenv use karo (docs check kar lena).",
   "Git rule: .env ko .gitignore me daalo, aur .env.example commit karo jisme sirf key ke naam hon, values nahi (FINANCE_API_KEY=). Isse naye team member ko pata chalta hai kya set karna hai. Agar galti se key commit ho gayi, to sirf file delete karna kaafi nahi, git history me rehti hai; key ko turant rotate/revoke karo.",
   "Logs me kabhi pura secret print mat karo; mask karo (pehle 4 chars). Server pe (Docker/on-prem) env vars container ya service config se inject hote hain, .env file image me bake mat karo. Yeh sab 'script ek insaan pe depend karti hai' wali problem bhi kam karta hai, kyunki setup documented aur repeatable hota hai."
  ],
@@ -54,5 +54,6 @@
    "why": "Key git history me rehti hai, isliye rotate/revoke zaroori hai."
   }
  ],
- "takeaway": "Secrets env vars me, .env gitignore me, .env.example commit me, aur leak ho to key rotate karo."
+ "takeaway": "Secrets env vars me, .env gitignore me, .env.example commit me, aur leak ho to key rotate karo.",
+ "browser": true
 }

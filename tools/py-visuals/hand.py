@@ -253,6 +253,114 @@ for v in V:
             if it["id"] == "a1": it["lx"], it["ly"] = -16, -4
             if it["id"] == "a2": it["lx"], it["ly"] = -16, 16
 # ---- sanity: every set key exists, ids unique
+
+# ------------------------------------------------------------------ 15. pandas column vs python loop (lesson 31)
+items = [T("h1", 20, 22, "Python loop: ek ek cell", 14, "start", "b"), T("h2", 300, 22, "pandas: poora column ek saath", 14, "start", "a"),
+         T("fx", 20, 52, "df['profit'] = df['rev'] - df['cost']", 12, "start", "mute")]
+for i in range(5):
+    items.append(B("l%d" % i, 20, 72 + i * 38, 220, 32, "rev - cost", "row %d" % i, "mute"))
+    items.append(B("p%d" % i, 300, 72 + i * 38, 220, 32, "rev - cost", "row %d" % i, "mute"))
+items += [T("n1", 20, 280, "", 13, "start", "b"), T("n2", 300, 280, "", 13, "start", "a")]
+st = [S("Dono taraf wahi kaam: har row ka profit = rev - cost. Fark yeh hai ki kaam kaise hota hai.")]
+for i in range(5):
+    cap = "Loop: row %d ka cell bhara. Har baar Python ka overhead (type check, loop step)." % i
+    st.append(S(cap, s={"l%d" % i: {"c": "c"}, "n1": {"label": "%d / 5 cells bhare" % (i + 1)}}))
+    if i == 0:
+        st[-1]["set"].update({"p%d" % k: {"c": "a"} for k in range(5)})
+        st[-1]["set"]["n2"] = {"label": "5 / 5 ek hi baar mein"}
+st.append(S("pandas ne poora column C ke andar ek saath compute kiya. 10 lakh rows par ye kayi guna tez hai: isiliye loop nahi, column socho."))
+vis("pdvec", 31, "pandas: loop nahi, poora column ek saath", 560, 310, items, st)
+
+# ------------------------------------------------------------------ 16. category dtype (lesson 34)
+items = [T("t1", 20, 22, "status column (object): har row mein poora text", 13, "start", "b"),
+         T("t2", 20, 188, "status column (category): lookup table + chhote codes", 13, "start", "a", 0)]
+words = ["PAID", "PENDING", "PAID", "REFUND", "PAID", "PENDING"]
+for i, w in enumerate(words):
+    items.append(B("o%d" % i, 20 + i * 88, 46, 80, 40, w, "text", "mute"))
+items += [T("om", 20, 112, "memory: 6 x poora text", 12, "start", "b")]
+codes = {"PAID": 0, "PENDING": 1, "REFUND": 2}
+for i, w in enumerate(words):
+    items.append(B("c%d" % i, 20 + i * 88, 216, 80, 40, str(codes[w]), "code", "mute", 0))
+for k, (w, c) in enumerate(codes.items()):
+    items.append(B("k%d" % k, 20 + k * 150, 290, 140, 38, "%d = %s" % (c, w), "lookup table", "a", 0))
+items += [T("cm", 20, 352, "memory: 3 naam ek baar + 6 chhote integers", 12, "start", "a", 0)]
+vis("cat", 34, "category: naam ek baar, rows mein sirf code", 560, 380, items, [
+    S("object column mein har row ka poora text alag store hota hai. 'PAID' 10 lakh baar likha jaata hai."),
+    S("Matlab dohrate naam baar baar memory khate hain.", s={"o0": {"c": "bad"}, "o2": {"c": "bad"}, "o4": {"c": "bad"}}),
+    S("astype('category') karo: pandas unique naam ek baar ek lookup table mein rakhta hai.", s={"k0": {"op": 1}, "k1": {"op": 1}, "k2": {"op": 1}, "t2": {"op": 1}}),
+    S("Har row mein ab sirf chhota integer code hai (PAID = 0).", s={"c%d" % i: {"op": 1} for i in range(6)}),
+    S("Dekhne mein wahi values, par memory kayi guna kam. 7 saal ka data laptop mein aa jaata hai.", s={"cm": {"op": 1}, "o0": {"c": "mute"}, "o2": {"c": "mute"}, "o4": {"c": "mute"}}),
+])
+
+# ------------------------------------------------------------------ 17. CSV (rows) vs Parquet (columns) (lesson 41)
+items = [T("a", 20, 22, "CSV: row-by-row text file", 14, "start", "b"), T("b", 300, 22, "Parquet: column-by-column", 14, "start", "a")]
+cols = ["id", "store", "amount"]
+for r in range(4):
+    for c in range(3):
+        items.append(B("r%d%d" % (r, c), 20 + c * 82, 50 + r * 40, 76, 34, cols[c] if r == 0 else ["%d" % r, "S%d" % r, "%d" % (r * 100)][c], "", "mute"))
+        items.append(B("q%d%d" % (r, c), 300 + c * 82, 50 + r * 40, 76, 34, cols[c] if r == 0 else ["%d" % r, "S%d" % r, "%d" % (r * 100)][c], "", "mute"))
+items += [T("n1", 20, 235, "", 13, "start", "b"), T("n2", 300, 235, "", 13, "start", "a")]
+allr = ["r%d%d" % (r, c) for r in range(4) for c in range(3)]
+vis("parq", 41, "CSV vs Parquet: sirf amount chahiye to?", 560, 265, items, [
+    S("Wahi table do format mein. CSV ek ek row ka text likhta hai. Parquet ek ek column alag block mein rakhta hai."),
+    S("Sawaal: sirf 'amount' column chahiye.", s={"r02": {"c": "a"}, "q02": {"c": "a"}, "q12": {"c": "a"}, "q22": {"c": "a"}, "q32": {"c": "a"}, "r12": {"c": "a"}, "r22": {"c": "a"}, "r32": {"c": "a"}}),
+    S("CSV: poori file ki har line padhni padti hai, phir amount alag karo.", s=dict({k: {"c": "bad"} for k in allr if not k.endswith("2")}, n1={"label": "12 cells padhe, 4 kaam ke"})),
+    S("Parquet: sirf amount wala block padha. Baaki columns chhue hi nahi.", s={"n2": {"label": "4 cells padhe, 4 kaam ke"}, "q00": {"op": 0.2}, "q10": {"op": 0.2}, "q20": {"op": 0.2}, "q30": {"op": 0.2}, "q01": {"op": 0.2}, "q11": {"op": 0.2}, "q21": {"op": 0.2}, "q31": {"op": 0.2}}),
+    S("Upar se Parquet mein type file ke andar likha hota hai ('007' kabhi 7 nahi banta) aur column compress hota hai: chhota aur tez."),
+])
+
+# ------------------------------------------------------------------ 18. git commit graph (lesson 63)
+items = [T("t", 20, 22, "Har commit apne parent ko point karta hai", 13, "start", "mute")]
+for i, nm in enumerate("ABC"):
+    items.append(B("c" + nm, 20 + i * 120, 110, 70, 46, nm, "commit", "b"))
+items += [A("ab", 90, 133, 140, 133, "", "mute", 0), A("bc", 210, 133, 260, 133, "", "mute", 0),
+          B("main", 250, 40, 100, 34, "main", "branch label", "a", 0), A("mm", 300, 74, 300, 108, "", "a", 0),
+          B("cD", 380, 190, 70, 46, "D", "feature", "c", 0), A("dc", 385, 190, 330, 156, "", "mute", 0),
+          B("cM", 470, 110, 90, 46, "M", "merge commit", "c", 0), A("mc", 470, 133, 332, 133, "", "c", 0), A("md", 510, 156, 450, 195, "", "c", 0)]
+vis("commits", 63, "Git: commits ki zanjeer aur branch", 560, 270, items, [
+    S("Commit A: poore project ka snapshot. Pehla commit, koi parent nahi."),
+    S("Commit B: naya snapshot, aur ye A ko yaad rakhta hai (parent).", s={"ab": {"op": 1}}),
+    S("Commit C: B ko point karta hai. Itihaas ek zanjeer ban gaya.", s={"bc": {"op": 1}}),
+    S("Branch 'main' sirf ek label hai jo C par laga hai. Isliye branch banana sasta hai.", s={"main": {"op": 1}, "mm": {"op": 1}}),
+    S("Nayi branch 'feature' C se nikli aur usme naya commit D bana. main wahin C par hai.", s={"cD": {"op": 1}, "dc": {"op": 1}}),
+    S("Merge karne par ek naya commit bante hain jiske do parent hote hain. History badalti nahi, sirf jud jaati hai.", s={"cM": {"op": 1}, "mc": {"op": 1}, "md": {"op": 1}}),
+])
+
+# ------------------------------------------------------------------ 19. docker image layers vs containers (lesson 71)
+items = [T("t", 20, 22, "Ek image, kayi containers", 14, "start", "mute"),
+         B("L1", 20, 60, 190, 40, "python:3.13-slim", "layer 1 (read-only)", "b"), B("L2", 20, 104, 190, 40, "pip install -r requirements", "layer 2 (read-only)", "b"),
+         B("L3", 20, 148, 190, 40, "COPY src/", "layer 3 (read-only)", "b"),
+         T("im", 115, 210, "IMAGE (band, shared)", 12, "middle", "b")]
+for i in range(2):
+    x = 280 + i * 140
+    items += [B("w%d" % i, x, 150, 120, 38, "likhne wali layer", "patli, apni", "c", 0), B("cn%d" % i, x, 60, 120, 84, "container %d" % (i + 1), "image ki layers chalti", "a", 0)]
+items += [B("vol", 280, 230, 260, 38, "volume (data/)", "container hata, data bacha", "a", 0), A("va", 400, 190, 400, 230, "", "a", 0)]
+vis("dockc", 71, "Docker: image ki layers aur container", 560, 290, items, [
+    S("Image read-only layers ka stack hai: base Python, phir pip install, phir tumhara code."),
+    S("docker run karte hi ek container bana: wahi layers, upar se ek patli likhne wali layer.", s={"cn0": {"op": 1}, "w0": {"op": 1}}),
+    S("Doosra container bhi usi image se: layers copy nahi hoti, shared rehti hain. Isliye container sasta hai.", s={"cn1": {"op": 1}, "w1": {"op": 1}}),
+    S("Container ke andar jo likha wo uski patli layer mein jaata hai. Container hata to wo data bhi gaya.", s={"w0": {"c": "bad"}, "w1": {"c": "bad"}}),
+    S("Data bachana hai to volume mount karo: wo container ke bahar rehta hai.", s={"vol": {"op": 1}, "va": {"op": 1}, "w0": {"c": "c"}, "w1": {"c": "c"}}),
+])
+
+# ------------------------------------------------------------------ 20. tool use sequence (lesson 86)
+items = [B("U", 20, 20, 140, 36, "User", "", "mute"), B("M", 210, 20, 140, 36, "Model", "", "b"), B("C", 400, 20, 140, 36, "Tumhara code", "", "a")]
+for k, x in enumerate((90, 280, 470)):
+    items.append(A("lf%d" % k, x, 58, x, 300, "", "mute"))
+items += [A("s1", 90, 90, 280, 90, "sawaal: A ka 2019 margin?", "mute", 0),
+          A("s2", 280, 130, 470, 130, "tool_use: get_margin(A, 2019)", "b", 0),
+          B("pd", 400, 150, 140, 40, "pandas se asli", "number nikala", "a", 0),
+          A("s3", 470, 220, 280, 220, "tool_result: 18.4%", "a", 0),
+          A("s4", 280, 270, 90, 270, "jawab: margin 18.4% tha", "c", 0)]
+vis("tool", 86, "Tool use: model maangta hai, tumhara code karta hai", 560, 320, items, [
+    S("Teen kirdar: user, model, aur tumhara code. Model khud koi function nahi chalata."),
+    S("User sawaal puchta hai. Model ko tools ki list (naam + schema) pehle se di hui hai.", s={"s1": {"op": 1}}),
+    S("Model text ke badle ek structured request bhejta hai: get_margin(A, 2019).", s={"s2": {"op": 1}}),
+    S("Tumhara code arguments validate karke asli function chalata hai. Number tumhare data se aata hai.", s={"pd": {"op": 1}}),
+    S("Result model ko wapas jaata hai (tool_result).", s={"s3": {"op": 1}}),
+    S("Model ab us number se jawab likhta hai. Andaza nahi, data se.", s={"s4": {"op": 1}}),
+])
+
 for v in V:
     ids = [i["id"] for i in v["items"]]
     assert len(ids) == len(set(ids)), v["id"]

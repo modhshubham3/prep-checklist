@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project walkthrough: 7 saal ki grocery pipeline</title>
+<style>
+:root{--bg:#0f1720;--pn:#16212d;--tx:#e6edf3;--mu:#8b9bab;--ac:#4aa3ff;--ok:#3fb950;--wa:#e3a008;--hl:#1f3a5f}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif}
+#app{max-width:1280px;margin:0 auto;padding:12px 16px;display:flex;flex-direction:column;gap:10px;min-height:100vh}
+h1{font-size:16px;margin:0;color:var(--mu);font-weight:600}
+#bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#bar button{background:var(--pn);color:var(--tx);border:1px solid #2a3a4a;border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}
+#bar button:hover{border-color:var(--ac)}
+#sc{display:flex;gap:6px;flex-wrap:wrap}
+#sc b{font-weight:500;font-size:12px;padding:3px 8px;border-radius:999px;background:var(--pn);color:var(--mu);cursor:pointer;border:1px solid transparent}
+#sc b.on{color:var(--tx);border-color:var(--ac)}
+#main{display:grid;min-height:0;grid-template-columns:1.25fr 1fr;gap:10px;flex:1}
+@media(max-width:820px){#main{grid-template-columns:1fr}}
+.pane{background:var(--pn);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;min-height:300px}
+.ph{padding:6px 12px;font:12px ui-monospace,Menlo,Consolas,monospace;color:var(--mu);border-bottom:1px solid #223244}
+pre{margin:0;padding:8px 0;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;overflow:auto;flex:1}
+.ln{display:block;padding:0 12px 0 0;white-space:pre;border-left:3px solid transparent;transition:background .3s}
+.ln i{display:inline-block;width:34px;text-align:right;color:#4a5a6a;font-style:normal;margin-right:12px}
+.ln.on{background:var(--hl);border-left-color:var(--ac)}
+#term pre{color:#c9d6e2}.tl{display:block;white-space:pre-wrap;word-break:break-all;padding:0 10px}.tl.cmd{color:var(--ok)}.tl.warn{color:var(--wa)}.tl.pass{color:var(--ok)}
+#cap{background:var(--pn);border-left:4px solid var(--ac);padding:10px 14px;border-radius:8px;min-height:48px;font-size:16px}
+#note{color:var(--mu);font-size:12px}
+body.v #bar,body.v h1,body.v #note{display:none}body.v #app{padding:10px 12px;height:100vh}
+body.v #main{min-height:0}body.v .pane{height:100%}body.v pre{font-size:14px}body.v #cap{font-size:20px;min-height:64px}
+</style></head><body>
+<div id="app">
+<h1>Project walkthrough: 7 saal ki grocery pipeline (asli run)</h1>
+<div id="bar"><button id="pl">Pause</button><button id="pv">Peeche</button><button id="nx">Aage</button><button id="rs">Shuru se</button><span id="sc"></span></div>
+<div id="main"><div class="pane"><div class="ph" id="fn"></div><pre id="code"></pre></div><div class="pane" id="term"><div class="ph">terminal</div><pre id="out"></pre></div></div>
+<div id="cap"></div>
+<div id="note"></div>
+</div>
+<script>
+var D=__DATA__;
+var q=function(i){return document.getElementById(i)},S=D.scenes,cur=0,timers=[],playing=true,video=/[#&]v=1/.test(location.hash);
+if(video)document.body.className="v";
+q("note").textContent="Ye output asli run se liya gaya hai ("+D.generated+"): "+D.rows+" rows, "+D.tests+" tests pass. Retry ke beech ke wait ko tez dikhaya gaya hai. Project files: py/project/.";
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function clear(){timers.forEach(clearTimeout);timers=[]}
+function at(ms,f){timers.push(setTimeout(f,ms))}
+function cls(l){return /^\$ /.test(l)?"cmd":/WARNING|retry/i.test(l)?"warn":/PASS|passed|ALL CHECKS/.test(l)?"pass":""}
+function sceneMs(s){return Math.max(700+s.hl.length*2600+(s.hl.length?0:1200),700+Math.min(s.term.length,40)*140)+1800}
+function render(i){
+  clear();cur=i;var s=S[i];
+  [].forEach.call(q("sc").children,function(b,k){b.className=k==i?"on":""});
+  q("fn").textContent=s.file;
+  q("code").innerHTML=s.code.split("\n").map(function(l,k){return '<span class="ln" id="l'+k+'"><i>'+(k+1)+'</i>'+esc(l)+'</span>'}).join("");
+  q("out").innerHTML="";q("cap").textContent=s.title;
+  var t=700;
+  s.hl.forEach(function(h){at(t,function(){[].forEach.call(document.querySelectorAll(".ln.on"),function(e){e.className="ln"});var e=q("l"+h[0]);e.className="ln on";if(e.scrollIntoView&&!video)e.scrollIntoView({block:"nearest"});q("cap").textContent=h[1]});t+=2600});
+  if(!s.hl.length)t+=1200;
+  var t0=700;
+  s.term.forEach(function(l,k){at(t0+k*140,function(){var e=document.createElement("span");e.className="tl "+cls(l);e.textContent=l||" ";q("out").appendChild(e);q("out").scrollTop=1e6})});
+  var end=Math.max(t,t0+Math.min(s.term.length,40)*140)+1800;
+  at(end,function(){if(playing&&i<S.length-1)render(i+1);else if(i==S.length-1){window.__done=true;}});
+}
+S.forEach(function(s,k){var b=document.createElement("b");b.textContent=s.title.split(".")[0];b.title=s.title;b.onclick=function(){render(k)};q("sc").appendChild(b)});
+q("pl").onclick=function(){playing=!playing;q("pl").textContent=playing?"Pause":"Chalao";if(playing)render(cur)};
+q("pv").onclick=function(){render(Math.max(0,cur-1))};q("nx").onclick=function(){render(Math.min(S.length-1,cur+1))};q("rs").onclick=function(){playing=true;q("pl").textContent="Pause";render(0)};
+window.__total=S.reduce(function(a,s){return a+sceneMs(s)},0);
+render(0);
+</script></body></html>

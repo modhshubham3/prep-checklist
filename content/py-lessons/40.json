@@ -5,8 +5,8 @@
  "minutes": 25,
  "why": "Tumhe 7 saal ke grocery records pull karke profitability nikalni hai. Itni badi file ek saath RAM mein load karoge to server crash ho sakta hai. chunksize se file tukdon mein padhte hain, memory kam lagti hai aur script on-prem server par bhi chal jati hai.",
  "explain": [
-  "Normal pd.read_csv(path) poori file ek saath memory mein laata hai. Agar file 5 GB ki hai aur server par 8 GB RAM hai, to MemoryError aa sakta hai. JavaScript mein tum Node ka stream (fs.createReadStream) use karte ho badi file ke liye. Pandas mein same idea chunksize hai.",
-  "read_csv(path, chunksize=N) DataFrame return nahi karta, ek iterator return karta hai. Har baar for loop mein ek chunk milta hai, jo N rows ka chhota DataFrame hota hai. Ye JS ke async iterator / generator jaisa feel hota hai.",
+  "Normal pd.read_csv(path) poori file ek saath memory mein laata hai. Agar file 5 GB ki hai aur server par 8 GB RAM hai, to MemoryError aa sakta hai. C# mein tum StreamReader se badi file line-by-line padhte ho. Pandas mein same idea chunksize hai.",
+  "read_csv(path, chunksize=N) DataFrame return nahi karta, ek iterator return karta hai. Har baar for loop mein ek chunk milta hai, jo N rows ka chhota DataFrame hota hai. Ye C# ke IEnumerable / yield return jaisa feel hota hai.",
   "Pattern simple hai: ek running total (dict ya counter) bana lo, har chunk par groupby/sum karo, aur result ko running total mein jod do. Sum, count, min, max aise operations chunk-wise combine ho jate hain. Average ke liye sum aur count alag rakho, aur end mein divide karo (average of averages galat hota hai).",
   "Money ke liye paise ko integer mein rakho (amount_paise) aur dtype explicitly do, taaki float rounding ka issue na aaye. dtype dene se memory bhi kam lagti hai aur har chunk mein same type milta hai. Yaad rakho: chunk size ka koi magic number nahi hai, rows ya MB ke hisaab se test karke dekho.",
   "Limitation: jo kaam poore data ko ek saath dekhta hai (jaise global sort ya poore dataset par drop_duplicates) wo chunk-wise seedha nahi hota. Wahan alag approach chahiye (database, ya pehle partition karo). Ye lesson sirf aggregation wale case ko cover karta hai."
@@ -54,5 +54,6 @@
    "why": "Finance mein money ko integer paise mein rakhte hain, float nahi."
   }
  ],
- "takeaway": "Badi CSV ke liye chunksize se iterate karo, har chunk ka partial result running total mein jodo, aur average ke liye sum+count rakho."
+ "takeaway": "Badi CSV ke liye chunksize se iterate karo, har chunk ka partial result running total mein jodo, aur average ke liye sum+count rakho.",
+ "browser": true
 }

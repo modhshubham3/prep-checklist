@@ -5,16 +5,16 @@
  "minutes": 25,
  "why": "Job mein finance API se 7 saal ka data pull karna hai. Har API call HTTP hai: method, status code, headers (auth token) aur JSON body. Ye basics clear honge to debugging aur retry logic easy ho jayega.",
  "explain": [
-  "HTTP wahi hai jo tum fetch() ya axios mein use karte ho. Python mein bas syntax alag hai. Methods: GET (data padhna), POST (naya record banana), PUT/PATCH (update), DELETE (hatana).",
+  "HTTP wahi hai jo tum HttpClient (C#) ya Angular ke HttpClient mein use karte ho. Python mein bas syntax alag hai. Methods: GET (data padhna), POST (naya record banana), PUT/PATCH (update), DELETE (hatana).",
   "Status codes ko family se yaad rakho: 2xx success (200 OK, 201 Created), 4xx tumhari galti (401 token nahi, 404 nahi mila, 429 bahut requests), 5xx server ki galti. 5xx aur 429 par retry karte hain, baaki 4xx par retry ka fayda nahi.",
   "Headers metadata hote hain. Authorization: Bearer <token> se tum identify hote ho, Content-Type: application/json batata hai ki body JSON hai. Token kabhi code mein hard-code mat karo, env var use karo.",
   "JSON body: json.dumps() dict ko bytes/string banata hai (JSON.stringify jaisa), json.loads() wapas dict banata hai (JSON.parse jaisa). Money ko JSON mein string ya integer paise bhejo, float nahi, aur Python mein Decimal se padho.",
-  "Ek farq JS se: fetch() 404/500 par error throw nahi karta, lekin Python ki urllib 4xx/5xx par HTTPError raise karti hai. requests library mein raise_for_status() se same behaviour milta hai (is lesson mein stdlib use kiya taaki kuch install na karna pade).",
+  "Ek farq C# ke HttpClient se: HttpClient 404/500 par error throw nahi karta (EnsureSuccessStatusCode lagana padta), lekin Python ki urllib 4xx/5xx par HTTPError raise karti hai. requests library mein raise_for_status() se same behaviour milta hai (is lesson mein stdlib use kiya taaki kuch install na karna pade).",
   "Neeche ka code ek chhota local server (thread mein) banata hai taaki bina network ke GET, POST, 401, 404 sab try kar sako."
  ],
- "code": "from dataclasses import dataclass, field, asdict\nfrom decimal import Decimal\nfrom typing import TypedDict\n\n# TypedDict = TS interface for a plain dict (API JSON). Only type-checkers (mypy) enforce it.\nclass SaleRow(TypedDict):\n    store: str\n    amount_paise: int   # money as integer paise, never float\n\nraw: SaleRow = {\"store\": \"Pune-01\", \"amount_paise\": 125050}\n\n# dataclass = TS class with typed fields + auto constructor/repr/==\n@dataclass(frozen=True)  # frozen = immutable, like readonly\nclass Sale:\n    store: str\n    amount_paise: int\n    tags: list[str] = field(default_factory=list)  # mutable default needs default_factory\n\n    @property\n    def rupees(self) -> Decimal:\n        return Decimal(self.amount_paise) / 100\n\n    @classmethod\n    def from_api(cls, row: SaleRow) -> \"Sale\":\n        return cls(store=row[\"store\"], amount_paise=int(row[\"amount_paise\"]))\n\ns = Sale.from_api(raw)\nprint(s)                      # auto __repr__\nprint(s.rupees)               # Decimal, exact\nprint(s == Sale(\"Pune-01\", 125050))  # auto __eq__ -> True\nprint(asdict(s))              # back to dict, like JSON.stringify input\n\n# Type hints are NOT checked at runtime:\nbad = Sale(\"Pune-01\", \"oops\")\nprint(type(bad.amount_paise).__name__)  # str - no error!\n\n# Manual validation (what pydantic automates)\ndef validate(row: dict) -> Sale:\n    if not isinstance(row.get(\"amount_paise\"), int):\n        raise ValueError(f\"amount_paise must be int, got {row.get('amount_paise')!r}\")\n    return Sale(row[\"store\"], row[\"amount_paise\"])\n\ntry:\n    validate({\"store\": \"Pune-01\", \"amount_paise\": \"oops\"})\nexcept ValueError as e:\n    print(\"rejected:\", e)\n",
+ "code": "import json, threading, urllib.request, urllib.error\nfrom decimal import Decimal\nfrom http.server import BaseHTTPRequestHandler, HTTPServer\n\nclass H(BaseHTTPRequestHandler):\n    def do_GET(self):\n        ok = self.path == \"/items/1\"\n        body = {\"id\": 1, \"amount\": \"1250.50\"} if ok else {\"error\": \"not found\"}\n        data = json.dumps(body).encode()\n        self.send_response(200 if ok else 404)\n        self.send_header(\"Content-Type\", \"application/json\")\n        self.end_headers()\n        self.wfile.write(data)\n    def log_message(self, *a):\n        pass\n\nsrv = HTTPServer((\"127.0.0.1\", 0), H)\nport = srv.server_address[1]\nthreading.Thread(target=srv.serve_forever, daemon=True).start()\n\ndef get(path):\n    try:\n        with urllib.request.urlopen(f\"http://127.0.0.1:{port}{path}\") as r:\n            return r.status, json.loads(r.read())\n    except urllib.error.HTTPError as e:         # 4xx / 5xx par exception\n        return e.code, json.loads(e.read())\n\nprint(get(\"/items/1\"))\nprint(get(\"/items/99\"))\nsrv.shutdown()",
  "runnable": true,
- "output": "(200, {'id': 1, 'amount': '1250.50'})\n(404, {'error': 'not found'})\n(401, {'error': 'no token'})\n201 {'id': 2, 'amount': '99.90'}\n100.00",
+ "output": "(200, {'id': 1, 'amount': '1250.50'})\n(404, {'error': 'not found'})",
  "exercise": {
   "task": "classify(code) function likho: 2xx ke liye 'ok', 429 aur 5xx ke liye 'retry', baaki ke liye 'fail' return kare. [200, 201, 404, 429, 503] par test karo.",
   "hint": "range check: 200 <= code < 300. 5xx ke liye 500 <= code < 600.",
@@ -44,7 +44,7 @@
    "why": "5xx (aur 429) temporary ho sakte hain, isliye retry karte hain."
   },
   {
-   "q": "JSON string ko Python dict banane ka function kaun sa hai (JS ke JSON.parse jaisa)?",
+   "q": "JSON string ko Python dict banane ka function kaun sa hai (JsonSerializer.Deserialize jaisa)?",
    "options": [
     "json.dumps",
     "json.loads",
@@ -55,5 +55,6 @@
    "why": "loads = load string; dumps = dump to string."
   }
  ],
- "takeaway": "Method + status family + Authorization header + JSON body: bas ye four cheezein samajh lo to koi bhi API padhna aasaan hai."
+ "takeaway": "Method + status family + Authorization header + JSON body: bas ye four cheezein samajh lo to koi bhi API padhna aasaan hai.",
+ "browser": false
 }

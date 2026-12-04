@@ -8,7 +8,7 @@
   "LLM ko seedha 'trust' mat karo. Maan lo wo sahi JSON dega, par kabhi wo 'Sure! The category is travel' jaisa sentence bhej deta hai, ya list ke bahar ki category bana deta hai.",
   "Isliye teen guard lagate hain: (1) JSON parse karo aur fail hone par fallback do, (2) category allowed list mein hai ya nahi check karo, (3) shaq ho to 'unknown' bhejo aur kisi insaan ko review ke liye rakho.",
   "Neeche code mein asli LLM ki jagah ek fake function hai, taaki yeh bina internet aur API key ke chale. Asli code mein sirf fake_llm ki jagah SDK ka call aayega (model ka naam env var se lo, docs check karke).",
-  "JS mein tum shayad `try { JSON.parse(x) } catch {}` likhte ho. Python mein wahi `try/except json.JSONDecodeError` hai. Missing key par `KeyError` aata hai, to dono pakdo."
+  "C# mein tum shayad `try { JsonSerializer.Deserialize(x) } catch {}` likhte ho. Python mein wahi `try/except json.JSONDecodeError` hai. Missing key par `KeyError` aata hai, to dono pakdo."
  ],
  "code": "import json\n\nALLOWED = {\"groceries\", \"fuel\", \"salary\", \"unknown\"}\n\ndef fake_llm(prompt):          # real life: yahan SDK ka call aayega\n    text = prompt.lower()\n    if \"salary\" in text: return '{\"category\": \"salary\"}'\n    if \"petrol\" in text: return '{\"category\": \"fuel\"}'\n    if \"bigbasket\" in text: return '{\"category\": \"groceries\"}'\n    if \"cab\" in text: return \"Sure! The category is travel\"   # JSON nahi diya\n    return '{\"category\": \"shopping\"}'                          # allowed list ke bahar\n\ndef classify(desc):\n    raw = fake_llm(\"Classify: \" + desc + \". Reply only JSON {category}.\")\n    try:\n        cat = json.loads(raw)[\"category\"]\n    except (json.JSONDecodeError, KeyError):\n        return \"unknown\"\n    return cat if cat in ALLOWED else \"unknown\"\n\nfor d in [\"BigBasket order 1200\", \"Petrol pump 800\", \"Salary Dec\", \"Local cab ride\", \"Amazon gadget\"]:\n    print(d, \"->\", classify(d))",
  "runnable": true,
@@ -53,5 +53,6 @@
    "why": "fake_llm asli call ki jagah rakha gaya hai."
   }
  ],
- "takeaway": "LLM ka output ek 'untrusted input' hai: parse karo, allowed list se milao, shaq ho to unknown aur review."
+ "takeaway": "LLM ka output ek 'untrusted input' hai: parse karo, allowed list se milao, shaq ho to unknown aur review.",
+ "browser": true
 }

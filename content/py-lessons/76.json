@@ -5,7 +5,7 @@
  "minutes": 30,
  "why": "Job mein on-prem Dell/Lenovo servers hain, aur wahan scripts chalane ke liye SSH aur Linux commands aani chahiye. Agar sirf ek banda server access jaanta hai to 'script one person pe depend karti hai' wali problem wahi se aati hai. Is lesson se tum khud login, file copy aur permissions samajh paoge.",
  "explain": [
-  "SSH ek secure remote login hai: tum apne laptop se server ke terminal mein pahunchte ho. Command hoti hai `ssh user@host`. JavaScript mein jaise `npm run` local chalta hai, yahan commands remote machine pe chalti hain. Real server se connect yahan nahi kar sakte, isliye code sirf commands banata aur files check karta hai.",
+  "SSH ek secure remote login hai: tum apne laptop se server ke terminal mein pahunchte ho. Command hoti hai `ssh user@host`. C# mein jaise `dotnet run` local chalta hai, yahan commands remote machine pe chalti hain. Real server se connect yahan nahi kar sakte, isliye code sirf commands banata aur files check karta hai.",
   "Login password se bhi ho sakta hai, par key pair behtar hai: private key tumhare paas rehti hai, public key server ke `~/.ssh/authorized_keys` mein. Private key kabhi share ya GitHub pe mat daalo. Ssh private key ki permissions loose ho (group/others ko access) to use refuse kar deta hai, isliye `chmod 600` zaroori hai.",
   "Linux permissions teen groups ke hain: owner, group, others, aur har ek ke liye read(4), write(2), execute(1). 600 matlab sirf owner read+write. `ls -l` mein ye `-rw-------` dikhta hai. Python mein `os.stat` aur `stat.S_IMODE` se same mode padh sakte ho (octal number, 0o600).",
   "`~/.ssh/config` mein host alias bana lo (HostName, User, Port, IdentityFile), phir sirf `ssh grocery-srv` likhna padta hai. Ye file team ke saath document karo, taaki koi bhi naya banda same tarah connect kar sake. Ye 'ek insaan pe dependency' kam karta hai.",
@@ -55,5 +55,6 @@
    "why": "shlex.quote path ko shell ke liye safe single argument bana deta hai."
   }
  ],
- "takeaway": "SSH key ko chmod 600 rakho, ~/.ssh/config mein host alias document karo, aur remote paths shlex.quote se safe banao."
+ "takeaway": "SSH key ko chmod 600 rakho, ~/.ssh/config mein host alias document karo, aur remote paths shlex.quote se safe banao.",
+ "browser": false
 }

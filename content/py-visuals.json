@@ -5015,110 +5015,266 @@
  {
   "id": "pdvec",
   "lesson": 31,
-  "title": "pandas: poore column par ek saath",
+  "title": "pandas: loop nahi, poora column ek saath",
   "w": 560,
-  "h": 170,
+  "h": 310,
   "items": [
    {
-    "id": "lt",
+    "id": "h1",
     "t": "text",
     "x": 20,
     "y": 22,
-    "label": "Python loop",
+    "label": "Python loop: ek ek cell",
     "size": 14,
     "anchor": "start",
-    "c": "bad",
+    "c": "b",
     "op": 1
    },
    {
-    "id": "rt",
+    "id": "h2",
     "t": "text",
-    "x": 290,
+    "x": 300,
     "y": 22,
-    "label": "pandas column",
+    "label": "pandas: poora column ek saath",
     "size": 14,
     "anchor": "start",
-    "c": "c",
+    "c": "a",
+    "op": 1
+   },
+   {
+    "id": "fx",
+    "t": "text",
+    "x": 20,
+    "y": 52,
+    "label": "df['profit'] = df['rev'] - df['cost']",
+    "size": 12,
+    "anchor": "start",
+    "c": "mute",
     "op": 1
    },
    {
     "id": "l0",
     "t": "box",
     "x": 20,
-    "y": 34,
-    "w": 250,
-    "h": 54,
-    "label": "for r in rows: r['a'] - r['b']",
-    "sub": "har row par overhead",
-    "c": "bad",
-    "op": 0
+    "y": 72,
+    "w": 220,
+    "h": 32,
+    "label": "rev - cost",
+    "sub": "row 0",
+    "c": "mute",
+    "op": 1
    },
    {
-    "id": "r0",
+    "id": "p0",
     "t": "box",
-    "x": 290,
-    "y": 34,
-    "w": 250,
-    "h": 54,
-    "label": "df['a'] - df['b']",
-    "sub": "poore column par ek saath",
-    "c": "c",
-    "op": 0
+    "x": 300,
+    "y": 72,
+    "w": 220,
+    "h": 32,
+    "label": "rev - cost",
+    "sub": "row 0",
+    "c": "mute",
+    "op": 1
    },
    {
     "id": "l1",
     "t": "box",
     "x": 20,
-    "y": 98,
-    "w": 250,
-    "h": 54,
-    "label": "10 lakh rows",
-    "sub": "bahut dheema",
-    "c": "bad",
-    "op": 0
+    "y": 110,
+    "w": 220,
+    "h": 32,
+    "label": "rev - cost",
+    "sub": "row 1",
+    "c": "mute",
+    "op": 1
    },
    {
-    "id": "r1",
+    "id": "p1",
     "t": "box",
-    "x": 290,
-    "y": 98,
-    "w": 250,
-    "h": 54,
-    "label": "10 lakh rows",
-    "sub": "kayi guna tez",
-    "c": "c",
-    "op": 0
+    "x": 300,
+    "y": 110,
+    "w": 220,
+    "h": 32,
+    "label": "rev - cost",
+    "sub": "row 1",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "l2",
+    "t": "box",
+    "x": 20,
+    "y": 148,
+    "w": 220,
+    "h": 32,
+    "label": "rev - cost",
+    "sub": "row 2",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "p2",
+    "t": "box",
+    "x": 300,
+    "y": 148,
+    "w": 220,
+    "h": 32,
+    "label": "rev - cost",
+    "sub": "row 2",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "l3",
+    "t": "box",
+    "x": 20,
+    "y": 186,
+    "w": 220,
+    "h": 32,
+    "label": "rev - cost",
+    "sub": "row 3",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "p3",
+    "t": "box",
+    "x": 300,
+    "y": 186,
+    "w": 220,
+    "h": 32,
+    "label": "rev - cost",
+    "sub": "row 3",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "l4",
+    "t": "box",
+    "x": 20,
+    "y": 224,
+    "w": 220,
+    "h": 32,
+    "label": "rev - cost",
+    "sub": "row 4",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "p4",
+    "t": "box",
+    "x": 300,
+    "y": 224,
+    "w": 220,
+    "h": 32,
+    "label": "rev - cost",
+    "sub": "row 4",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "n1",
+    "t": "text",
+    "x": 20,
+    "y": 280,
+    "label": "",
+    "size": 13,
+    "anchor": "start",
+    "c": "b",
+    "op": 1
+   },
+   {
+    "id": "n2",
+    "t": "text",
+    "x": 300,
+    "y": 280,
+    "label": "",
+    "size": 13,
+    "anchor": "start",
+    "c": "a",
+    "op": 1
    }
   ],
   "steps": [
    {
-    "cap": "Ek DataFrame Excel sheet hai jise code se chalate ho.",
+    "cap": "Dono taraf wahi kaam: har row ka profit = rev - cost. Fark yeh hai ki kaam kaise hota hai.",
     "set": {}
    },
    {
-    "cap": "Vectorised: loop andar C mein chalta hai.",
+    "cap": "Loop: row 0 ka cell bhara. Har baar Python ka overhead (type check, loop step).",
     "set": {
      "l0": {
-      "op": 1
+      "c": "c"
      },
-     "r0": {
-      "op": 1
+     "n1": {
+      "label": "1 / 5 cells bhare"
+     },
+     "p0": {
+      "c": "a"
+     },
+     "p1": {
+      "c": "a"
+     },
+     "p2": {
+      "c": "a"
+     },
+     "p3": {
+      "c": "a"
+     },
+     "p4": {
+      "c": "a"
+     },
+     "n2": {
+      "label": "5 / 5 ek hi baar mein"
      }
     }
    },
    {
-    "cap": "Isliye 7 saal ka data DataFrame mein lete hain.",
+    "cap": "Loop: row 1 ka cell bhara. Har baar Python ka overhead (type check, loop step).",
     "set": {
      "l1": {
-      "op": 1
+      "c": "c"
      },
-     "r1": {
-      "op": 1
+     "n1": {
+      "label": "2 / 5 cells bhare"
      }
     }
    },
    {
-    "cap": "Kaam poore column par socho, ek row par nahi.",
+    "cap": "Loop: row 2 ka cell bhara. Har baar Python ka overhead (type check, loop step).",
+    "set": {
+     "l2": {
+      "c": "c"
+     },
+     "n1": {
+      "label": "3 / 5 cells bhare"
+     }
+    }
+   },
+   {
+    "cap": "Loop: row 3 ka cell bhara. Har baar Python ka overhead (type check, loop step).",
+    "set": {
+     "l3": {
+      "c": "c"
+     },
+     "n1": {
+      "label": "4 / 5 cells bhare"
+     }
+    }
+   },
+   {
+    "cap": "Loop: row 4 ka cell bhara. Har baar Python ka overhead (type check, loop step).",
+    "set": {
+     "l4": {
+      "c": "c"
+     },
+     "n1": {
+      "label": "5 / 5 cells bhare"
+     }
+    }
+   },
+   {
+    "cap": "pandas ne poora column C ke andar ek saath compute kiya. 10 lakh rows par ye kayi guna tez hai: isiliye loop nahi, column socho.",
     "set": {}
    }
   ]
@@ -5450,111 +5606,310 @@
  {
   "id": "cat",
   "lesson": 34,
-  "title": "category: naam ek baar, baaki ishaara",
+  "title": "category: naam ek baar, rows mein sirf code",
   "w": 560,
-  "h": 170,
+  "h": 380,
   "items": [
    {
-    "id": "lt",
+    "id": "t1",
     "t": "text",
     "x": 20,
     "y": 22,
-    "label": "object (text)",
-    "size": 14,
+    "label": "status column (object): har row mein poora text",
+    "size": 13,
     "anchor": "start",
     "c": "b",
     "op": 1
    },
    {
-    "id": "rt",
+    "id": "t2",
     "t": "text",
-    "x": 290,
-    "y": 22,
-    "label": "category",
-    "size": 14,
+    "x": 20,
+    "y": 188,
+    "label": "status column (category): lookup table + chhote codes",
+    "size": 13,
     "anchor": "start",
     "c": "a",
+    "op": 0
+   },
+   {
+    "id": "o0",
+    "t": "box",
+    "x": 20,
+    "y": 46,
+    "w": 80,
+    "h": 40,
+    "label": "PAID",
+    "sub": "text",
+    "c": "mute",
     "op": 1
    },
    {
-    "id": "l0",
+    "id": "o1",
+    "t": "box",
+    "x": 108,
+    "y": 46,
+    "w": 80,
+    "h": 40,
+    "label": "PENDING",
+    "sub": "text",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "o2",
+    "t": "box",
+    "x": 196,
+    "y": 46,
+    "w": 80,
+    "h": 40,
+    "label": "PAID",
+    "sub": "text",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "o3",
+    "t": "box",
+    "x": 284,
+    "y": 46,
+    "w": 80,
+    "h": 40,
+    "label": "REFUND",
+    "sub": "text",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "o4",
+    "t": "box",
+    "x": 372,
+    "y": 46,
+    "w": 80,
+    "h": 40,
+    "label": "PAID",
+    "sub": "text",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "o5",
+    "t": "box",
+    "x": 460,
+    "y": 46,
+    "w": 80,
+    "h": 40,
+    "label": "PENDING",
+    "sub": "text",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "om",
+    "t": "text",
+    "x": 20,
+    "y": 112,
+    "label": "memory: 6 x poora text",
+    "size": 12,
+    "anchor": "start",
+    "c": "b",
+    "op": 1
+   },
+   {
+    "id": "c0",
     "t": "box",
     "x": 20,
-    "y": 34,
-    "w": 250,
-    "h": 54,
-    "label": "'Pune' x 10 lakh",
-    "sub": "har baar poora text",
-    "c": "b",
+    "y": 216,
+    "w": 80,
+    "h": 40,
+    "label": "0",
+    "sub": "code",
+    "c": "mute",
     "op": 0
    },
    {
-    "id": "r0",
+    "id": "c1",
     "t": "box",
-    "x": 290,
-    "y": 34,
-    "w": 250,
-    "h": 54,
-    "label": "'Pune' x 10 lakh",
-    "sub": "ek baar + chhota ishaara",
+    "x": 108,
+    "y": 216,
+    "w": 80,
+    "h": 40,
+    "label": "1",
+    "sub": "code",
+    "c": "mute",
+    "op": 0
+   },
+   {
+    "id": "c2",
+    "t": "box",
+    "x": 196,
+    "y": 216,
+    "w": 80,
+    "h": 40,
+    "label": "0",
+    "sub": "code",
+    "c": "mute",
+    "op": 0
+   },
+   {
+    "id": "c3",
+    "t": "box",
+    "x": 284,
+    "y": 216,
+    "w": 80,
+    "h": 40,
+    "label": "2",
+    "sub": "code",
+    "c": "mute",
+    "op": 0
+   },
+   {
+    "id": "c4",
+    "t": "box",
+    "x": 372,
+    "y": 216,
+    "w": 80,
+    "h": 40,
+    "label": "0",
+    "sub": "code",
+    "c": "mute",
+    "op": 0
+   },
+   {
+    "id": "c5",
+    "t": "box",
+    "x": 460,
+    "y": 216,
+    "w": 80,
+    "h": 40,
+    "label": "1",
+    "sub": "code",
+    "c": "mute",
+    "op": 0
+   },
+   {
+    "id": "k0",
+    "t": "box",
+    "x": 20,
+    "y": 290,
+    "w": 140,
+    "h": 38,
+    "label": "0 = PAID",
+    "sub": "lookup table",
     "c": "a",
     "op": 0
    },
    {
-    "id": "l1",
+    "id": "k1",
     "t": "box",
-    "x": 20,
-    "y": 98,
-    "w": 250,
-    "h": 54,
-    "label": "memory",
-    "sub": "bahut",
-    "c": "b",
+    "x": 170,
+    "y": 290,
+    "w": 140,
+    "h": 38,
+    "label": "1 = PENDING",
+    "sub": "lookup table",
+    "c": "a",
     "op": 0
    },
    {
-    "id": "r1",
+    "id": "k2",
     "t": "box",
-    "x": 290,
-    "y": 98,
-    "w": 250,
-    "h": 54,
-    "label": "memory",
-    "sub": "kayi guna kam",
+    "x": 320,
+    "y": 290,
+    "w": 140,
+    "h": 38,
+    "label": "2 = REFUND",
+    "sub": "lookup table",
+    "c": "a",
+    "op": 0
+   },
+   {
+    "id": "cm",
+    "t": "text",
+    "x": 20,
+    "y": 352,
+    "label": "memory: 3 naam ek baar + 6 chhote integers",
+    "size": 12,
+    "anchor": "start",
     "c": "a",
     "op": 0
    }
   ],
   "steps": [
    {
-    "cap": "Har column ka ek type hota hai.",
+    "cap": "object column mein har row ka poora text alag store hota hai. 'PAID' 10 lakh baar likha jaata hai.",
     "set": {}
    },
    {
-    "cap": "Dohrate naam category mein jaate hain.",
+    "cap": "Matlab dohrate naam baar baar memory khate hain.",
     "set": {
-     "l0": {
+     "o0": {
+      "c": "bad"
+     },
+     "o2": {
+      "c": "bad"
+     },
+     "o4": {
+      "c": "bad"
+     }
+    }
+   },
+   {
+    "cap": "astype('category') karo: pandas unique naam ek baar ek lookup table mein rakhta hai.",
+    "set": {
+     "k0": {
       "op": 1
      },
-     "r0": {
+     "k1": {
+      "op": 1
+     },
+     "k2": {
+      "op": 1
+     },
+     "t2": {
       "op": 1
      }
     }
    },
    {
-    "cap": "info(memory_usage='deep') se naapo.",
+    "cap": "Har row mein ab sirf chhota integer code hai (PAID = 0).",
     "set": {
-     "l1": {
+     "c0": {
       "op": 1
      },
-     "r1": {
+     "c1": {
+      "op": 1
+     },
+     "c2": {
+      "op": 1
+     },
+     "c3": {
+      "op": 1
+     },
+     "c4": {
+      "op": 1
+     },
+     "c5": {
       "op": 1
      }
     }
    },
    {
-    "cap": "Store aur product ke naam category mein: 7 saal ka data laptop mein aa jaata hai.",
-    "set": {}
+    "cap": "Dekhne mein wahi values, par memory kayi guna kam. 7 saal ka data laptop mein aa jaata hai.",
+    "set": {
+     "cm": {
+      "op": 1
+     },
+     "o0": {
+      "c": "mute"
+     },
+     "o2": {
+      "c": "mute"
+     },
+     "o4": {
+      "c": "mute"
+     }
+    }
    }
   ]
  },
@@ -6624,110 +6979,443 @@
  {
   "id": "parq",
   "lesson": 41,
-  "title": "CSV vs Parquet",
+  "title": "CSV vs Parquet: sirf amount chahiye to?",
   "w": 560,
-  "h": 170,
+  "h": 265,
   "items": [
    {
-    "id": "lt",
+    "id": "a",
     "t": "text",
     "x": 20,
     "y": 22,
-    "label": "CSV",
+    "label": "CSV: row-by-row text file",
     "size": 14,
     "anchor": "start",
     "c": "b",
     "op": 1
    },
    {
-    "id": "rt",
+    "id": "b",
     "t": "text",
-    "x": 290,
+    "x": 300,
     "y": 22,
-    "label": "Parquet",
+    "label": "Parquet: column-by-column",
     "size": 14,
     "anchor": "start",
     "c": "a",
     "op": 1
    },
    {
-    "id": "l0",
+    "id": "r00",
     "t": "box",
     "x": 20,
-    "y": 34,
-    "w": 250,
-    "h": 54,
-    "label": "text, type andaza",
-    "sub": "'007' -> 7 ho sakta hai",
-    "c": "b",
-    "op": 0
+    "y": 50,
+    "w": 76,
+    "h": 34,
+    "label": "id",
+    "sub": "",
+    "c": "mute",
+    "op": 1
    },
    {
-    "id": "r0",
+    "id": "q00",
     "t": "box",
-    "x": 290,
-    "y": 34,
-    "w": 250,
-    "h": 54,
-    "label": "types file mein likhe",
-    "sub": "andaza nahi",
-    "c": "a",
-    "op": 0
+    "x": 300,
+    "y": 50,
+    "w": 76,
+    "h": 34,
+    "label": "id",
+    "sub": "",
+    "c": "mute",
+    "op": 1
    },
    {
-    "id": "l1",
+    "id": "r01",
+    "t": "box",
+    "x": 102,
+    "y": 50,
+    "w": 76,
+    "h": 34,
+    "label": "store",
+    "sub": "",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "q01",
+    "t": "box",
+    "x": 382,
+    "y": 50,
+    "w": 76,
+    "h": 34,
+    "label": "store",
+    "sub": "",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "r02",
+    "t": "box",
+    "x": 184,
+    "y": 50,
+    "w": 76,
+    "h": 34,
+    "label": "amount",
+    "sub": "",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "q02",
+    "t": "box",
+    "x": 464,
+    "y": 50,
+    "w": 76,
+    "h": 34,
+    "label": "amount",
+    "sub": "",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "r10",
     "t": "box",
     "x": 20,
-    "y": 98,
-    "w": 250,
-    "h": 54,
-    "label": "poori file padho",
-    "sub": "dheema",
-    "c": "b",
-    "op": 0
+    "y": 90,
+    "w": 76,
+    "h": 34,
+    "label": "1",
+    "sub": "",
+    "c": "mute",
+    "op": 1
    },
    {
-    "id": "r1",
+    "id": "q10",
     "t": "box",
-    "x": 290,
-    "y": 98,
-    "w": 250,
-    "h": 54,
-    "label": "sirf zaroori column",
-    "sub": "tez aur chhota",
+    "x": 300,
+    "y": 90,
+    "w": 76,
+    "h": 34,
+    "label": "1",
+    "sub": "",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "r11",
+    "t": "box",
+    "x": 102,
+    "y": 90,
+    "w": 76,
+    "h": 34,
+    "label": "S1",
+    "sub": "",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "q11",
+    "t": "box",
+    "x": 382,
+    "y": 90,
+    "w": 76,
+    "h": 34,
+    "label": "S1",
+    "sub": "",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "r12",
+    "t": "box",
+    "x": 184,
+    "y": 90,
+    "w": 76,
+    "h": 34,
+    "label": "100",
+    "sub": "",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "q12",
+    "t": "box",
+    "x": 464,
+    "y": 90,
+    "w": 76,
+    "h": 34,
+    "label": "100",
+    "sub": "",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "r20",
+    "t": "box",
+    "x": 20,
+    "y": 130,
+    "w": 76,
+    "h": 34,
+    "label": "2",
+    "sub": "",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "q20",
+    "t": "box",
+    "x": 300,
+    "y": 130,
+    "w": 76,
+    "h": 34,
+    "label": "2",
+    "sub": "",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "r21",
+    "t": "box",
+    "x": 102,
+    "y": 130,
+    "w": 76,
+    "h": 34,
+    "label": "S2",
+    "sub": "",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "q21",
+    "t": "box",
+    "x": 382,
+    "y": 130,
+    "w": 76,
+    "h": 34,
+    "label": "S2",
+    "sub": "",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "r22",
+    "t": "box",
+    "x": 184,
+    "y": 130,
+    "w": 76,
+    "h": 34,
+    "label": "200",
+    "sub": "",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "q22",
+    "t": "box",
+    "x": 464,
+    "y": 130,
+    "w": 76,
+    "h": 34,
+    "label": "200",
+    "sub": "",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "r30",
+    "t": "box",
+    "x": 20,
+    "y": 170,
+    "w": 76,
+    "h": 34,
+    "label": "3",
+    "sub": "",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "q30",
+    "t": "box",
+    "x": 300,
+    "y": 170,
+    "w": 76,
+    "h": 34,
+    "label": "3",
+    "sub": "",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "r31",
+    "t": "box",
+    "x": 102,
+    "y": 170,
+    "w": 76,
+    "h": 34,
+    "label": "S3",
+    "sub": "",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "q31",
+    "t": "box",
+    "x": 382,
+    "y": 170,
+    "w": 76,
+    "h": 34,
+    "label": "S3",
+    "sub": "",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "r32",
+    "t": "box",
+    "x": 184,
+    "y": 170,
+    "w": 76,
+    "h": 34,
+    "label": "300",
+    "sub": "",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "q32",
+    "t": "box",
+    "x": 464,
+    "y": 170,
+    "w": 76,
+    "h": 34,
+    "label": "300",
+    "sub": "",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "n1",
+    "t": "text",
+    "x": 20,
+    "y": 235,
+    "label": "",
+    "size": 13,
+    "anchor": "start",
+    "c": "b",
+    "op": 1
+   },
+   {
+    "id": "n2",
+    "t": "text",
+    "x": 300,
+    "y": 235,
+    "label": "",
+    "size": 13,
+    "anchor": "start",
     "c": "a",
-    "op": 0
+    "op": 1
    }
   ],
   "steps": [
    {
-    "cap": "Processed data ke liye parquet behtar.",
+    "cap": "Wahi table do format mein. CSV ek ek row ka text likhta hai. Parquet ek ek column alag block mein rakhta hai.",
     "set": {}
    },
    {
-    "cap": "Parquet mein type file ke andar hota hai.",
+    "cap": "Sawaal: sirf 'amount' column chahiye.",
     "set": {
-     "l0": {
-      "op": 1
+     "r02": {
+      "c": "a"
      },
-     "r0": {
-      "op": 1
+     "q02": {
+      "c": "a"
+     },
+     "q12": {
+      "c": "a"
+     },
+     "q22": {
+      "c": "a"
+     },
+     "q32": {
+      "c": "a"
+     },
+     "r12": {
+      "c": "a"
+     },
+     "r22": {
+      "c": "a"
+     },
+     "r32": {
+      "c": "a"
      }
     }
    },
    {
-    "cap": "Column ke hisaab se compress.",
+    "cap": "CSV: poori file ki har line padhni padti hai, phir amount alag karo.",
     "set": {
-     "l1": {
-      "op": 1
+     "r00": {
+      "c": "bad"
      },
-     "r1": {
-      "op": 1
+     "r01": {
+      "c": "bad"
+     },
+     "r10": {
+      "c": "bad"
+     },
+     "r11": {
+      "c": "bad"
+     },
+     "r20": {
+      "c": "bad"
+     },
+     "r21": {
+      "c": "bad"
+     },
+     "r30": {
+      "c": "bad"
+     },
+     "r31": {
+      "c": "bad"
+     },
+     "n1": {
+      "label": "12 cells padhe, 4 kaam ke"
      }
     }
    },
    {
-    "cap": "pyarrow ya fastparquet alag install karna padta hai.",
+    "cap": "Parquet: sirf amount wala block padha. Baaki columns chhue hi nahi.",
+    "set": {
+     "n2": {
+      "label": "4 cells padhe, 4 kaam ke"
+     },
+     "q00": {
+      "op": 0.2
+     },
+     "q10": {
+      "op": 0.2
+     },
+     "q20": {
+      "op": 0.2
+     },
+     "q30": {
+      "op": 0.2
+     },
+     "q01": {
+      "op": 0.2
+     },
+     "q11": {
+      "op": 0.2
+     },
+     "q21": {
+      "op": 0.2
+     },
+     "q31": {
+      "op": 0.2
+     }
+    }
+   },
+   {
+    "cap": "Upar se Parquet mein type file ke andar likha hota hai ('007' kabhi 7 nahi banta) aur column compress hota hai: chhota aur tez.",
     "set": {}
    }
   ]
@@ -9656,162 +10344,216 @@
  {
   "id": "commits",
   "lesson": 63,
-  "title": "Git: commits ki zanjeer",
+  "title": "Git: commits ki zanjeer aur branch",
   "w": 560,
-  "h": 302,
+  "h": 270,
   "items": [
    {
-    "id": "n0",
-    "t": "box",
-    "x": 115,
-    "y": 14,
-    "w": 330,
-    "h": 46,
-    "label": "commit A",
-    "sub": "pehli tasveer",
+    "id": "t",
+    "t": "text",
+    "x": 20,
+    "y": 22,
+    "label": "Har commit apne parent ko point karta hai",
+    "size": 13,
+    "anchor": "start",
     "c": "mute",
     "op": 1
    },
    {
-    "id": "n1",
+    "id": "cA",
     "t": "box",
-    "x": 115,
-    "y": 86,
-    "w": 330,
+    "x": 20,
+    "y": 110,
+    "w": 70,
     "h": 46,
-    "label": "commit B",
-    "sub": "A ko point karta hai",
-    "c": "mute",
+    "label": "A",
+    "sub": "commit",
+    "c": "b",
     "op": 1
    },
    {
-    "id": "n2",
+    "id": "cB",
     "t": "box",
-    "x": 115,
-    "y": 158,
-    "w": 330,
+    "x": 140,
+    "y": 110,
+    "w": 70,
     "h": 46,
-    "label": "commit C",
-    "sub": "B ko point karta hai",
-    "c": "mute",
+    "label": "B",
+    "sub": "commit",
+    "c": "b",
     "op": 1
    },
    {
-    "id": "n3",
+    "id": "cC",
     "t": "box",
-    "x": 115,
-    "y": 230,
-    "w": 330,
+    "x": 260,
+    "y": 110,
+    "w": 70,
     "h": 46,
-    "label": "branch main",
-    "sub": "sirf C ka naam",
-    "c": "mute",
+    "label": "C",
+    "sub": "commit",
+    "c": "b",
     "op": 1
    },
    {
-    "id": "a0",
+    "id": "ab",
     "t": "arrow",
-    "x1": 280,
-    "y1": 60,
-    "x2": 280,
-    "y2": 86,
+    "x1": 90,
+    "y1": 133,
+    "x2": 140,
+    "y2": 133,
     "label": "",
     "c": "mute",
-    "op": 0.35
+    "op": 0
    },
    {
-    "id": "a1",
+    "id": "bc",
     "t": "arrow",
-    "x1": 280,
-    "y1": 132,
-    "x2": 280,
-    "y2": 158,
+    "x1": 210,
+    "y1": 133,
+    "x2": 260,
+    "y2": 133,
     "label": "",
     "c": "mute",
-    "op": 0.35
+    "op": 0
    },
    {
-    "id": "a2",
+    "id": "main",
+    "t": "box",
+    "x": 250,
+    "y": 40,
+    "w": 100,
+    "h": 34,
+    "label": "main",
+    "sub": "branch label",
+    "c": "a",
+    "op": 0
+   },
+   {
+    "id": "mm",
     "t": "arrow",
-    "x1": 280,
-    "y1": 204,
-    "x2": 280,
-    "y2": 230,
+    "x1": 300,
+    "y1": 74,
+    "x2": 300,
+    "y2": 108,
+    "label": "",
+    "c": "a",
+    "op": 0
+   },
+   {
+    "id": "cD",
+    "t": "box",
+    "x": 380,
+    "y": 190,
+    "w": 70,
+    "h": 46,
+    "label": "D",
+    "sub": "feature",
+    "c": "c",
+    "op": 0
+   },
+   {
+    "id": "dc",
+    "t": "arrow",
+    "x1": 385,
+    "y1": 190,
+    "x2": 330,
+    "y2": 156,
     "label": "",
     "c": "mute",
-    "op": 0.35
+    "op": 0
+   },
+   {
+    "id": "cM",
+    "t": "box",
+    "x": 470,
+    "y": 110,
+    "w": 90,
+    "h": 46,
+    "label": "M",
+    "sub": "merge commit",
+    "c": "c",
+    "op": 0
+   },
+   {
+    "id": "mc",
+    "t": "arrow",
+    "x1": 470,
+    "y1": 133,
+    "x2": 332,
+    "y2": 133,
+    "label": "",
+    "c": "c",
+    "op": 0
+   },
+   {
+    "id": "md",
+    "t": "arrow",
+    "x1": 510,
+    "y1": 156,
+    "x2": 450,
+    "y2": 195,
+    "label": "",
+    "c": "c",
+    "op": 0
    }
   ],
   "steps": [
    {
-    "cap": "Git tasveerein sambhalta hai.",
+    "cap": "Commit A: poore project ka snapshot. Pehla commit, koi parent nahi.",
     "set": {}
    },
    {
-    "cap": "Poore project ka snapshot.",
+    "cap": "Commit B: naya snapshot, aur ye A ko yaad rakhta hai (parent).",
     "set": {
-     "n0": {
-      "c": "a"
+     "ab": {
+      "op": 1
      }
     }
    },
    {
-    "cap": "Har commit apne se pehle wale ko yaad rakhta hai.",
+    "cap": "Commit C: B ko point karta hai. Itihaas ek zanjeer ban gaya.",
     "set": {
-     "n0": {
-      "c": "c"
-     },
-     "n1": {
-      "c": "a"
-     },
-     "a0": {
-      "op": 1,
-      "c": "c"
+     "bc": {
+      "op": 1
      }
     }
    },
    {
-    "cap": "Itihaas ek zanjeer hai.",
+    "cap": "Branch 'main' sirf ek label hai jo C par laga hai. Isliye branch banana sasta hai.",
     "set": {
-     "n0": {
-      "c": "c"
+     "main": {
+      "op": 1
      },
-     "n1": {
-      "c": "c"
-     },
-     "n2": {
-      "c": "a"
-     },
-     "a1": {
-      "op": 1,
-      "c": "c"
+     "mm": {
+      "op": 1
      }
     }
    },
    {
-    "cap": "Branch sirf ek label hai: isliye banana sasta.",
+    "cap": "Nayi branch 'feature' C se nikli aur usme naya commit D bana. main wahin C par hai.",
     "set": {
-     "n0": {
-      "c": "c"
+     "cD": {
+      "op": 1
      },
-     "n1": {
-      "c": "c"
-     },
-     "n2": {
-      "c": "c"
-     },
-     "n3": {
-      "c": "a"
-     },
-     "a2": {
-      "op": 1,
-      "c": "c"
+     "dc": {
+      "op": 1
      }
     }
    },
    {
-    "cap": "Message mein 'kyun' likho, 'kya' diff dikha deta hai.",
-    "set": {}
+    "cap": "Merge karne par ek naya commit bante hain jiske do parent hote hain. History badalti nahi, sirf jud jaati hai.",
+    "set": {
+     "cM": {
+      "op": 1
+     },
+     "mc": {
+      "op": 1
+     },
+     "md": {
+      "op": 1
+     }
+    }
    }
   ]
  },
@@ -10864,146 +11606,194 @@
  {
   "id": "dockc",
   "lesson": 71,
-  "title": "Image aur container",
+  "title": "Docker: image ki layers aur container",
   "w": 560,
-  "h": 234,
+  "h": 290,
   "items": [
    {
-    "id": "lt",
+    "id": "t",
     "t": "text",
     "x": 20,
     "y": 22,
-    "label": "Image",
+    "label": "Ek image, kayi containers",
     "size": 14,
     "anchor": "start",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "L1",
+    "t": "box",
+    "x": 20,
+    "y": 60,
+    "w": 190,
+    "h": 40,
+    "label": "python:3.13-slim",
+    "sub": "layer 1 (read-only)",
     "c": "b",
     "op": 1
    },
    {
-    "id": "rt",
-    "t": "text",
-    "x": 290,
-    "y": 22,
-    "label": "Container",
-    "size": 14,
-    "anchor": "start",
-    "c": "a",
+    "id": "L2",
+    "t": "box",
+    "x": 20,
+    "y": 104,
+    "w": 190,
+    "h": 40,
+    "label": "pip install -r requirements",
+    "sub": "layer 2 (read-only)",
+    "c": "b",
     "op": 1
    },
    {
-    "id": "l0",
+    "id": "L3",
     "t": "box",
     "x": 20,
-    "y": 34,
-    "w": 250,
-    "h": 54,
-    "label": "band dabba",
-    "sub": "read-only layers",
+    "y": 148,
+    "w": 190,
+    "h": 40,
+    "label": "COPY src/",
+    "sub": "layer 3 (read-only)",
     "c": "b",
+    "op": 1
+   },
+   {
+    "id": "im",
+    "t": "text",
+    "x": 115,
+    "y": 210,
+    "label": "IMAGE (band, shared)",
+    "size": 12,
+    "anchor": "middle",
+    "c": "b",
+    "op": 1
+   },
+   {
+    "id": "w0",
+    "t": "box",
+    "x": 280,
+    "y": 150,
+    "w": 120,
+    "h": 38,
+    "label": "likhne wali layer",
+    "sub": "patli, apni",
+    "c": "c",
     "op": 0
    },
    {
-    "id": "r0",
+    "id": "cn0",
     "t": "box",
-    "x": 290,
-    "y": 34,
-    "w": 250,
-    "h": 54,
-    "label": "chalta hua dabba",
-    "sub": "image + patli likhne wali layer",
+    "x": 280,
+    "y": 60,
+    "w": 120,
+    "h": 84,
+    "label": "container 1",
+    "sub": "image ki layers chalti",
     "c": "a",
     "op": 0
    },
    {
-    "id": "l1",
+    "id": "w1",
     "t": "box",
-    "x": 20,
-    "y": 98,
-    "w": 250,
-    "h": 54,
-    "label": "ek hi",
-    "sub": "ek image",
-    "c": "b",
+    "x": 420,
+    "y": 150,
+    "w": 120,
+    "h": 38,
+    "label": "likhne wali layer",
+    "sub": "patli, apni",
+    "c": "c",
     "op": 0
    },
    {
-    "id": "r1",
+    "id": "cn1",
     "t": "box",
-    "x": 290,
-    "y": 98,
-    "w": 250,
-    "h": 54,
-    "label": "kayi",
-    "sub": "ek image se kayi container",
+    "x": 420,
+    "y": 60,
+    "w": 120,
+    "h": 84,
+    "label": "container 2",
+    "sub": "image ki layers chalti",
     "c": "a",
     "op": 0
    },
    {
-    "id": "l2",
+    "id": "vol",
     "t": "box",
-    "x": 20,
-    "y": 162,
-    "w": 250,
-    "h": 54,
-    "label": "data",
-    "sub": "image mein nahi",
-    "c": "b",
+    "x": 280,
+    "y": 230,
+    "w": 260,
+    "h": 38,
+    "label": "volume (data/)",
+    "sub": "container hata, data bacha",
+    "c": "a",
     "op": 0
    },
    {
-    "id": "r2",
-    "t": "box",
-    "x": 290,
-    "y": 162,
-    "w": 250,
-    "h": 54,
-    "label": "container hata",
-    "sub": "andar ka data gaya",
+    "id": "va",
+    "t": "arrow",
+    "x1": 400,
+    "y1": 190,
+    "x2": 400,
+    "y2": 230,
+    "label": "",
     "c": "a",
     "op": 0
    }
   ],
   "steps": [
    {
-    "cap": "C# ke publish folder jaisa, bas OS ke saath.",
+    "cap": "Image read-only layers ka stack hai: base Python, phir pip install, phir tumhara code.",
     "set": {}
    },
    {
-    "cap": "Image banta hai, container chalta hai.",
+    "cap": "docker run karte hi ek container bana: wahi layers, upar se ek patli likhne wali layer.",
     "set": {
-     "l0": {
+     "cn0": {
       "op": 1
      },
-     "r0": {
+     "w0": {
       "op": 1
      }
     }
    },
    {
-    "cap": "Ek image, kayi nakal.",
+    "cap": "Doosra container bhi usi image se: layers copy nahi hoti, shared rehti hain. Isliye container sasta hai.",
     "set": {
-     "l1": {
+     "cn1": {
       "op": 1
      },
-     "r1": {
+     "w1": {
       "op": 1
      }
     }
    },
    {
-    "cap": "Data volume mein rakho.",
+    "cap": "Container ke andar jo likha wo uski patli layer mein jaata hai. Container hata to wo data bhi gaya.",
     "set": {
-     "l2": {
-      "op": 1
+     "w0": {
+      "c": "bad"
      },
-     "r2": {
-      "op": 1
+     "w1": {
+      "c": "bad"
      }
     }
    },
    {
-    "cap": "Dell ya Lenovo par wahi image jo tumne test ki.",
-    "set": {}
+    "cap": "Data bachana hai to volume mount karo: wo container ke bahar rehta hai.",
+    "set": {
+     "vol": {
+      "op": 1
+     },
+     "va": {
+      "op": 1
+     },
+     "w0": {
+      "c": "c"
+     },
+     "w1": {
+      "c": "c"
+     }
+    }
    }
   ]
  },
@@ -13267,162 +14057,180 @@
  {
   "id": "tool",
   "lesson": 86,
-  "title": "Tool use: model kehta hai, tumhara code karta hai",
+  "title": "Tool use: model maangta hai, tumhara code karta hai",
   "w": 560,
-  "h": 302,
+  "h": 320,
   "items": [
    {
-    "id": "n0",
+    "id": "U",
     "t": "box",
-    "x": 115,
-    "y": 14,
-    "w": 330,
-    "h": 46,
-    "label": "sawaal",
-    "sub": "'2019 ka store A ka margin?'",
+    "x": 20,
+    "y": 20,
+    "w": 140,
+    "h": 36,
+    "label": "User",
+    "sub": "",
     "c": "mute",
     "op": 1
    },
    {
-    "id": "n1",
+    "id": "M",
     "t": "box",
-    "x": 115,
-    "y": 86,
-    "w": 330,
-    "h": 46,
-    "label": "model",
-    "sub": "tool_use: get_margin(A, 2019)",
-    "c": "mute",
+    "x": 210,
+    "y": 20,
+    "w": 140,
+    "h": 36,
+    "label": "Model",
+    "sub": "",
+    "c": "b",
     "op": 1
    },
    {
-    "id": "n2",
+    "id": "C",
     "t": "box",
-    "x": 115,
-    "y": 158,
-    "w": 330,
-    "h": 46,
-    "label": "tumhara code",
-    "sub": "pandas se asli number",
-    "c": "mute",
+    "x": 400,
+    "y": 20,
+    "w": 140,
+    "h": 36,
+    "label": "Tumhara code",
+    "sub": "",
+    "c": "a",
     "op": 1
    },
    {
-    "id": "n3",
-    "t": "box",
-    "x": 115,
-    "y": 230,
-    "w": 330,
-    "h": 46,
-    "label": "natija wapas",
-    "sub": "model jawab likhta hai",
-    "c": "mute",
-    "op": 1
-   },
-   {
-    "id": "a0",
+    "id": "lf0",
     "t": "arrow",
-    "x1": 280,
-    "y1": 60,
-    "x2": 280,
-    "y2": 86,
+    "x1": 90,
+    "y1": 58,
+    "x2": 90,
+    "y2": 300,
     "label": "",
     "c": "mute",
-    "op": 0.35
+    "op": 1
    },
    {
-    "id": "a1",
+    "id": "lf1",
     "t": "arrow",
     "x1": 280,
-    "y1": 132,
+    "y1": 58,
     "x2": 280,
-    "y2": 158,
+    "y2": 300,
     "label": "",
     "c": "mute",
-    "op": 0.35
+    "op": 1
    },
    {
-    "id": "a2",
+    "id": "lf2",
     "t": "arrow",
-    "x1": 280,
-    "y1": 204,
-    "x2": 280,
-    "y2": 230,
+    "x1": 470,
+    "y1": 58,
+    "x2": 470,
+    "y2": 300,
     "label": "",
     "c": "mute",
-    "op": 0.35
+    "op": 1
+   },
+   {
+    "id": "s1",
+    "t": "arrow",
+    "x1": 90,
+    "y1": 90,
+    "x2": 280,
+    "y2": 90,
+    "label": "sawaal: A ka 2019 margin?",
+    "c": "mute",
+    "op": 0
+   },
+   {
+    "id": "s2",
+    "t": "arrow",
+    "x1": 280,
+    "y1": 130,
+    "x2": 470,
+    "y2": 130,
+    "label": "tool_use: get_margin(A, 2019)",
+    "c": "b",
+    "op": 0
+   },
+   {
+    "id": "pd",
+    "t": "box",
+    "x": 400,
+    "y": 150,
+    "w": 140,
+    "h": 40,
+    "label": "pandas se asli",
+    "sub": "number nikala",
+    "c": "a",
+    "op": 0
+   },
+   {
+    "id": "s3",
+    "t": "arrow",
+    "x1": 470,
+    "y1": 220,
+    "x2": 280,
+    "y2": 220,
+    "label": "tool_result: 18.4%",
+    "c": "a",
+    "op": 0
+   },
+   {
+    "id": "s4",
+    "t": "arrow",
+    "x1": 280,
+    "y1": 270,
+    "x2": 90,
+    "y2": 270,
+    "label": "jawab: margin 18.4% tha",
+    "c": "c",
+    "op": 0
    }
   ],
   "steps": [
    {
-    "cap": "Model khud function nahi chalata.",
+    "cap": "Teen kirdar: user, model, aur tumhara code. Model khud koi function nahi chalata.",
     "set": {}
    },
    {
-    "cap": "Insaan ka sawaal.",
+    "cap": "User sawaal puchta hai. Model ko tools ki list (naam + schema) pehle se di hui hai.",
     "set": {
-     "n0": {
-      "c": "a"
+     "s1": {
+      "op": 1
      }
     }
    },
    {
-    "cap": "Model sirf kehta hai kaun sa function.",
+    "cap": "Model text ke badle ek structured request bhejta hai: get_margin(A, 2019).",
     "set": {
-     "n0": {
-      "c": "c"
-     },
-     "n1": {
-      "c": "a"
-     },
-     "a0": {
-      "op": 1,
-      "c": "c"
+     "s2": {
+      "op": 1
      }
     }
    },
    {
-    "cap": "Arguments validate karo.",
+    "cap": "Tumhara code arguments validate karke asli function chalata hai. Number tumhare data se aata hai.",
     "set": {
-     "n0": {
-      "c": "c"
-     },
-     "n1": {
-      "c": "c"
-     },
-     "n2": {
-      "c": "a"
-     },
-     "a1": {
-      "op": 1,
-      "c": "c"
+     "pd": {
+      "op": 1
      }
     }
    },
    {
-    "cap": "Tool ko sirf utni taqat do (read-only).",
+    "cap": "Result model ko wapas jaata hai (tool_result).",
     "set": {
-     "n0": {
-      "c": "c"
-     },
-     "n1": {
-      "c": "c"
-     },
-     "n2": {
-      "c": "c"
-     },
-     "n3": {
-      "c": "a"
-     },
-     "a2": {
-      "op": 1,
-      "c": "c"
+     "s3": {
+      "op": 1
      }
     }
    },
    {
-    "cap": "Model andaza nahi lagata: number tumhare data se aata hai.",
-    "set": {}
+    "cap": "Model ab us number se jawab likhta hai. Andaza nahi, data se.",
+    "set": {
+     "s4": {
+      "op": 1
+     }
+    }
    }
   ]
  },

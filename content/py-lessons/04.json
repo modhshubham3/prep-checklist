@@ -5,13 +5,13 @@
  "minutes": 25,
  "why": "Finance API se 7 saal ka data aayega, aur wo hamesha list of records ke form mein hoga. Filter, map, batch banana (pagination) sab list operations se hota hai. Comprehension Python ka sabse common idiom hai, har script mein milega.",
  "explain": [
-  "Python ki list bilkul JavaScript ke array jaisi hai: ordered, mutable, kuch bhi store kar sakti hai. JS ka push() yahan append() hai, aur arr.length ki jagah len(arr) likhte hain.",
-  "Slicing: list[start:stop:step]. Stop wala index include nahi hota (JS ke arr.slice(start, end) jaisa). Negative index end se count karta hai, to invoices[-2:] matlab last 2 items. invoices[::-1] list ko reverse karke deta hai. Slice hamesha ek nayi (shallow) copy banata hai.",
-  "List comprehension JS ke map + filter ka short form hai. JS: invoices.filter(i => i.paid).map(i => i.paise). Python: [i['paise'] for i in invoices if i['paid']]. Order yaad rakho: pehle expression, phir for, phir optional if.",
+  "Python ki list C# ki List<T> jaisi hai: ordered, mutable, kuch bhi store kar sakti hai (alag-alag type mix bhi). C# ka Add() yahan append() hai, aur Count ki jagah len(arr) likhte hain.",
+  "Slicing: list[start:stop:step]. Stop wala index include nahi hota (C# 8 ke xs[1..4] range jaisa). Negative index end se count karta hai, to invoices[-2:] matlab last 2 items. invoices[::-1] list ko reverse karke deta hai. Slice hamesha ek nayi (shallow) copy banata hai.",
+  "List comprehension C# ke LINQ (Where + Select) ka short form hai. C#: invoices.Where(i => i.Paid).Select(i => i.Paise). Python: [i['paise'] for i in invoices if i['paid']]. Order yaad rakho: pehle expression, phir for, phir optional if.",
   "Batching ka pattern: [ids[i:i+3] for i in range(0, len(ids), 3)]. API ko 1000 records ek saath bhejna ho to isi se chunks banate hain. Last chunk chhota ho sakta hai, slicing us par error nahi deti.",
   "Paise ka dhyan: amounts ko integer paise mein rakho ya Decimal use karo, float kabhi nahi. divmod(total, 100) se rupees aur paise alag nikal sakte ho. Comprehension bahut lambi ho jaye to normal for loop likh do, readability pehle."
  ],
- "code": "# Invoice amounts in paise (integers), never floats\ninvoices = [\n    {\"id\": \"INV1\", \"store\": \"Pune\", \"paise\": 125000, \"paid\": True},\n    {\"id\": \"INV2\", \"store\": \"Delhi\", \"paise\": 80050, \"paid\": False},\n    {\"id\": \"INV3\", \"store\": \"Pune\", \"paise\": 45025, \"paid\": True},\n    {\"id\": \"INV4\", \"store\": \"Mumbai\", \"paise\": 990000, \"paid\": True},\n]\n\n# JS: invoices.filter(i => i.paid).map(i => i.paise)\npaid_amounts = [i[\"paise\"] for i in invoices if i[\"paid\"]]\nprint(\"paid:\", paid_amounts)\n\n# Total in rupees using integer division (divmod), no float\nrupees, paise = divmod(sum(paid_amounts), 100)\nprint(f\"total: Rs {rupees}.{paise:02d}\")\n\n# Slicing: list[start:stop:step], stop excluded, negatives count from end\nprint(\"first 2:\", [i[\"id\"] for i in invoices[:2]])\nprint(\"last 2:\", [i[\"id\"] for i in invoices[-2:]])\nprint(\"every 2nd:\", [i[\"id\"] for i in invoices[::2]])\nprint(\"reversed:\", [i[\"id\"] for i in invoices[::-1]])\n\n# Slicing makes a shallow copy (like arr.slice() in JS)\ncopy = invoices[:]\ncopy.pop()\nprint(len(invoices), len(copy))\n\n# Chunk a big list into batches of 3 (for API pagination)\nids = list(range(1, 9))\nbatches = [ids[i:i + 3] for i in range(0, len(ids), 3)]\nprint(\"batches:\", batches)\n\n# Nested comprehension with condition: Pune invoices over Rs 500\nbig_pune = [i[\"id\"] for i in invoices if i[\"store\"] == \"Pune\" and i[\"paise\"] > 50000]\nprint(\"big pune:\", big_pune)",
+ "code": "# Invoice amounts in paise (integers), never floats\ninvoices = [\n    {\"id\": \"INV1\", \"store\": \"Pune\", \"paise\": 125000, \"paid\": True},\n    {\"id\": \"INV2\", \"store\": \"Delhi\", \"paise\": 80050, \"paid\": False},\n    {\"id\": \"INV3\", \"store\": \"Pune\", \"paise\": 45025, \"paid\": True},\n    {\"id\": \"INV4\", \"store\": \"Mumbai\", \"paise\": 990000, \"paid\": True},\n]\n\n# C#: invoices.Where(i => i.Paid).Select(i => i.Paise)\npaid_amounts = [i[\"paise\"] for i in invoices if i[\"paid\"]]\nprint(\"paid:\", paid_amounts)\n\n# Total in rupees using integer division (divmod), no float\nrupees, paise = divmod(sum(paid_amounts), 100)\nprint(f\"total: Rs {rupees}.{paise:02d}\")\n\n# Slicing: list[start:stop:step], stop excluded, negatives count from end\nprint(\"first 2:\", [i[\"id\"] for i in invoices[:2]])\nprint(\"last 2:\", [i[\"id\"] for i in invoices[-2:]])\nprint(\"every 2nd:\", [i[\"id\"] for i in invoices[::2]])\nprint(\"reversed:\", [i[\"id\"] for i in invoices[::-1]])\n\n# Slicing makes a shallow copy (like xs.GetRange(...) in C#)\ncopy = invoices[:]\ncopy.pop()\nprint(len(invoices), len(copy))\n\n# Chunk a big list into batches of 3 (for API pagination)\nids = list(range(1, 9))\nbatches = [ids[i:i + 3] for i in range(0, len(ids), 3)]\nprint(\"batches:\", batches)\n\n# Nested comprehension with condition: Pune invoices over Rs 500\nbig_pune = [i[\"id\"] for i in invoices if i[\"store\"] == \"Pune\" and i[\"paise\"] > 50000]\nprint(\"big pune:\", big_pune)",
  "runnable": true,
  "output": "paid: [125000, 45025, 990000]\ntotal: Rs 11600.25\nfirst 2: ['INV1', 'INV2']\nlast 2: ['INV3', 'INV4']\nevery 2nd: ['INV1', 'INV3']\nreversed: ['INV4', 'INV3', 'INV2', 'INV1']\n4 3\nbatches: [[1, 2, 3], [4, 5, 6], [7, 8]]\nbig pune: ['INV1']",
  "exercise": {
@@ -32,15 +32,15 @@
    "why": "Negative index end se count hota hai, to -2: matlab last 2 items."
   },
   {
-   "q": "[i['paise'] for i in invoices if i['paid']] JS ke kis ke barabar hai?",
+   "q": "[i['paise'] for i in invoices if i['paid']] C# ke kis ke barabar hai?",
    "options": [
-    "invoices.filter(...).map(...)",
-    "invoices.reduce(...)",
-    "invoices.forEach(...)",
-    "invoices.find(...)"
+    "invoices.Where(...).Select(...)",
+    "invoices.Aggregate(...)",
+    "invoices.ForEach(...)",
+    "invoices.FirstOrDefault(...)"
    ],
    "answer": 0,
-   "why": "if wala hissa filter hai, aur expression wala hissa map hai."
+   "why": "if wala hissa Where hai, aur expression wala hissa Select hai."
   },
   {
    "q": "Finance amounts ke liye kaunsa type use karna chahiye?",
@@ -54,5 +54,6 @@
    "why": "Float mein rounding errors aate hain, isliye integer paise ya Decimal use karte hain."
   }
  ],
- "takeaway": "Slicing aur comprehension se filter, map aur batching ek line mein hota hai, aur paise integer ya Decimal mein rakho."
+ "takeaway": "Slicing aur comprehension se filter, map aur batching ek line mein hota hai, aur paise integer ya Decimal mein rakho.",
+ "browser": true
 }

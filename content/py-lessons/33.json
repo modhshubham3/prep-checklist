@@ -5,15 +5,15 @@
  "minutes": 30,
  "why": "Job mein 7 saal ke grocery records aate hain aur tumhe unmein se specific store, year ya employee ke rows nikalne honge. Profitability aur performance matrix ka har step filtering se shuru hota hai. Ye galat ho to numbers galat, isliye loc/iloc/masks pakka karo.",
  "explain": [
-  "JavaScript mein tum array.filter(r => r.sales > 90000) likhte ho. pandas mein same kaam boolean mask se hota hai: df['sales_paise'] > 90000 ek True/False Series deta hai, aur df[mask] sirf True wali rows rakhta hai. Loop likhne ki zarurat nahi.",
+  "C# mein tum list.Where(r => r.Sales > 90000) likhte ho. pandas mein same kaam boolean mask se hota hai: df['sales_paise'] > 90000 ek True/False Series deta hai, aur df[mask] sirf True wali rows rakhta hai. Loop likhne ki zarurat nahi.",
   "loc label se select karta hai, iloc position (0,1,2...) se. df.loc['b', 'item'] matlab row label 'b', column 'item'. df.iloc[0, 2] matlab pehli row, teesra column. Yaad rakho: label ya position ek hi cheez nahi hoti, jab index 0..n ho tab confuse hona easy hai.",
-  "Slicing mein bada fark hai: loc['a':'c'] mein end wala 'c' INCLUDED hota hai, jabki iloc[0:2] mein end EXCLUDED hota hai (JS ke slice(0,2) jaisa). Interview aur bugs dono jagah ye aata hai.",
-  "Multiple conditions ke liye Python ke and/or/not nahi chalte. & (and), | (or), ~ (not) use karo, aur har condition ko brackets mein rakho: (df['a'] > 1) & (df['b'] == 'x'). Brackets bhool gaye to error aayega. isin([...]) JS ke includes() jaisa hai.",
+  "Slicing mein bada fark hai: loc['a':'c'] mein end wala 'c' INCLUDED hota hai, jabki iloc[0:2] mein end EXCLUDED hota hai (C# ke list.Take(2) jaisa). Interview aur bugs dono jagah ye aata hai.",
+  "Multiple conditions ke liye Python ke and/or/not nahi chalte. & (and), | (or), ~ (not) use karo, aur har condition ko brackets mein rakho: (df['a'] > 1) & (df['b'] == 'x'). Brackets bhool gaye to error aayega. isin([...]) C# ke list.Contains() / SQL IN jaisa hai.",
   "Values badalni ho to df.loc[mask, 'col'] = value ek hi step mein likho. df[mask]['col'] = value (chained indexing) kabhi kabhi copy par likhta hai aur original change nahi hota, pandas iske liye warning deta hai. Paisa integer paise mein rakha hai, float nahi, taaki rounding ki problem na ho."
  ],
- "code": "import json, os, tempfile\nfrom datetime import date\n\nCKPT = os.path.join(tempfile.mkdtemp(), \"checkpoint.json\")  # real job: a fixed path\n\ndef month_chunks(start_year, end_year):\n    # 7 years -> 84 small (year, month) chunks, ek chunk fail ho to sirf wahi dobara\n    return [(y, m) for y in range(start_year, end_year + 1) for m in range(1, 13)]\n\ndef load_done():\n    if os.path.exists(CKPT):\n        with open(CKPT) as f:\n            return set(tuple(x) for x in json.load(f))\n    return set()\n\ndef save_done(done):\n    tmp = CKPT + \".tmp\"                 # pehle temp file, phir rename:\n    with open(tmp, \"w\") as f:           # crash beech mein ho to checkpoint corrupt nahi hota\n        json.dump(sorted(done), f)\n    os.replace(tmp, CKPT)\n\ndef fake_fetch(y, m, crash_at=None):\n    if (y, m) == crash_at:\n        raise ConnectionError(f\"network gaya {y}-{m:02d} par\")\n    return {\"sales_paise\": 1_250_000 + y * 10 + m}   # integer paise, float nahi\n\ndef run(chunks, crash_at=None):\n    done = load_done()\n    total = 0\n    for y, m in chunks:\n        if (y, m) in done:\n            continue                    # resume: already done chunk skip\n        data = fake_fetch(y, m, crash_at)\n        total += data[\"sales_paise\"]\n        done.add((y, m))\n        save_done(done)                 # har chunk ke baad checkpoint\n    return total\n\nchunks = month_chunks(2019, 2025)\nprint(\"total chunks:\", len(chunks))\ntry:\n    run(chunks, crash_at=(2021, 6))\nexcept ConnectionError as e:\n    print(\"run 1 fail:\", e)\nprint(\"done after crash:\", len(load_done()))\ntotal = run(chunks)                     # run 2: sirf bacha hua kaam\nprint(\"done after resume:\", len(load_done()))\nprint(\"run 2 fetched paise:\", total)\n",
+ "code": "import pandas as pd\n\ndf = pd.DataFrame({\n    \"employee\": [\"Asha\", \"Ravi\", \"Meera\", \"Asha\", \"Ravi\", \"Meera\"],\n    \"minutes\":  [12, 35, 18, 27, 9, 41],\n    \"accurate\": [True, False, True, True, True, False],\n}, index=list(\"abcdef\"))\n\nprint(df.loc[\"b\", \"minutes\"])               # label se: row \"b\", column minutes\nprint(df.iloc[0, 1])                        # position se: pehli row, doosra column\nprint(df.loc[\"a\":\"c\", [\"employee\"]].to_string())   # loc mein end bhi included\n\n# Boolean mask = LINQ .Where(...)\nmask = df[\"minutes\"] > 20\nprint(mask.tolist())\nprint(df[mask].to_string())\n\n# Do conditions: & aur | use karo, har condition bracket mein (and/or kaam nahi karte)\nslow_wrong = df[(df[\"minutes\"] > 20) & (~df[\"accurate\"])]\nprint(slow_wrong[[\"employee\", \"minutes\"]].to_string(index=False))\n\n# isin = SQL IN\nprint(df[df[\"employee\"].isin([\"Asha\", \"Meera\"])].shape[0], \"rows\")",
  "runnable": true,
- "output": "total chunks: 84\nrun 1 fail: network gaya 2021-06 par\ndone after crash: 29\ndone after resume: 84\nrun 2 fetched paise: 69863125",
+ "output": "35\n12\n  employee\na     Asha\nb     Ravi\nc    Meera\n[False, True, False, True, False, True]\n  employee  minutes  accurate\nb     Ravi       35     False\nd     Asha       27      True\nf    Meera       41     False\nemployee  minutes\n    Ravi       35\n   Meera       41\n4 rows",
  "exercise": {
   "task": "Ek DataFrame banao jisme columns employee, minutes, accurate (True/False) hon. Sirf wo rows nikalo jahan minutes > 20 aur accurate True ho, aur sirf employee aur minutes columns dikhao.",
   "hint": "df.loc[(cond1) & (cond2), ['employee', 'minutes']] use karo, conditions ko brackets mein rakho.",
@@ -29,7 +29,7 @@
     "Dono mein end excluded"
    ],
    "answer": 1,
-   "why": "Label slice (loc) end include karta hai, position slice (iloc) JS slice jaisa end exclude karta hai."
+   "why": "Label slice (loc) end include karta hai, position slice (iloc) C# ke Take jaisa end exclude karta hai."
   },
   {
    "q": "Do conditions ko 'and' karne ka sahi tareeka kaun sa hai?",
@@ -54,5 +54,6 @@
    "why": "loc[mask, 'col'] ek hi step mein original DataFrame par likhta hai, chained indexing nahi."
   }
  ],
- "takeaway": "Label ke liye loc, position ke liye iloc, aur filter ke liye brackets wale & | ~ boolean masks; assignment hamesha df.loc[mask, 'col'] se."
+ "takeaway": "Label ke liye loc, position ke liye iloc, aur filter ke liye brackets wale & | ~ boolean masks; assignment hamesha df.loc[mask, 'col'] se.",
+ "browser": true
 }

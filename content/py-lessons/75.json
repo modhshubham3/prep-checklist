@@ -5,7 +5,7 @@
  "minutes": 20,
  "why": "Tumhare job me worry hai ki 'script ek insaan par depend karti hai'. Jab har push par tests automatically chalte hain, to koi bhi script tod de to turant pata chal jata hai. Isse knowledge ek person me nahi, repo me rehti hai.",
  "explain": [
-  "GitHub Actions ek CI (continuous integration) system hai. Tum repo me ek YAML file rakhte ho, aur GitHub har push par ek fresh machine (runner) par tumhare steps chalata hai. JavaScript se compare karo: ye bilkul 'npm test' ka automatic version hai jo har git push par chalta hai.",
+  "GitHub Actions ek CI (continuous integration) system hai. Tum repo me ek YAML file rakhte ho, aur GitHub har push par ek fresh machine (runner) par tumhare steps chalata hai. C# se compare karo: ye bilkul Azure DevOps / GitHub Actions ka 'dotnet test' automatic version hai jo har git push par chalta hai.",
   "Workflow file hamesha .github/workflows/ folder me hoti hai, jaise tests.yml. 'on' batata hai kab chalna hai (push, pull_request), 'jobs' me kaam hote hain, aur har job ke 'steps' ek ke baad ek chalte hain.",
   "Typical steps: actions/checkout se code lao, actions/setup-python se Python lagao, pip install se dependencies, phir pytest chalao. Agar pytest non-zero exit code deta hai (koi test fail), to step fail hota hai aur commit par red cross dikhta hai.",
   "Ye code is machine par run nahi ho sakta kyunki ye GitHub ke servers par chalta hai, isliye runnable false hai. Action versions (v4, v5) badalte rehte hain, to likhne se pehle GitHub docs me current version check kar lena.",
@@ -54,5 +54,6 @@
    "why": "'on' trigger events define karta hai, jaise push ya pull_request."
   }
  ],
- "takeaway": "Har push par pytest automatically chalao, taaki script ki safety ek insaan par nahi, repo me ho."
+ "takeaway": "Har push par pytest automatically chalao, taaki script ki safety ek insaan par nahi, repo me ho.",
+ "browser": false
 }

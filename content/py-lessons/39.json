@@ -5,7 +5,7 @@
  "minutes": 25,
  "why": "Employee performance matrix (processing time, accuracy, follow-ups) basically ek pivot hai: rows employee, columns status ya din. Pandas ke pivot_table aur crosstab se ye 2-3 line mein ban jata hai, Excel ki manual pivot ki zarurat nahi.",
  "explain": [
-  "pivot_table(index=..., columns=..., values=..., aggfunc=...) ek long table ko wide matrix mein badal deta hai. JS mein socho reduce() se nested object banana, jaise acc[employee][day] += paise. Pandas wahi kaam ek call mein karta hai.",
+  "pivot_table(index=..., columns=..., values=..., aggfunc=...) ek long table ko wide matrix mein badal deta hai. C# mein socho GroupBy se nested Dictionary banana, jaise acc[employee][day] += paise. Pandas wahi kaam ek call mein karta hai.",
   "aggfunc batata hai ki ek cell mein multiple rows aaye to kya karna hai: 'sum', 'mean', 'count', 'max'. fill_value=0 se jahan data nahi hai wahan NaN ki jagah 0 aata hai. margins=True se row/column totals mil jate hain.",
   "crosstab(a, b) do columns ke combinations ki counting karta hai, default mein count. Employee x status ka count chahiye ho to yahi sabse short hai. normalize='index' se har row ka share (fraction) milta hai, jo accuracy jaisa metric nikalne mein kaam aata hai.",
   "Paise integer mein rakhe hain (12000 paise = Rs 120), float nahi, taaki finance mein rounding ki galti na ho. Sum karte waqt integers exact rehte hain. Ratio (jaise 0.67) sirf display ke liye hai, paise ke liye nahi.",
@@ -54,5 +54,6 @@
    "why": "normalize='index' har row ko uske total se divide karta hai."
   }
  ],
- "takeaway": "Aggregate values ke liye pivot_table, sirf counts ke liye crosstab, aur paise hamesha integer mein."
+ "takeaway": "Aggregate values ke liye pivot_table, sirf counts ke liye crosstab, aur paise hamesha integer mein.",
+ "browser": true
 }

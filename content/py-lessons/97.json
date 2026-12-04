@@ -53,5 +53,6 @@
    "why": "stdout aur stderr dono file mein append hote hain."
   }
  ],
- "takeaway": "Cron simple hai, systemd timer missed runs aur logs deta hai. Dono mein full path aur logging rakho."
+ "takeaway": "Cron simple hai, systemd timer missed runs aur logs deta hai. Dono mein full path aur logging rakho.",
+ "browser": false
 }

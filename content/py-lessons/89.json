@@ -5,7 +5,7 @@
  "minutes": 30,
  "why": "Job mein 7 saal ka grocery data API se kheench kar profitability nikalni hai. Agar poora kaam ek bada script ho, to wo 'ek aadmi pe depend' ho jaata hai. 4 chhote steps mein todoge to koi bhi naya banda samajh aur fix kar sakta hai.",
  "explain": [
-  "Pipeline ka matlab: data ek taraf se aata hai aur har step ek hi kaam karta hai. Fetch (API se lao), validate (ganda data alag karo), process (calculation), report (output dikhao). JS mein sochho to ye fetch().then(validate).then(process).then(render) jaisa chain hai, bas yahan har step ek alag function hai.",
+  "Pipeline ka matlab: data ek taraf se aata hai aur har step ek hi kaam karta hai. Fetch (API se lao), validate (ganda data alag karo), process (calculation), report (output dikhao). C# mein socho to ye LINQ pipeline jaisa chain hai (Select -> Where -> ToList), bas yahan har step ek alag function hai.",
   "Fetch step sirf data lata hai, koi logic nahi. Isse fayda ye hai ki testing mein real API ki jagah fake function laga sakte ho (jaise is example mein fetch_sales()). Real mein yahan requests/httpx ka call aayega, par baaki pipeline same rahegi.",
   "Validate step bad rows ko crash nahi karta aur chhupata bhi nahi: wo good aur rejected do lists mein baant deta hai. 7 saal ke data mein kuch rows kharab hongi hi, aur report mein 'kitni rows reject hui aur kyun' dikhna zaroori hai, warna numbers pe koi bharosa nahi karega.",
   "Process step ek pure function hai: input rows, output result, na network na print. Paisa Decimal mein hai (float nahi), kyunki finance mein 0.1 + 0.2 wali galti nahi chalti. Pure function ko pytest se test karna bahut aasaan hota hai.",
@@ -54,5 +54,6 @@
    "why": "Report step sirf formatting aur output ka kaam karta hai."
   }
  ],
- "takeaway": "Fetch, validate, process, report: har step ka ek kaam, aur run() sirf unka order."
+ "takeaway": "Fetch, validate, process, report: har step ka ek kaam, aur run() sirf unka order.",
+ "browser": true
 }

@@ -5,7 +5,7 @@
  "minutes": 20,
  "why": "Job me 'script ek insaan pe depend karti hai' ka sabse bada worry hai. Achha README us dependency ko todta hai: naya banda bina kisi se pooche project setup, run aur test kar sake. Ye handover ka sabse sasta aur sabse effective tareeka hai.",
  "explain": [
-  "README ka test simple hai: ek stranger, fresh machine, sirf README. Agar wo bina tumse poochhe project chala le, README achha hai. JavaScript me tum package.json ke 'scripts' (npm run dev) se ye kaam karte ho; Python me wahi role README ke commands + requirements.txt ka hota hai.",
+  "README ka test simple hai: ek stranger, fresh machine, sirf README. Agar wo bina tumse poochhe project chala le, README achha hai. C# me tum README + dotnet run / launchSettings se ye kaam karte ho; Python me wahi role README ke commands + requirements.txt ka hota hai.",
   "Ek achhe README ke sections: ek line me project kya karta hai, Prerequisites (Python version, Docker), Setup (venv banao, dependencies install karo, .env.example copy karo), Run, Test, aur Troubleshooting (common errors). Commands copy-paste ready hon, '...' ya 'obvious steps' nahi.",
   "Secrets kabhi README ya repo me nahi: .env.example me sirf variable ke naam rakho (API_KEY=), asli value alag se team ke secret manager ya password vault se milti hai. README me batao ki value kahan se milegi.",
   "Commands exact likho: '.venv/bin/python', '.venv/bin/pytest'. Isse 'meri machine pe chalta hai' wali problem kam hoti hai. Python version bhi likho; is lesson ke code me ek chhota checker hai jo README ke headings aur bash commands nikalta hai, taaki README bhi code ki tarah check ho sake.",
@@ -13,7 +13,7 @@
  ],
  "code": "import re\n\n# Ek chhota README (string me) - asli project me ye README.md file hoti hai\nREADME = \"\"\"# Grocery Profit Tool\n\nPulls 7 years of store records from the finance API and computes profit.\n\n## Prerequisites\n- Python 3.13\n- Docker (optional)\n\n## Setup\n```bash\npython -m venv .venv\n.venv/bin/pip install -r requirements.txt\ncp .env.example .env   # fill API_KEY here, never commit .env\n```\n\n## Run\n```bash\n.venv/bin/python -m grocery.main --year 2024\n```\n\n## Test\n```bash\n.venv/bin/pytest\n```\n\"\"\"\n\n# Stranger ko kam se kam ye sections chahiye\nREQUIRED = [\"Prerequisites\", \"Setup\", \"Run\", \"Test\", \"Troubleshooting\"]\n\ndef headings(text):\n    # \"## Setup\" jaisi lines se heading names nikalo\n    return re.findall(r\"^#{2,3}\\s+(.+?)\\s*$\", text, flags=re.M)\n\ndef commands(text):\n    # ```bash ... ``` blocks ke andar ki commands\n    blocks = re.findall(r\"```bash\\n(.*?)```\", text, flags=re.S)\n    return [ln for b in blocks for ln in b.splitlines() if ln.strip()]\n\ndef check(text):\n    found = headings(text)\n    missing = [h for h in REQUIRED if h not in found]\n    return missing\n\nprint(\"Sections found:\", headings(README))\nprint(\"Copy-paste commands:\", len(commands(README)))\nfor c in commands(README):\n    print(\"  $\", c.split(\"#\")[0].strip())\n\nmissing = check(README)\nprint(\"Missing sections:\", missing)\nprint(\"PASS\" if not missing else \"FAIL: add \" + \", \".join(missing))\n",
  "runnable": true,
- "output": "Sections found: ['Prerequisites', 'Setup', 'Run', 'Test']\nCopy-paste commands: 5\n  $ python -m venv .venv\n  $ .venv/bin/pip install -r requirements.txt\n  $ cp .env.example .env\n  $ .venv/bin/python -m grocery.main --year 2024\n  $ .venv/bin/pytest\nMissing sections: ['Troubleshooting']\nFAIL: add Troubleshooting\n",
+ "output": "Sections found: ['Prerequisites', 'Setup', 'Run', 'Test']\nCopy-paste commands: 5\n  $ python -m venv .venv\n  $ .venv/bin/pip install -r requirements.txt\n  $ cp .env.example .env\n  $ .venv/bin/python -m grocery.main --year 2024\n  $ .venv/bin/pytest\nMissing sections: ['Troubleshooting']\nFAIL: add Troubleshooting",
  "exercise": {
   "task": "Ek README string se saare ```bash blocks nikalo, unki ginti print karo, aur check karo ki kisi block me 'pytest' hai ya nahi.",
   "hint": "re.findall with flags=re.S, aur any() use karo.",
@@ -54,5 +54,6 @@
    "why": "Exact, copy-paste ready commands se har machine par same behaviour milta hai."
   }
  ],
- "takeaway": "README = handover ka pehla kadam: stranger ko Setup, Run, Test aur Troubleshooting copy-paste commands ke saath mil jaye."
+ "takeaway": "README = handover ka pehla kadam: stranger ko Setup, Run, Test aur Troubleshooting copy-paste commands ke saath mil jaye.",
+ "browser": true
 }

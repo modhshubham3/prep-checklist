@@ -5,9 +5,9 @@
  "minutes": 30,
  "why": "Tumhara kaam 7 saal ka grocery data API se kheenchna hai, aur aisi API kabhi slow hoti hai, kabhi 503 deti hai. Agar script bina timeout ke atak gayi ya ek error pe poori raat ki run gir gayi, toh 'script ek bande pe depend karti hai' wali problem wahi se shuru hoti hai. Yeh lesson sikhata hai ki calls ko robust kaise banate hain.",
  "explain": [
-  "Pehla rule: requests.get(url) ka default timeout None hota hai, matlab woh hamesha ke liye wait kar sakta hai. JS mein fetch ka bhi built-in timeout nahi hota (AbortController lagana padta hai). Python mein bas requests.get(url, timeout=5) likho. Yeh number connect aur read, dono step pe alag alag lagta hai (poore request ka total time nahi); chaho toh tuple (connect, read) bhi de sakte ho.",
-  "Doosra: requests, fetch ki tarah, 404 ya 500 pe exception nahi phenkta, response aa jata hai. r.raise_for_status() call karoge toh 4xx/5xx pe requests.HTTPError raise hoga. Error ke andar e.response.status_code mil jata hai. Yeh JS ke `if (!res.ok) throw ...` jaisa hi hai, bas ek line mein.",
-  "Teesra: exceptions alag alag hain. requests.Timeout (slow server), requests.ConnectionError (server tak pahunch hi nahi paye), requests.HTTPError (status code kharab). Python mein try/except/except, JS ke try/catch jaisa, bas har type alag pakad sakte ho. JSON galat ho toh r.json() ValueError family ki exception deta hai (maine yeh exercise ke solution mein chalake dekha).",
+  "Pehla rule: requests.get(url) ka default timeout None hota hai, matlab woh hamesha ke liye wait kar sakta hai. C# ke HttpClient mein default 100 second ka timeout hota hai, lekin requests mein default koi timeout nahi hota. Python mein bas requests.get(url, timeout=5) likho. Yeh number connect aur read, dono step pe alag alag lagta hai (poore request ka total time nahi); chaho toh tuple (connect, read) bhi de sakte ho.",
+  "Doosra: requests, fetch ki tarah, 404 ya 500 pe exception nahi phenkta, response aa jata hai. r.raise_for_status() call karoge toh 4xx/5xx pe requests.HTTPError raise hoga. Error ke andar e.response.status_code mil jata hai. Yeh C# ke response.EnsureSuccessStatusCode() jaisa hi hai, bas ek line mein.",
+  "Teesra: exceptions alag alag hain. requests.Timeout (slow server), requests.ConnectionError (server tak pahunch hi nahi paye), requests.HTTPError (status code kharab). Python mein try/except/except, C# ke try/catch (kayi catch) jaisa, har type alag pakad sakte ho. JSON galat ho toh r.json() ValueError family ki exception deta hai (maine yeh exercise ke solution mein chalake dekha).",
   "Chautha: kaun si error pe retry karna hai? 5xx aur timeout temporary ho sakte hain, retry karo, thoda wait (backoff) badhate hue. 4xx (jaise 404, 401) tumhari galti hai, retry bekaar hai, seedha raise karo. Upar ke code mein flaky endpoint 2 baar 503 deta hai aur 3rd try pe chal jata hai, jabki /missing pehle hi attempt pe ruk jata hai.",
   "Production notes: retries ki ginti limited rakho, warna API par load badhta hai. Kai APIs 429 (rate limit) ke saath Retry-After header bhi bhejti hain; apni API ke docs check karo ki kya karti hai. Ek library (jaise urllib3 ka Retry ya tenacity) bhi hai, par pehle yeh manual loop samjho; unke exact options yahan nahi diye, docs dekhna."
  ],
@@ -54,5 +54,6 @@
    "why": "4xx hamari galti hai, retry se theek nahi hoga; 5xx/timeout temporary ho sakte hain."
   }
  ],
- "takeaway": "Har HTTP call mein timeout do, raise_for_status lagao, 5xx/timeout pe limited backoff retry karo, 4xx pe seedha fail."
+ "takeaway": "Har HTTP call mein timeout do, raise_for_status lagao, 5xx/timeout pe limited backoff retry karo, 4xx pe seedha fail.",
+ "browser": false
 }

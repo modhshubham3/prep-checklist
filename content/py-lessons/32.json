@@ -5,13 +5,13 @@
  "minutes": 25,
  "why": "Job me 7 saal ke grocery records API/CSV se aayenge. Pandas me data load karke pehle 4 commands (read_csv, head, info, describe) se check karna hota hai ki data sahi aaya ya nahi. Yahi 'script sirf ek bande ko samajh aati hai' wali problem kam karta hai, kyunki koi bhi inspect kar sakta hai.",
  "explain": [
-  "read_csv file (ya file-jaisa object) padh kar DataFrame banata hai, jaise JS me CSV parse karke array of objects banate. Fark: DataFrame column-wise stored hota hai aur har column ka ek fixed dtype hota hai. Example me humne io.StringIO use kiya taaki file ke bina chale; real me path likhte.",
-  "head(n) pehli n rows dikhata hai (default 5), JS ke arr.slice(0, n) jaisa. tail(n) last rows deta hai. Naya data load karte hi head() dekho: columns sahi hain? date sahi parse hui? Ye 5 second ka check baad ke bohot bugs bacha leta hai.",
+  "read_csv file (ya file-jaisa object) padh kar DataFrame banata hai, jaise C# mein CSV parse karke List<Row> banate. Fark: DataFrame column-wise stored hota hai aur har column ka ek fixed dtype hota hai. Example me humne io.StringIO use kiya taaki file ke bina chale; real me path likhte.",
+  "head(n) pehli n rows dikhata hai (default 5), C# ke list.Take(n) jaisa. tail(n) last rows deta hai. Naya data load karte hi head() dekho: columns sahi hain? date sahi parse hui? Ye 5 second ka check baad ke bohot bugs bacha leta hai.",
   "info() batata hai: kitni rows, har column ka dtype, aur non-null count. Yahan 'amount_paise 4 non-null' dikha raha hai, matlab 1 value missing hai. Non-null count rows se kam ho to turant samajh jao ki missing data hai.",
   "describe() numeric columns ka count, mean, std, min, quartiles aur max deta hai. Outlier pakadne ke liye accha hai (jaise negative amount ya bahut bada max). Dhyan rakho: mean/std sirf summary hain, paise ka exact hisaab nahi; finance me total integer paise me hi nikalo.",
   "Gotcha: integer column me ek bhi missing value ho to default me pandas use float64 bana deta hai, aur paise jaise numbers float me jaate hain jo finance me galat hai. Fix: dtype={'amount_paise': 'Int64'} (capital I, nullable integer); missing value <NA> dikhti hai. parse_dates=['date'] se date column real datetime ban jata hai. Note: dtype ka naam 'str' aur 'datetime64[us]' tumhare pandas version par depend karta hai (yahan Python 3.13 ke saath jo installed hai uska output hai), isliye apne version ka output dekhna."
  ],
- "code": "import io\nimport pandas as pd\n\n# Chhota fake CSV (asli file ho to read_csv(\"sales.csv\") likhte)\nraw = \"\"\"invoice_id,store,date,amount_paise,processed_by\n1001,Pune,2024-01-05,125050,asha\n1002,Pune,2024-01-06,98000,ravi\n1003,Delhi,2024-01-06,,asha\n1004,Delhi,2024-01-07,310075,meena\n1005,Mumbai,2024-01-08,45500,ravi\n\"\"\"\n\n# NaN aaye to int column float ban jata hai; \"Int64\" (capital I) missing allow karta hai\ndf = pd.read_csv(io.StringIO(raw), parse_dates=[\"date\"],\n                 dtype={\"amount_paise\": \"Int64\"})\n\nprint(\"--- head(3) ---\")\nprint(df.head(3))           # JS: arr.slice(0, 3)\n\nprint(\"--- info ---\")\ndf.info()                   # columns, dtype, non-null count\n\nprint(\"--- describe ---\")\nprint(df[\"amount_paise\"].describe())   # count, mean, min, max...\n\nprint(\"--- missing per column ---\")\nprint(df.isna().sum())      # amount_paise me 1 missing\n",
+ "code": "import io\nimport pandas as pd\n\n# Chhota fake CSV (asli file ho to read_csv(\"sales.csv\") likhte)\nraw = \"\"\"invoice_id,store,date,amount_paise,processed_by\n1001,Pune,2024-01-05,125050,asha\n1002,Pune,2024-01-06,98000,ravi\n1003,Delhi,2024-01-06,,asha\n1004,Delhi,2024-01-07,310075,meena\n1005,Mumbai,2024-01-08,45500,ravi\n\"\"\"\n\n# NaN aaye to int column float ban jata hai; \"Int64\" (capital I) missing allow karta hai\ndf = pd.read_csv(io.StringIO(raw), parse_dates=[\"date\"],\n                 dtype={\"amount_paise\": \"Int64\"})\n\nprint(\"--- head(3) ---\")\nprint(df.head(3))           # C#: list.Take(3)\n\nprint(\"--- info ---\")\ndf.info()                   # columns, dtype, non-null count\n\nprint(\"--- describe ---\")\nprint(df[\"amount_paise\"].describe())   # count, mean, min, max...\n\nprint(\"--- missing per column ---\")\nprint(df.isna().sum())      # amount_paise me 1 missing\n",
  "runnable": true,
  "output": "--- head(3) ---\n   invoice_id  store       date  amount_paise processed_by\n0        1001   Pune 2024-01-05        125050         asha\n1        1002   Pune 2024-01-06         98000         ravi\n2        1003  Delhi 2024-01-06          <NA>         asha\n--- info ---\n<class 'pandas.DataFrame'>\nRangeIndex: 5 entries, 0 to 4\nData columns (total 5 columns):\n #   Column        Non-Null Count  Dtype         \n---  ------        --------------  -----         \n 0   invoice_id    5 non-null      int64         \n 1   store         5 non-null      str           \n 2   date          5 non-null      datetime64[us]\n 3   amount_paise  4 non-null      Int64         \n 4   processed_by  5 non-null      str           \ndtypes: Int64(1), datetime64[us](1), int64(1), str(2)\nmemory usage: 337.0 bytes\n--- describe ---\ncount              4.0\nmean         144656.25\nstd      115118.106697\nmin            45500.0\n25%            84875.0\n50%           111525.0\n75%          171306.25\nmax           310075.0\nName: amount_paise, dtype: Float64\n--- missing per column ---\ninvoice_id      0\nstore           0\ndate            0\namount_paise    1\nprocessed_by    0\ndtype: int64",
  "exercise": {
@@ -43,7 +43,7 @@
    "why": "Missing value ke saath default me column float64 ban jata hai; nullable integer ke liye dtype='Int64' dena padta hai."
   },
   {
-   "q": "JavaScript ke arr.slice(0, 3) ka pandas equivalent kaunsa hai?",
+   "q": "C# ke list.Take(3) ka pandas equivalent kaunsa hai?",
    "options": [
     "df.info()",
     "df.describe()",
@@ -54,5 +54,6 @@
    "why": "head(n) pehli n rows deta hai."
   }
  ],
- "takeaway": "CSV load karte hi head, info, describe chalao, aur paise ka column Int64 paise me rakho, float me nahi."
+ "takeaway": "CSV load karte hi head, info, describe chalao, aur paise ka column Int64 paise me rakho, float me nahi.",
+ "browser": true
 }

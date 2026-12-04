@@ -5,16 +5,16 @@
  "minutes": 25,
  "why": "Employee performance matrix (processing time, accuracy, follow-ups) basically ek groupby hai. Profitability bhi store ya month ke hisaab se group karke nikalte hain. Ye pandas ka sabse zyada use hone wala tool hai is job me.",
  "explain": [
-  "groupby ka matlab: rows ko kisi column ki value ke hisaab se bucket me baanto, phir har bucket pe calculation karo. JavaScript me tum reduce() ya lodash groupBy se karte ho; pandas me ek line me ho jata hai.",
+  "groupby ka matlab: rows ko kisi column ki value ke hisaab se bucket me baanto, phir har bucket pe calculation karo. C# mein tum LINQ GroupBy().Select(g => g.Average()) se karte ho; pandas mein ek line mein ho jata hai.",
   "df.groupby('employee') akela kuch compute nahi karta, bas groups ready karta hai. Asli kaam .agg() ya .sum()/.mean() se hota hai.",
   "Named aggregation sabse readable hai: .agg(avg_proc_min=('proc_min','mean')). Format hai naya_naam=(column, function). Isse ek hi baar me kai metrics ban jaate hain, jaise performance matrix.",
   "Accuracy nikalne ka trick: correct column me 1/0 rakho, to mean() seedha accuracy fraction de deta hai. Records count ke liye 'size' use karo.",
   "Do columns pe group karna ho to list do: groupby(['store','employee']). as_index=False dene se group columns normal columns rehte hain, index nahi bante.",
   "Paise ko integer paise me hi sum karo, aur rupees sirf display ke liye banao. Float me sum karne se finance me rounding ki galti aa sakti hai."
  ],
- "code": "import json, os, tempfile\nfrom datetime import date\n\nCKPT = os.path.join(tempfile.mkdtemp(), \"checkpoint.json\")  # real job: a fixed path\n\ndef month_chunks(start_year, end_year):\n    # 7 years -> 84 small (year, month) chunks, ek chunk fail ho to sirf wahi dobara\n    return [(y, m) for y in range(start_year, end_year + 1) for m in range(1, 13)]\n\ndef load_done():\n    if os.path.exists(CKPT):\n        with open(CKPT) as f:\n            return set(tuple(x) for x in json.load(f))\n    return set()\n\ndef save_done(done):\n    tmp = CKPT + \".tmp\"                 # pehle temp file, phir rename:\n    with open(tmp, \"w\") as f:           # crash beech mein ho to checkpoint corrupt nahi hota\n        json.dump(sorted(done), f)\n    os.replace(tmp, CKPT)\n\ndef fake_fetch(y, m, crash_at=None):\n    if (y, m) == crash_at:\n        raise ConnectionError(f\"network gaya {y}-{m:02d} par\")\n    return {\"sales_paise\": 1_250_000 + y * 10 + m}   # integer paise, float nahi\n\ndef run(chunks, crash_at=None):\n    done = load_done()\n    total = 0\n    for y, m in chunks:\n        if (y, m) in done:\n            continue                    # resume: already done chunk skip\n        data = fake_fetch(y, m, crash_at)\n        total += data[\"sales_paise\"]\n        done.add((y, m))\n        save_done(done)                 # har chunk ke baad checkpoint\n    return total\n\nchunks = month_chunks(2019, 2025)\nprint(\"total chunks:\", len(chunks))\ntry:\n    run(chunks, crash_at=(2021, 6))\nexcept ConnectionError as e:\n    print(\"run 1 fail:\", e)\nprint(\"done after crash:\", len(load_done()))\ntotal = run(chunks)                     # run 2: sirf bacha hua kaam\nprint(\"done after resume:\", len(load_done()))\nprint(\"run 2 fetched paise:\", total)\n",
+ "code": "import pandas as pd\n\ndf = pd.DataFrame({\n    \"employee\": [\"Asha\", \"Ravi\", \"Meera\", \"Asha\", \"Ravi\", \"Meera\", \"Asha\"],\n    \"task_min\": [12, 35, 18, 27, 9, 41, 15],\n    \"correct\":  [1, 0, 1, 1, 1, 0, 1],\n})\n\n# SQL: SELECT employee, AVG(task_min) ... GROUP BY employee   (C#: GroupBy + Average)\nprint(df.groupby(\"employee\")[\"task_min\"].mean().round(2).to_string())\n\n# Ek saath kai calculations (named aggregation)\nsummary = df.groupby(\"employee\").agg(\n    tasks=(\"task_min\", \"count\"),\n    avg_min=(\"task_min\", \"mean\"),\n    accuracy=(\"correct\", \"mean\"),\n).round(2)\nprint(summary.to_string())\n\n# Sabse fast (kam avg) kaun\nbest = summary[\"avg_min\"].idxmin()\nprint(\"fastest:\", best, summary.loc[best, \"avg_min\"])\n\n# as_index=False: group column normal column rehta hai\nprint(df.groupby(\"employee\", as_index=False)[\"task_min\"].sum().to_string(index=False))",
  "runnable": true,
- "output": "total chunks: 84\nrun 1 fail: network gaya 2021-06 par\ndone after crash: 29\ndone after resume: 84\nrun 2 fetched paise: 69863125",
+ "output": "employee\nAsha     18.0\nMeera    29.5\nRavi     22.0\n          tasks  avg_min  accuracy\nemployee                          \nAsha          3     18.0       1.0\nMeera         2     29.5       0.5\nRavi          2     22.0       0.5\nfastest: Asha 18.0\nemployee  task_min\n    Asha        54\n   Meera        59\n    Ravi        44",
  "exercise": {
   "task": "Ek DataFrame me columns employee aur proc_min hain. Har employee ka average proc_min nikalo aur us employee ka naam print karo jiska average sabse kam (sabse fast) hai.",
   "hint": "groupby('employee').agg(avg=('proc_min','mean')), phir sort_values('avg') aur .index[0].",
@@ -55,5 +55,6 @@
    "why": "1 ka average sahi records ka fraction hota hai, jaise 2/3 = 66.7%."
   }
  ],
- "takeaway": "groupby + named agg = ek line me poora performance matrix; paise integer me sum karo."
+ "takeaway": "groupby + named agg = ek line me poora performance matrix; paise integer me sum karo.",
+ "browser": true
 }

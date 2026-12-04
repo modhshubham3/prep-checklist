@@ -59,10 +59,14 @@ The build validates every lesson (keys, 3 quiz questions with 4 options, answer 
 commit the JSON and the built page. The page also has **C# se Python** (`content/py-bridge.json`: 46 side-by-side rows for a .NET / Angular developer, built in by the same script;
 Python snippets are run when the file is written, C# / TypeScript ones are text only) and a **Level check** (placement test).
 Each lesson also has three short boxes (`content/py-enrich.json`: simple explanation, what happens under the hood, an example from the
-grocery / finance job; the build requires all 100), and every lesson has an **animated explainer** (`content/py-visuals.json`: 14 hand-placed ones, 87 made from three templates, flow / compare / trace; regenerate with `python3 tools/py-visuals/build.py`): a data-driven
+grocery / finance job; the build requires all 100), and every lesson has an **animated explainer** (`content/py-visuals.json`: 20 hand-placed ones, 81 made from three templates, flow / compare / trace; regenerate with `python3 tools/py-visuals/build.py`): a data-driven
 SVG player (boxes, text, arrows; each step sets a few properties and CSS transitions animate it; respects reduced motion). Each explainer
 is also an mp4 in `py/videos/` (`node tools/record-py-videos.js`, needs playwright and ffmpeg) and the page links it for download.
 Three shareable posters (`py/posters/*.png`) are drawn by `node tools/make-py-posters.js`. Order after editing a visual: `record-py-videos`, then `build-py`.
+
+**Lesson data integrity.** Every lesson marked `runnable` has its `output` produced by really running its `code` (checked by re-running all of them; none may differ). Lessons whose code cannot run in the browser (`browser: false`, e.g. tenacity, pytest) show real output as comments and no Run button. Comparisons use C# / ASP.NET / Angular, not JavaScript.
+
+**Project walkthrough.** `py/project/` is the runnable 7-year grocery pipeline (plus performance matrix and finance API scripts; its code comments are still JS-flavoured). `python3 tools/py-walkthrough/build.py` really runs it (`python -m grocery_pipeline.run_pipeline`, `pytest -q`), cuts the code excerpts out of the source with `ast`, and writes `py/walkthrough.html`; `node tools/record-py-walkthrough.js` records `py/videos/walkthrough.mp4`.
 The tab shows the page in an iframe (`js/py.js`), so it keeps its own progress
 (`localStorage` key `python-academy-v1`, not synced across devices; use its Export backup). The "Run" button loads
 Pyodide from the jsDelivr CDN on first use, so it needs internet; lessons marked "sirf padho" are not runnable there

@@ -9,11 +9,11 @@
   "Rebase: apne branch ke commits ko doosre branch ke upar dobara 'replay' karta hai. History seedhi line (linear) ban jaati hai, lekin commits naye ban jaate hain (naye hash), yaani history rewrite hoti hai. Isliye jo branch push ho chuki aur doosre use kar rahe hain, us par rebase mat karo.",
   "Conflict tab aata hai jab dono side ne same lines alag tarah se badli hon. Git file mein markers daalta hai: <<<<<<< (humari side), ======= (separator), >>>>>>> (doosri side). Tumhara kaam: markers hatao, final sahi content rakho. Finance code mein dhyan se, jaise GST rate 12 ya 5, ye business decision hai, Git decide nahi kar sakta.",
   "Resolve ka flow: file edit karo, git add <file>, phir merge mein git commit, rebase mein git rebase --continue. Beech mein ghabrao to git merge --abort ya git rebase --abort se pehle wali haalat par wapas jao.",
-  "JavaScript se compare: jaise do log package.json ki same line badlein to conflict aata hai, wahi cheez hai. Ye lesson code mein ek temporary repo banake dono cheezein chalata hai (git installed hona chahiye). Output mein dono mein exit code 1 aata hai, matlab conflict."
+  "C# se compare: jaise do log .csproj ki same line badlein to conflict aata hai, wahi cheez hai. Ye lesson code mein ek temporary repo banake dono cheezein chalata hai (git installed hona chahiye). Output mein dono mein exit code 1 aata hai, matlab conflict."
  ],
  "code": "import subprocess, tempfile, os\n\nenv = {**os.environ, \"GIT_AUTHOR_NAME\": \"dev\", \"GIT_AUTHOR_EMAIL\": \"d@x.io\",\n       \"GIT_COMMITTER_NAME\": \"dev\", \"GIT_COMMITTER_EMAIL\": \"d@x.io\"}\nrepo = tempfile.mkdtemp()\n\ndef git(*a, check=True):\n    r = subprocess.run([\"git\", *a], cwd=repo, env=env, capture_output=True, text=True)\n    return r\n\ndef commit(msg, text):\n    open(os.path.join(repo, \"rate.py\"), \"w\").write(text)\n    git(\"add\", \".\"); git(\"commit\", \"-m\", msg)\n\ngit(\"init\", \"-q\", \"-b\", \"main\")\ncommit(\"base\", \"GST_RATE = 18\\nprint('ok')\\n\")\ngit(\"switch\", \"-q\", \"-c\", \"feature\")\ncommit(\"feature: 12 percent\", \"GST_RATE = 12\\nprint('ok')\\n\")\ngit(\"switch\", \"-q\", \"main\")\ncommit(\"main: 5 percent\", \"GST_RATE = 5\\nprint('ok')\\n\")\n\n# 1) MERGE: both changed the same line -> conflict\ngit(\"switch\", \"-q\", \"feature\")\nr = git(\"merge\", \"main\")\nprint(\"merge exit code:\", r.returncode)\nprint(open(os.path.join(repo, \"rate.py\")).read())\ngit(\"merge\", \"--abort\")\n\n# 2) REBASE: same conflict, but replays feature commit on top of main\nr = git(\"rebase\", \"main\")\nprint(\"rebase exit code:\", r.returncode)\n# resolve by hand: pick final content, then git add + rebase --continue\nopen(os.path.join(repo, \"rate.py\"), \"w\").write(\"GST_RATE = 12\\nprint('ok')\\n\")\ngit(\"add\", \"rate.py\")\nenv[\"GIT_EDITOR\"] = \"true\"   # skip editor for commit message\ngit(\"rebase\", \"--continue\")\nprint(git(\"log\", \"--oneline\", \"--format=%s\").stdout)  # linear history, no merge commit\n",
  "runnable": true,
- "output": "merge exit code: 1\n<<<<<<< HEAD\nGST_RATE = 12\n=======\nGST_RATE = 5\n>>>>>>> main\nprint('ok')\n\nrebase exit code: 1\nfeature: 12 percent\nmain: 5 percent\nbase\n",
+ "output": "merge exit code: 1\n<<<<<<< HEAD\nGST_RATE = 12\n=======\nGST_RATE = 5\n>>>>>>> main\nprint('ok')\n\nrebase exit code: 1\nfeature: 12 percent\nmain: 5 percent\nbase",
  "exercise": {
   "task": "Conflict text se 'ours' (HEAD wali) aur 'theirs' (doosri branch wali) lines alag nikaalne wala function sides(text) likho, jo (ours_list, theirs_list) return kare.",
   "hint": "Line by line chalo, ek state variable rakho: <<<<<<< par 'ours' mode, ======= par 'theirs' mode, >>>>>>> par normal mode.",
@@ -54,5 +54,6 @@
    "why": "File edit + git add ke baad git rebase --continue se replay aage badhta hai."
   }
  ],
- "takeaway": "Shared branch par merge, apni local branch ko saaf karne ke liye rebase; conflict mein markers hatao, sahi content rakho, git add, phir continue."
+ "takeaway": "Shared branch par merge, apni local branch ko saaf karne ke liye rebase; conflict mein markers hatao, sahi content rakho, git add, phir continue.",
+ "browser": false
 }

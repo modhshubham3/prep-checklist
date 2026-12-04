@@ -7,7 +7,7 @@
  "explain": [
   "Composite score matlab kai metrics ko ek number mein combine karna: score = w1*m1 + w2*m2 + w3*m3. Weights batate hain ki kaunsa metric kitna important hai, aur normally unka sum 1 hota hai (code mein assert se check kiya hai).",
   "Pehla pitfall: units alag hain. Processing time minutes mein hai (12, 30), accuracy 0 se 1 ke beech. Agar raw numbers seedha jodo, to minutes accuracy ko dba dete hain. Output ka 'raw mix' dekho: Ravi sabse upar aa gaya sirf isliye ki uska time sabse zyada hai, jabki time to kam hona chahiye.",
-  "Fix: min-max normalisation, (x - min) / (max - min), jisse har metric 0 se 1 par aa jata hai. JavaScript mein ye Math.min/Math.max spread ke saath karte ho; Python mein min() aur max() builtin hain.",
+  "Fix: min-max normalisation, (x - min) / (max - min), jisse har metric 0 se 1 par aa jata hai. C# mein ye list.Min()/list.Max() se karte ho; Python mein min() aur max() builtin hain.",
   "Direction bhi dhyan rakho: accuracy mein zyada better hai, lekin processing time aur follow-ups mein kam better hai. Isliye un metrics par 1 - s karte hain (higher_is_better=False).",
   "Doosra pitfall: weights subjective hain. Output mein dekho: acc weight 0.4 se 0.6 karne par Ravi pehle number par aa gaya aur Asha doosre par. Isliye kuch weight variations chala ke ranking ki sensitivity check karo, aur weights ko business team ke saath fix karo, kisi ek person ke dimaag mein nahi (yehi 'script ek aadmi par depend' wali problem hai).",
   "Teesra pitfall: agar sab ka value same ho to max-min zero hota hai, division by zero. Code mein span check hai. Aur min-max sirf current group ke saath relative hota hai, to naya employee judne par sabke scores badal sakte hain; ye limitation documentation mein likho. Float rounding se bachne ke liye yahan Decimal use kiya hai."
@@ -17,7 +17,7 @@
  "output": "base      [('Asha', '75.6'), ('Ravi', '60.0'), ('Meena', '33.7')]\nacc heavy [('Ravi', '80.0'), ('Asha', '73.3'), ('Meena', '22.5')]\nraw mix   {'Asha': '5.192', 'Ravi': '12.396', 'Meena': '8.360'}",
  "exercise": {
   "task": "Ek function normalise_weights(w) likho jo weights ka dict le aur unhe is tarah rescale kare ki sum exactly 1 ho (Decimal use karo). Test: {speed: 2, acc: 2, fu: 1}.",
-  "hint": "Pehle total = sum(w.values()), phir har value ko total se divide karo (dict comprehension, JS ke Object.fromEntries jaisa).",
+  "hint": "Pehle total = sum(w.values()), phir har value ko total se divide karo (dict comprehension, C# ke ToDictionary jaisa).",
   "solution": "# Solution: check that weights sum to 1 and rescale if not\nfrom decimal import Decimal as D\ndef normalise_weights(w):\n    total = sum(w.values())\n    return {k: v / total for k, v in w.items()}\nw = normalise_weights({\"speed\": D(\"2\"), \"acc\": D(\"2\"), \"fu\": D(\"1\")})\nprint({k: str(v) for k, v in w.items()}, sum(w.values()) == 1)\n"
  },
  "quiz": [
@@ -55,5 +55,6 @@
    "why": "Output mein 'acc heavy' line mein ranking badal gayi, yani weights sensitive hain."
   }
  ],
- "takeaway": "Pehle normalise karo, direction sahi rakho, weights sum 1 rakho aur ranking ki sensitivity test karke weights document karo."
+ "takeaway": "Pehle normalise karo, direction sahi rakho, weights sum 1 rakho aur ranking ki sensitivity test karke weights document karo.",
+ "browser": true
 }

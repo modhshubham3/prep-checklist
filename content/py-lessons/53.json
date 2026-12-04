@@ -5,7 +5,7 @@
  "minutes": 20,
  "why": "Employee performance matrix mein processing time sabse pehla metric hai. Agar sirf mean use kiya to ek slow task poore insaan ko bura dikha dega. Median aur p90 se fair aur sachchi tasveer milti hai.",
  "explain": [
-  "Mean (average) = sab durations ka sum / count. JavaScript mein tum `arr.reduce((a,b)=>a+b,0)/arr.length` likhte ho; Python mein `statistics.mean(list)`. Problem: ek bada outlier mean ko bahut upar kheench leta hai.",
+  "Mean (average) = sab durations ka sum / count. C# mein tum `list.Average()` likhte ho; Python mein `statistics.mean(list)`. Problem: ek bada outlier mean ko bahut upar kheench leta hai.",
   "Median = sorted list ka beech wala value (even count par dono beech walon ka average). Outlier ka asar nahi padta, isliye 'typical' task time batane ke liye median better hai. Python mein `statistics.median(list)`.",
   "p90 (90th percentile) = woh value jisse 90% tasks tez ya barabar the. Matlab 'bure din ka' time. Ops teams SLA ke liye p90 ya p95 dekhti hain. Yahan hum nearest-rank method use kar rahe hain: sorted list mein `ceil(0.9*n)`-th item. Alag libraries (jaise pandas ya numpy) interpolation se thoda alag p90 de sakti hain, isliye team mein ek method fix karo aur document karo.",
   "Example mein 10 tasks hain, 9 lagbhag 120-150 second ke, ek 3600 second ka. Mean 481 aa gaya, jo kisi task jaisa nahi lagta, lekin median 136.5 hai jo sahi picture deta hai. Isliye report mein mean, median aur p90 teeno saath dikhao.",
@@ -54,5 +54,6 @@
    "why": "ceil(0.9*10)=9, yaani sorted list ka 9th item."
   }
  ],
- "takeaway": "Mean akela mat dikhao: median typical time batata hai aur p90 bure din ka time."
+ "takeaway": "Mean akela mat dikhao: median typical time batata hai aur p90 bure din ka time.",
+ "browser": true
 }

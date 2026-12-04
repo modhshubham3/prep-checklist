@@ -58,9 +58,6 @@ flow("pdtest", 62, "pandas ka test", [("chhoti table", "3 rows"), ("margin_pct(d
      ["Jiska jawab haath se pata ho.", "Test ke andar.", "Pehle se likhkar rakho.", "dtype, index, values: tolerance ke saath."],
      "Chhoti si nakli table banao.", "Float ke liye barabari nahi, kareeb-kareeb jaancho.")
 
-flow("commits", 63, "Git: commits ki zanjeer", [("commit A", "pehli tasveer"), ("commit B", "A ko point karta hai"), ("commit C", "B ko point karta hai"), ("branch main", "sirf C ka naam")],
-     ["Poore project ka snapshot.", "Har commit apne se pehle wale ko yaad rakhta hai.", "Itihaas ek zanjeer hai.", "Branch sirf ek label hai: isliye banana sasta."],
-     "Git tasveerein sambhalta hai.", "Message mein 'kyun' likho, 'kya' diff dikha deta hai.")
 
 flow("pr", 64, "Pull request ka raasta", [("branch", "badlav karo"), ("push + PR", "reviewer ko dikhao"), ("review", "sawaal, badlav"), ("merge", "main mein jud gaya")],
      ["Main ko chhue bina.", "Description mein kyun aur kaise test kiya.", "Doosri aankh.", "Ab sabke paas."],
@@ -94,11 +91,6 @@ flow("argp", 70, "Command line se options", [("python run.py --year 2017", "comm
      ["Poora data ya sirf ek saal.", "Type check khud.", "Ab code mein use karo.", "Kaun sa option kya karta hai."],
      "argparse script ko options lena sikhata hai.", "Bina code badle ek saal dobara chalao.")
 
-compare("dockc", 71, "Image aur container", "Image", "Container",
-        [("band dabba", "read-only layers", "chalta hua dabba", "image + patli likhne wali layer", "Image banta hai, container chalta hai."),
-         ("ek hi", "ek image", "kayi", "ek image se kayi container", "Ek image, kayi nakal."),
-         ("data", "image mein nahi", "container hata", "andar ka data gaya", "Data volume mein rakho.")],
-        "C# ke publish folder jaisa, bas OS ke saath.", "Dell ya Lenovo par wahi image jo tumne test ki.")
 
 compare("dockig", 73, ".dockerignore, slim, non-root", "bina iske", "iske saath", good=True,
         rows=[(".env image mein", "key leak", ".env ignore", "key bahar", "Image jisne pull ki use key mil gayi."),
@@ -156,9 +148,6 @@ flow("inj", 85, "Prompt injection", [("data mein chhupa hukm", "'pichhle niyam b
      "Jo text model ko milta hai usme hukm ho sakta hai.", "Zaroori ho to naam aur ID hatakar (mask) bhejo.",
      fail=(1, "Model ko data aur hukm mein fark nahi dikhta: use maan bhi sakta hai."))
 
-flow("tool", 86, "Tool use: model kehta hai, tumhara code karta hai", [("sawaal", "'2019 ka store A ka margin?'"), ("model", "tool_use: get_margin(A, 2019)"), ("tumhara code", "pandas se asli number"), ("natija wapas", "model jawab likhta hai")],
-     ["Insaan ka sawaal.", "Model sirf kehta hai kaun sa function.", "Arguments validate karo.", "Tool ko sirf utni taqat do (read-only)."],
-     "Model khud function nahi chalata.", "Model andaza nahi lagata: number tumhare data se aata hai.")
 
 flow("eval", 87, "Eval: prompt ko number do", [("100 sahi labels", "haath se"), ("prompt chalao", "predictions"), ("accuracy", "92%"), ("prompt badlo", "phir naapo")],
      ["Pehle se likho.", "Sab par chalao.", "Ek number.", "Badla ya nahi?"],

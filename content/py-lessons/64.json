@@ -5,7 +5,7 @@
  "minutes": 25,
  "why": "Is job mein 'script sirf ek bande par depend karti hai' ka sabse bada ilaaj PR + review hai. Har change ek dusra insaan dekhta hai, to knowledge team mein failta hai. Finance code mein ek galat rounding bhi bada nuksaan hai, isliye review safety net hai.",
  "explain": [
-  "Pull request (PR) ka matlab: 'meri branch ka code main mein merge karne se pehle please dekh lo'. Tum Next.js mein ye already jaante ho, workflow bilkul same hai. Python ya JS se koi fark nahi padta, ye Git/GitHub ka process hai.",
+  "Pull request (PR) ka matlab: 'meri branch ka code main mein merge karne se pehle please dekh lo'. Tum Azure DevOps / GitHub mein ye already jaante ho, workflow bilkul same hai. Python ya C# se koi fark nahi padta, ye Git/GitHub ka process hai.",
   "Flow: main se chhoti feature branch banao, commit karo, push karo, PR kholo. Pehle Draft PR kholo taaki CI (tests, lint) chale aur tum khud diff padh lo. Jab green ho jaye tab 'Ready for review' karo aur reviewer ko tag karo.",
   "PR chhota rakho: ek PR, ek kaam. 50-300 line ka diff aaram se review hota hai, 2000 line ka koi theek se nahi padhta. Finance logic (profitability, employee matrix) mein khaas dhyan: PR description mein likho kya change hua, kyun, kaise test kiya, aur risk kya hai. Ek PR template isme madad karta hai.",
   "Reviewer kya dekhta hai: correctness (Decimal/paise sahi?), tests, naming, secrets ya API keys commit to nahi hui, aur 'kya ye ek hi bande ko samajh aayega?'. Comments ko personal mat lo, review code ka hota hai, tumhara nahi. Review comments ke baad naya commit push karo, wahi PR update ho jata hai.",
@@ -54,5 +54,6 @@
    "why": "Chhota, ek-kaam wala PR dhyan se review ho pata hai."
   }
  ],
- "takeaway": "Chhota focused PR + clear description + CI green + ek reviewer = code kisi ek insaan par depend nahi karta."
+ "takeaway": "Chhota focused PR + clear description + CI green + ek reviewer = code kisi ek insaan par depend nahi karta.",
+ "browser": false
 }

@@ -5,7 +5,7 @@
  "minutes": 25,
  "why": "Job me 'script sirf ek bande pe depend karti hai' wali problem ka seedha ilaaj git hai. Har change ka history, kaun-sa version chal raha hai, aur galti hone par wapas jaana, sab git se milta hai. GitHub aur PR workflow bhi isi par khade hain.",
  "explain": [
-  "Git ek version-control system hai, jaise code ka 'save history'. Har commit ek snapshot hai jisme message aur author hota hai. JS me tum npm/Next.js projects me git use kar chuke ho, to ye concepts wahi hain, Python me kuch alag nahi. Git language-independent hai.",
+  "Git ek version-control system hai, jaise code ka 'save history'. Har commit ek snapshot hai jisme message aur author hota hai. Angular/.NET projects me tum git use kar chuke ho, to ye concepts wahi hain, Python me kuch alag nahi. Git language-independent hai.",
   "Basic flow: file edit karo, `git add` se staging area me daalo, phir `git commit -m` se snapshot save karo. Staging isliye hai ki tum decide kar sako ki is commit me kaun-si files/changes jaayenge. `git diff` abhi ke unstaged changes dikhata hai (staged ke liye `git diff --staged`).",
   "Branch ek alag line of work hai. `git switch -c feature/margin` naya branch banata hai aur us par le jaata hai. Main branch bina chhede rehta hai, jab tak tum merge na karo. Upar ke example me dekho: feature branch me function add hua, par main par jaake file me wo function nahi tha.",
   "`git log --oneline --graph` history dikhata hai. Merge commit (`--no-ff`) graph me branch ka rasta saaf dikhata hai. Finance scripts me ye important hai: kisi number ke badalne par `git log` aur `git diff` batate hain kab, kisne, kya badla. Isse 'ek aadmi pe depend' wali problem kam hoti hai.",
@@ -54,5 +54,6 @@
    "why": "git diff working folder aur last staged/committed version ka fark dikhata hai."
   }
  ],
- "takeaway": "Chhote commits, alag branch par kaam, aur log/diff se history padhna: yahi git ka core hai."
+ "takeaway": "Chhote commits, alag branch par kaam, aur log/diff se history padhna: yahi git ka core hai.",
+ "browser": false
 }

@@ -115,10 +115,6 @@ flow("fake", 30, "Nakli server se test", [("fake server", "503, 503, 200"), ("cl
      ["Server jaan boojhkar do baar fail hota hai.", "Client dobara koshish karta hai.", "Test natija jaanchta hai.", "Asli finance API ko tang kiye bina."],
      "Asli server par test mehnga aur dheema hai.", "Backoff ka sleep test mein 0 kar do.")
 
-compare("pdvec", 31, "pandas: poore column par ek saath", "Python loop", "pandas column", good=True,
-        rows=[("for r in rows: r['a'] - r['b']", "har row par overhead", "df['a'] - df['b']", "poore column par ek saath", "Vectorised: loop andar C mein chalta hai."),
-              ("10 lakh rows", "bahut dheema", "10 lakh rows", "kayi guna tez", "Isliye 7 saal ka data DataFrame mein lete hain.")],
-        intro="Ek DataFrame Excel sheet hai jise code se chalate ho.", outro="Kaam poore column par socho, ek row par nahi.")
 
 flow("csvlook", 32, "Naya data aaye to pehle ye", [("read_csv('x.csv')", "file padho"), ("df.head()", "pehli rows dekho"), ("df.info()", "type, null, memory"), ("df.describe()", "min, max, mean")],
      ["File DataFrame mein.", "Dikhta kaisa hai?", "amount number hai ya text? kitne khaali?", "Ginti ka saar: kuch ajeeb to nahi?"],
@@ -128,10 +124,6 @@ flow("mask", 33, "Filter: mask se rows chunna", [("df['store'] == 'A'", "har row
      ["Ek shart poore column par.", "True/False ki list banti hai.", "Sirf True wali rows bachti hain.", "`and` / `or` yahan nahi chalte."],
      "Loop ki jagah shart ka column.", "df[(df.year == 2019) & (df.store == 'A')]")
 
-compare("cat", 34, "category: naam ek baar, baaki ishaara", "object (text)", "category",
-        [("'Pune' x 10 lakh", "har baar poora text", "'Pune' x 10 lakh", "ek baar + chhota ishaara", "Dohrate naam category mein jaate hain."),
-         ("memory", "bahut", "memory", "kayi guna kam", "info(memory_usage='deep') se naapo.")],
-        "Har column ka ek type hota hai.", "Store aur product ke naam category mein: 7 saal ka data laptop mein aa jaata hai.")
 
 flow("nan", 35, "Khaali data ka plan", [("NaN", "khaali khaana"), ("isnull().sum()", "kitne khaali"), ("tay karo", "bharo, hatao ya rakho"), ("log likho", "kya kiya aur kyun")],
      ["Missing value NaN hoti hai.", "Pehle gino.", "Ye finance ka faisla hai, code ka nahi.", "Baad mein poochhe to jawab ho."],
@@ -150,10 +142,6 @@ flow("chunks", 40, "Badi file: chunksize", [("badi CSV", "memory se badi"), ("ch
      ["Poori file ek saath nahi aati.", "Iterator har baar ek DataFrame deta hai.", "Tukde ka groupby karke chhota result rakho.", "Sab partial totals jodo."],
      "Thoda thoda padho, hisaab rakho.", "Sum aur count chalte hain; median seedha nahi.")
 
-compare("parq", 41, "CSV vs Parquet", "CSV", "Parquet",
-        [("text, type andaza", "'007' -> 7 ho sakta hai", "types file mein likhe", "andaza nahi", "Parquet mein type file ke andar hota hai."),
-         ("poori file padho", "dheema", "sirf zaroori column", "tez aur chhota", "Column ke hisaab se compress.")],
-        "Processed data ke liye parquet behtar.", "pyarrow ya fastparquet alag install karna padta hai.")
 
 flow("profit", 43, "Profit aur margin", [("revenue", "1000"), ("- COGS", "700"), ("gross profit", "300"), ("margin %", "300 / 1000 = 30%")],
      ["Bikri.", "Laagat (maal ki kimat).", "Bikri minus laagat.", "Profit ko bikri se bhaag do."],
