@@ -1,0 +1,13 @@
+# JS equivalent: package.json (metadata + tool config). Dependencies live in requirements.txt
+# (JS: "dependencies" in package.json; the lock-file equivalent would be pip-tools/uv/poetry).
+[project]
+name = "py-prep"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = ["pandas>=2.2", "requests>=2.32"]
+
+[tool.pytest.ini_options]
+# JS equivalent: jest config {"roots": [...]}. "pythonpath" lets tests `import grocery_pipeline`
+# from the repo root without installing the project.
+pythonpath = ["."]
+testpaths = ["."]
