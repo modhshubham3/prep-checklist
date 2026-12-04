@@ -58,7 +58,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px;borde
 <script>
 var L=JSON.parse(document.getElementById("data").textContent);
 var KEY="python-academy-v1";
-var DEF={done:{},quiz:{},code:{},log:[],notes:"",chk:{},jd:"2027-01-18"};
+var DEF={done:{},quiz:{},code:{},log:[],notes:"",chk:{},jd:"2027-01-18",place:{hist:[],gaps:[]}};
 var S=JSON.parse(JSON.stringify(DEF));
 try{var r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -89,7 +89,7 @@ function stats(){
   return {d:d,qc:qc,qt:qt,hrs:hrs,days:days};
 }
 function nav(){
-  var t=[["home","Home"],["lessons","Lessons"],["check","Checklist"],["notes","Notes"]];
+  var t=[["home","Home"],["lessons","Lessons"],["place","Level check"],["check","Checklist"],["notes","Notes"]];
   $("nav").innerHTML=t.map(function(x){return '<button class="'+(view===x[0]?"on":"")+'" data-v="'+x[0]+'">'+x[1]+'</button>'}).join("");
   var s=stats();$("top").textContent=s.days+" din bache | "+s.d+"/"+L.length+" lessons";
 }
@@ -97,7 +97,7 @@ function side(){
   var h="",wk=0;
   L.forEach(function(l){
     if(l.week!==wk){wk=l.week;h+="<h3>"+esc(WEEKS[wk]||("Week "+wk))+"</h3>"}
-    h+='<a data-n="'+l.n+'" class="'+(cur===l.n&&view==="lessons"?"cur":"")+'"><span class="n">'+(S.done[l.n]?"✓":l.n)+'</span><span>'+esc(l.title)+'</span></a>';
+    h+='<a data-n="'+l.n+'" class="'+(cur===l.n&&view==="lessons"?"cur":"")+'"><span class="n">'+(S.done[l.n]?"✓":(inGap(l.n)?"!":l.n))+'</span><span>'+esc(l.title)+'</span></a>';
   });
   $("side").innerHTML=h;
 }
@@ -110,6 +110,9 @@ function home(){
   '<div class="card stat"><b>'+(Math.round(s.hrs*10)/10)+'</b><span>ghante logged</span></div></div>';
   if(next)h+='<div class="card"><h1>Agla lesson</h1><div>'+next.n+'. '+esc(next.title)+' <span class="tag">'+next.minutes+' min</span></div><button class="b" data-open="'+next.n+'">Shuru karo</button></div>';
   else h+='<div class="card"><h1>Saare lessons complete.</h1></div>';
+  var gp=S.place.gaps.filter(function(n){return !S.done[n]});
+  if(gp.length)h+='<div class="card"><h1>Tumhare gaps</h1><div>Level check ke hisaab se '+gp.length+' lessons kamzor hain (sidebar mein <b>!</b>).</div><button class="b" data-open="'+gp[0]+'">Agla gap: lesson '+gp[0]+'</button> <button class="b g" data-v="place">Level check</button></div>';
+  else if(!S.place.hist.length)h+='<div class="card"><h1>Level check</h1><div>Pata nahi kahan gap hai? 35 sawaal ka test, ~15 min.</div><button class="b" data-v="place">Test shuru karo</button></div>';
   h+='<div class="card"><h2 style="margin-top:0">Aaj ke ghante log karo</h2><div class="row"><input type="date" id="ld" value="'+today()+'"><input type="number" id="lh" step="0.25" min="0" placeholder="ghante"><input type="text" id="ln" placeholder="kya kiya" style="flex:1;min-width:140px"><button class="b" id="ladd">Add</button></div><table>'+
   S.log.slice().sort(function(a,b){return a.d<b.d?1:-1}).slice(0,15).map(function(l){return '<tr><td>'+esc(l.d)+'</td><td>'+esc(l.h)+'</td><td>'+esc(l.n)+'</td><td><button class="b g" data-del="'+l.id+'">x</button></td></tr>'}).join("")+'</table></div>';
   h+='<div class="card"><div class="row"><label>Joining date <input type="date" id="jd" value="'+S.jd+'"></label><button class="b g" id="exp">Export backup</button><button class="b g" id="imp">Import backup</button><button class="b g" id="rst">Reset</button><input type="file" id="file" accept=".json" hidden></div><div class="meta">Data sirf is browser mein save hota hai. Browser data clear karne se pehle Export backup karo.</div></div>';
@@ -162,7 +165,7 @@ function notes(){
 }
 function show(){
   nav();side();
-  if(view==="home")home();else if(view==="lessons"){if(cur==null&&L.length)cur=L[0].n;lesson(cur)}else if(view==="check")check();else notes();
+  if(view==="home")home();else if(view==="lessons"){if(cur==null&&L.length)cur=L[0].n;lesson(cur)}else if(view==="place")place();else if(view==="check")check();else notes();
 }
 var pyP=null;
 function getPy(){
@@ -184,6 +187,11 @@ function runPy(code,out){
 document.addEventListener("click",function(e){
   var t=e.target,g=function(a){return t.getAttribute&&t.getAttribute(a)};
   if(g("data-v")){view=g("data-v");show();return}
+  if(g("data-pstart")){placeStart(g("data-pstart"),+g("data-w")||0);return}
+  if(g("data-pans")!=null){placeAnswer(+g("data-pans"));return}
+  if(g("data-pquit")){P_ST=null;show();return}
+  if(g("data-pshow")){P_VIEW=S.place.hist[S.place.hist.length-1];show();return}
+  if(g("data-pmark")){placeMark();return}
   var a=t.closest&&t.closest("aside a[data-n]");
   if(a){view="lessons";cur=+a.getAttribute("data-n");show();window.scrollTo(0,0);return}
   if(g("data-open")){view="lessons";cur=+g("data-open");show();window.scrollTo(0,0);return}
@@ -203,6 +211,46 @@ document.addEventListener("change",function(e){
   if(t.getAttribute&&t.getAttribute("data-c")!=null){var i=t.getAttribute("data-c");if(t.checked)S.chk[i]=1;else delete S.chk[i];save();return}
   if(t.id==="file"){var f=t.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{S=Object.assign(JSON.parse(JSON.stringify(DEF)),JSON.parse(r.result));save();show()}catch(x){alert("File sahi nahi hai")}};r.readAsText(f)}
 });
+/* ---- Level check: finds the gaps. Quick = 5 questions from every week (35); Deep = one question from every lesson of a
+   weak week. No feedback until the end; "Pata nahi" counts as wrong. Uses the lessons' own quiz questions. ---- */
+var P_ST=null,P_VIEW=null;
+function inGap(n){return S.place.gaps.indexOf(n)>-1}
+function lessonOf(n){return L.filter(function(x){return x.n===n})[0]}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function pickQuick(){var out=[];for(var w=1;w<=7;w++)shuffle(L.filter(function(l){return l.week===w})).slice(0,5).forEach(function(l){out.push({n:l.n,qi:Math.floor(Math.random()*3)})});return out}
+function pickDeep(w){var h=S.place.hist,seen={};if(h.length)h[h.length-1].asked.forEach(function(k){seen[k]=1});
+  return L.filter(function(l){return l.week===w}).map(function(l){var qs=[0,1,2].filter(function(q){return !seen[l.n+":"+q]});if(!qs.length)qs=[0,1,2];return {n:l.n,qi:qs[Math.floor(Math.random()*qs.length)]}})}
+function placeStart(kind,w){var items=kind==="deep"?pickDeep(w):pickQuick();
+  if(!items.length){alert("Is week ke lessons nahi mile");return}
+  items.forEach(function(it){it.perm=shuffle([0,1,2,3])});P_ST={kind:kind,week:w,items:items,i:0,ans:[]};P_VIEW=null;show();window.scrollTo(0,0)}
+function placeAnswer(pick){P_ST.ans.push(pick);P_ST.i++;if(P_ST.i>=P_ST.items.length)placeFinish();else show()}
+function placeFinish(){var st=P_ST,ok=0,wrong=[],right=[],by={},asked=[];
+  st.items.forEach(function(it,i){var l=lessonOf(it.n),q=l.quiz[it.qi],good=st.ans[i]===q.answer,b=by[l.week]=by[l.week]||[0,0];
+    asked.push(it.n+":"+it.qi);b[1]++;if(good){ok++;b[0]++;right.push(it.n)}else wrong.push(it.n)});
+  var e={d:today(),kind:st.kind,week:st.week,total:st.items.length,ok:ok,by:by,wrong:wrong,right:right,asked:asked};
+  S.place.hist.push(e);S.place.hist=S.place.hist.slice(-10);
+  var g=S.place.gaps.filter(function(n){return right.indexOf(n)<0});wrong.forEach(function(n){if(g.indexOf(n)<0)g.push(n)});S.place.gaps=g.sort(function(a,b){return a-b});
+  save();P_ST=null;P_VIEW=e;show();window.scrollTo(0,0)}
+function placeMark(){var e=P_VIEW;if(!e||!confirm(e.right.length+" lessons (jin ka sawaal sahi tha) complete mark kar dun?"))return;
+  e.right.forEach(function(n){S.done[n]=1});save();show()}
+function placeQ(){var st=P_ST,it=st.items[st.i],l=lessonOf(it.n),q=l.quiz[it.qi];
+  var h='<div class="card"><div class="meta">Sawaal '+(st.i+1)+' / '+st.items.length+' · '+esc(WEEKS[l.week]||"")+(st.kind==="deep"?' · deep check':'')+'</div><div class="bar"><i style="width:'+Math.round(st.i*100/st.items.length)+'%"></i></div><h2>'+esc(q.q)+'</h2>';
+  it.perm.forEach(function(o){h+='<button class="opt" data-pans="'+o+'">'+esc(q.options[o])+'</button>'});
+  h+='<button class="opt" data-pans="-1">Pata nahi</button><button class="b g" data-pquit="1">Test chhodo</button></div>';return h}
+function placeResult(e){var tot=Math.round(e.ok*100/e.total),h='<div class="card"><h1>Result: '+e.ok+' / '+e.total+' ('+tot+'%)</h1><div class="meta">'+esc(e.d)+' · '+(e.kind==="deep"?'deep check: '+esc(WEEKS[e.week]||""):'quick check')+'</div>';
+  Object.keys(e.by).sort().forEach(function(w){var b=e.by[w],p=Math.round(b[0]*100/b[1]),adv=p>=80?"Aata hai: skip karo, bas neeche ke gap padho":p>=50?"Kamzor lessons padho (sidebar mein !)":"Ye week pura karo";
+    h+='<h2>'+esc(WEEKS[w]||("Week "+w))+' <span class="tag">'+b[0]+'/'+b[1]+'</span></h2><div class="bar"><i style="width:'+p+'%"></i></div><div class="meta">'+adv+'</div>';
+    if(p<100)h+='<button class="b g" data-pstart="deep" data-w="'+w+'">Is week ka deep check</button>'});
+  h+='</div>';
+  if(e.wrong.length){h+='<div class="card"><h2 style="margin-top:0">Gap wale lessons ('+e.wrong.length+')</h2>';
+    e.wrong.forEach(function(n){var l=lessonOf(n);h+='<div class="row"><button class="b g" data-open="'+n+'">'+n+'. '+esc(l.title)+'</button></div>'});h+='</div>'}
+  if(e.right.length)h+='<div class="card"><div>'+e.right.length+' lessons ke sawaal sahi the.</div><button class="b g" data-pmark="1">Inhe complete mark karo</button></div>';
+  h+='<div class="card"><button class="b" data-pstart="quick">Quick check dobara</button></div>';return h}
+function place(){var h;
+  if(P_ST)h=placeQ();else if(P_VIEW)h=placeResult(P_VIEW);
+  else{var last=S.place.hist[S.place.hist.length-1];
+    h='<div class="card"><h1>Level check</h1><p>Ye test 100 lessons ke sawaalon se tumhare gap nikaalta hai. Quick check: 35 sawaal (har week ke 5), ~15 minute. Beech mein jawab nahi dikhega. Google mat karo, aur jo nahi pata uske liye <b>Pata nahi</b> dabao: guess se result bigadta hai.</p><button class="b" data-pstart="quick">Quick check shuru karo</button>'+(last?' <button class="b g" data-pshow="1">Pichhla result dekho</button>':'')+'</div>'}
+  $("main").innerHTML=h}
 show();
 </script>
 </body>
