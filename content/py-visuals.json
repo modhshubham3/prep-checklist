@@ -1,0 +1,2863 @@
+[
+ {
+  "id": "slice",
+  "lesson": 4,
+  "title": "List slicing: xs[1:4]",
+  "w": 560,
+  "h": 240,
+  "items": [
+   {
+    "id": "t",
+    "t": "text",
+    "x": 20,
+    "y": 24,
+    "label": "xs = [10, 20, 30, 40, 50, 60]",
+    "size": 14,
+    "anchor": "start",
+    "c": "text",
+    "op": 1
+   },
+   {
+    "id": "b0",
+    "t": "box",
+    "x": 30,
+    "y": 70,
+    "w": 66,
+    "h": 46,
+    "label": "10",
+    "sub": "index 0",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "n0",
+    "t": "text",
+    "x": 63,
+    "y": 138,
+    "label": "-6",
+    "size": 12,
+    "anchor": "middle",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "b1",
+    "t": "box",
+    "x": 112,
+    "y": 70,
+    "w": 66,
+    "h": 46,
+    "label": "20",
+    "sub": "index 1",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "n1",
+    "t": "text",
+    "x": 145,
+    "y": 138,
+    "label": "-5",
+    "size": 12,
+    "anchor": "middle",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "b2",
+    "t": "box",
+    "x": 194,
+    "y": 70,
+    "w": 66,
+    "h": 46,
+    "label": "30",
+    "sub": "index 2",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "n2",
+    "t": "text",
+    "x": 227,
+    "y": 138,
+    "label": "-4",
+    "size": 12,
+    "anchor": "middle",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "b3",
+    "t": "box",
+    "x": 276,
+    "y": 70,
+    "w": 66,
+    "h": 46,
+    "label": "40",
+    "sub": "index 3",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "n3",
+    "t": "text",
+    "x": 309,
+    "y": 138,
+    "label": "-3",
+    "size": 12,
+    "anchor": "middle",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "b4",
+    "t": "box",
+    "x": 358,
+    "y": 70,
+    "w": 66,
+    "h": 46,
+    "label": "50",
+    "sub": "index 4",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "n4",
+    "t": "text",
+    "x": 391,
+    "y": 138,
+    "label": "-2",
+    "size": 12,
+    "anchor": "middle",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "b5",
+    "t": "box",
+    "x": 440,
+    "y": 70,
+    "w": 66,
+    "h": 46,
+    "label": "60",
+    "sub": "index 5",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "n5",
+    "t": "text",
+    "x": 473,
+    "y": 138,
+    "label": "-1",
+    "size": 12,
+    "anchor": "middle",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "st",
+    "t": "text",
+    "x": 145,
+    "y": 170,
+    "label": "start=1",
+    "size": 12,
+    "anchor": "middle",
+    "c": "a",
+    "op": 0
+   },
+   {
+    "id": "sp",
+    "t": "text",
+    "x": 391,
+    "y": 170,
+    "label": "stop=4 (shamil nahi)",
+    "size": 12,
+    "anchor": "middle",
+    "c": "b",
+    "op": 0
+   },
+   {
+    "id": "R",
+    "t": "box",
+    "x": 150,
+    "y": 190,
+    "w": 260,
+    "h": 36,
+    "label": "",
+    "sub": "",
+    "c": "c",
+    "op": 0
+   }
+  ],
+  "steps": [
+   {
+    "cap": "xs ek list hai. Har item ka index 0 se shuru hota hai. Neeche negative index hain: -1 matlab aakhri.",
+    "set": {}
+   },
+   {
+    "cap": "xs[1:4]: index 1 se shuru, index 4 se PEHLE ruk jao. Index 4 khud shamil nahi.",
+    "set": {
+     "b1": {
+      "c": "a"
+     },
+     "b2": {
+      "c": "a"
+     },
+     "b3": {
+      "c": "a"
+     },
+     "st": {
+      "op": 1
+     },
+     "sp": {
+      "op": 1
+     }
+    }
+   },
+   {
+    "cap": "Result ek nayi list hai: [20, 30, 40]. Original xs waisi ki waisi rehti hai.",
+    "set": {
+     "R": {
+      "op": 1,
+      "label": "[20, 30, 40]"
+     }
+    }
+   },
+   {
+    "cap": "xs[-2:]: negative index peeche se ginta hai. -2 se aakhir tak, yaani aakhri do.",
+    "set": {
+     "b1": {
+      "c": "mute"
+     },
+     "b2": {
+      "c": "mute"
+     },
+     "b3": {
+      "c": "mute"
+     },
+     "b4": {
+      "c": "a"
+     },
+     "b5": {
+      "c": "a"
+     },
+     "st": {
+      "x": 391,
+      "label": "start=-2"
+     },
+     "sp": {
+      "op": 0
+     },
+     "R": {
+      "label": "[50, 60]"
+     }
+    }
+   },
+   {
+    "cap": "xs[::2]: har doosra item (step = 2).",
+    "set": {
+     "b4": {
+      "c": "a"
+     },
+     "b5": {
+      "c": "mute"
+     },
+     "b0": {
+      "c": "a"
+     },
+     "b2": {
+      "c": "a"
+     },
+     "st": {
+      "op": 0
+     },
+     "R": {
+      "label": "[10, 30, 50]"
+     }
+    }
+   },
+   {
+    "cap": "Yaad rakho: [start:stop:step]. Stop shamil nahi hota, aur negative index peeche se ginta hai.",
+    "set": {}
+   }
+  ]
+ },
+ {
+  "id": "pipeline",
+  "lesson": 4,
+  "title": "[x * 2 for x in xs if x > 1] ek pipeline hai",
+  "w": 560,
+  "h": 220,
+  "items": [
+   {
+    "id": "xl",
+    "t": "text",
+    "x": 20,
+    "y": 22,
+    "label": "xs = [1, 2, 3]",
+    "size": 13,
+    "anchor": "start",
+    "c": "text",
+    "op": 1
+   },
+   {
+    "id": "rl",
+    "t": "text",
+    "x": 480,
+    "y": 22,
+    "label": "result",
+    "size": 13,
+    "anchor": "start",
+    "c": "text",
+    "op": 1
+   },
+   {
+    "id": "F",
+    "t": "box",
+    "x": 170,
+    "y": 48,
+    "w": 120,
+    "h": 110,
+    "label": "if x > 1",
+    "sub": "filter (Where)",
+    "c": "b",
+    "op": 1
+   },
+   {
+    "id": "M",
+    "t": "box",
+    "x": 330,
+    "y": 48,
+    "w": 120,
+    "h": 110,
+    "label": "x * 2",
+    "sub": "map (Select)",
+    "c": "a",
+    "op": 1
+   },
+   {
+    "id": "t1",
+    "t": "box",
+    "x": 20,
+    "y": 40,
+    "w": 48,
+    "h": 38,
+    "label": "1",
+    "sub": "",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "t2",
+    "t": "box",
+    "x": 20,
+    "y": 95,
+    "w": 48,
+    "h": 38,
+    "label": "2",
+    "sub": "",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "t3",
+    "t": "box",
+    "x": 20,
+    "y": 150,
+    "w": 48,
+    "h": 38,
+    "label": "3",
+    "sub": "",
+    "c": "mute",
+    "op": 1
+   }
+  ],
+  "steps": [
+   {
+    "cap": "C# mein xs.Where(x => x > 1).Select(x => x * 2). Python mein wahi ek line mein. Dekho ek ek item kaise guzarta hai.",
+    "set": {}
+   },
+   {
+    "cap": "x = 1 aaya. Filter poochta hai: 1 > 1?",
+    "set": {
+     "t1": {
+      "x": 190,
+      "y": 80,
+      "c": "b"
+     }
+    }
+   },
+   {
+    "cap": "Nahi (1 > 1 galat). Isliye ye bahar gir gaya, aage nahi jaayega.",
+    "set": {
+     "t1": {
+      "c": "bad",
+      "op": 0.25,
+      "y": 175
+     }
+    }
+   },
+   {
+    "cap": "x = 2 aaya: 2 > 1? Haan, pass ho gaya.",
+    "set": {
+     "t2": {
+      "x": 190,
+      "y": 80,
+      "c": "b"
+     }
+    }
+   },
+   {
+    "cap": "Ab map: x * 2 lagta hai.",
+    "set": {
+     "t2": {
+      "x": 350,
+      "y": 80,
+      "c": "a"
+     }
+    }
+   },
+   {
+    "cap": "2 * 2 = 4. Result mein gaya.",
+    "set": {
+     "t2": {
+      "x": 480,
+      "y": 70,
+      "label": "4",
+      "c": "c"
+     }
+    }
+   },
+   {
+    "cap": "x = 3: 3 > 1 haan, pass.",
+    "set": {
+     "t3": {
+      "x": 190,
+      "y": 80,
+      "c": "b"
+     }
+    }
+   },
+   {
+    "cap": "Map: 3 * 2 = 6.",
+    "set": {
+     "t3": {
+      "x": 350,
+      "y": 80,
+      "c": "a"
+     }
+    }
+   },
+   {
+    "cap": "Result = [4, 6]. Ek line, bina loop aur bina temporary list ke.",
+    "set": {
+     "t3": {
+      "x": 480,
+      "y": 125,
+      "label": "6",
+      "c": "c"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "mutdef",
+  "lesson": 8,
+  "title": "Mutable default: ek hi list sab calls mein",
+  "w": 560,
+  "h": 250,
+  "items": [
+   {
+    "id": "code",
+    "t": "text",
+    "x": 20,
+    "y": 24,
+    "label": "def bad(x, items=[]): items.append(x); return items",
+    "size": 13,
+    "anchor": "start",
+    "c": "text",
+    "op": 1
+   },
+   {
+    "id": "L",
+    "t": "box",
+    "x": 330,
+    "y": 80,
+    "w": 200,
+    "h": 60,
+    "label": "items = []",
+    "sub": "ek hi list (def ke waqt bani)",
+    "c": "b",
+    "op": 1
+   },
+   {
+    "id": "c1",
+    "t": "box",
+    "x": 20,
+    "y": 70,
+    "w": 110,
+    "h": 42,
+    "label": "bad(1)",
+    "sub": "",
+    "c": "mute",
+    "op": 0
+   },
+   {
+    "id": "c2",
+    "t": "box",
+    "x": 20,
+    "y": 140,
+    "w": 110,
+    "h": 42,
+    "label": "bad(2)",
+    "sub": "",
+    "c": "mute",
+    "op": 0
+   },
+   {
+    "id": "a1",
+    "t": "arrow",
+    "x1": 130,
+    "y1": 91,
+    "x2": 330,
+    "y2": 100,
+    "label": "x = 1",
+    "c": "a",
+    "op": 0
+   },
+   {
+    "id": "a2",
+    "t": "arrow",
+    "x1": 130,
+    "y1": 161,
+    "x2": 330,
+    "y2": 125,
+    "label": "x = 2",
+    "c": "a",
+    "op": 0
+   },
+   {
+    "id": "g1",
+    "t": "box",
+    "x": 330,
+    "y": 175,
+    "w": 95,
+    "h": 40,
+    "label": "[1]",
+    "sub": "nayi list",
+    "c": "c",
+    "op": 0
+   },
+   {
+    "id": "g2",
+    "t": "box",
+    "x": 435,
+    "y": 175,
+    "w": 95,
+    "h": 40,
+    "label": "[2]",
+    "sub": "nayi list",
+    "c": "c",
+    "op": 0
+   },
+   {
+    "id": "fix",
+    "t": "text",
+    "x": 20,
+    "y": 238,
+    "label": "Sahi: def good(x, items=None): items = [] if items is None else items",
+    "size": 12,
+    "anchor": "start",
+    "c": "c",
+    "op": 0
+   }
+  ],
+  "steps": [
+   {
+    "cap": "def wali line chalte hi default [] ek baar banti hai, aur function ke saath rehti hai.",
+    "set": {}
+   },
+   {
+    "cap": "bad(1): x = 1 usi list mein judta hai, to [1].",
+    "set": {
+     "c1": {
+      "op": 1
+     },
+     "a1": {
+      "op": 1
+     },
+     "L": {
+      "label": "items = [1]"
+     }
+    }
+   },
+   {
+    "cap": "bad(2): nayi list nahi mili, wahi purani: ab [1, 2]. Ye bug hai.",
+    "set": {
+     "c2": {
+      "op": 1
+     },
+     "a2": {
+      "op": 1
+     },
+     "L": {
+      "label": "items = [1, 2]",
+      "c": "bad"
+     }
+    }
+   },
+   {
+    "cap": "Fix: default None rakho aur andar nayi list banao. Ab har call ko apni list.",
+    "set": {
+     "g1": {
+      "op": 1
+     },
+     "g2": {
+      "op": 1
+     },
+     "fix": {
+      "op": 1
+     },
+     "a1": {
+      "op": 0.25
+     },
+     "a2": {
+      "op": 0.25
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "refs",
+  "lesson": 16,
+  "title": "b = a copy nahi hai: dono naam ek object ko dekhte hain",
+  "w": 560,
+  "h": 270,
+  "items": [
+   {
+    "id": "code",
+    "t": "text",
+    "x": 20,
+    "y": 24,
+    "label": "a = [1, 2]",
+    "size": 14,
+    "anchor": "start",
+    "c": "a",
+    "op": 1
+   },
+   {
+    "id": "na",
+    "t": "box",
+    "x": 20,
+    "y": 60,
+    "w": 80,
+    "h": 40,
+    "label": "a",
+    "sub": "naam",
+    "c": "a",
+    "op": 1
+   },
+   {
+    "id": "nb",
+    "t": "box",
+    "x": 20,
+    "y": 150,
+    "w": 80,
+    "h": 40,
+    "label": "b",
+    "sub": "naam",
+    "c": "a",
+    "op": 0
+   },
+   {
+    "id": "O",
+    "t": "box",
+    "x": 300,
+    "y": 80,
+    "w": 190,
+    "h": 60,
+    "label": "[1, 2]",
+    "sub": "list object",
+    "c": "b",
+    "op": 1
+   },
+   {
+    "id": "O2",
+    "t": "box",
+    "x": 300,
+    "y": 190,
+    "w": 190,
+    "h": 60,
+    "label": "[1, 2, 3]",
+    "sub": "nayi copy",
+    "c": "c",
+    "op": 0
+   },
+   {
+    "id": "aa",
+    "t": "arrow",
+    "x1": 100,
+    "y1": 80,
+    "x2": 300,
+    "y2": 100,
+    "label": "point karta hai",
+    "c": "a",
+    "op": 1
+   },
+   {
+    "id": "ab",
+    "t": "arrow",
+    "x1": 100,
+    "y1": 170,
+    "x2": 300,
+    "y2": 125,
+    "label": "point karta hai",
+    "c": "a",
+    "op": 0
+   },
+   {
+    "id": "ab2",
+    "t": "arrow",
+    "x1": 100,
+    "y1": 180,
+    "x2": 300,
+    "y2": 215,
+    "label": "point karta hai",
+    "c": "c",
+    "op": 0
+   }
+  ],
+  "steps": [
+   {
+    "cap": "a = [1, 2]: a ek naam hai, list ek object. Naam object ko point karta hai.",
+    "set": {}
+   },
+   {
+    "cap": "b = a: copy NAHI hui. b bhi usi object ko point karta hai.",
+    "set": {
+     "nb": {
+      "op": 1
+     },
+     "ab": {
+      "op": 1
+     },
+     "code": {
+      "label": "b = a"
+     }
+    }
+   },
+   {
+    "cap": "b.append(3): object hi badal gaya. Dono naam usi ko dekhte hain.",
+    "set": {
+     "O": {
+      "label": "[1, 2, 3]"
+     },
+     "code": {
+      "label": "b.append(3)"
+     }
+    }
+   },
+   {
+    "cap": "print(a) dikhata hai [1, 2, 3]. Tumne a ko chhua nahi, phir bhi badal gaya.",
+    "set": {
+     "na": {
+      "c": "bad"
+     },
+     "code": {
+      "label": "print(a)   # [1, 2, 3]"
+     }
+    }
+   },
+   {
+    "cap": "Alag copy chahiye to b = a.copy() (ya a[:]). Ab b ka apna object hai.",
+    "set": {
+     "O2": {
+      "op": 1
+     },
+     "ab": {
+      "op": 0
+     },
+     "ab2": {
+      "op": 1
+     },
+     "na": {
+      "c": "a"
+     },
+     "code": {
+      "label": "b = a.copy()"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "exc",
+  "lesson": 13,
+  "title": "try / except / else / finally: code ka raasta",
+  "w": 560,
+  "h": 240,
+  "items": [
+   {
+    "id": "try",
+    "t": "box",
+    "x": 20,
+    "y": 80,
+    "w": 120,
+    "h": 60,
+    "label": "try",
+    "sub": "kaam karke dekho",
+    "c": "a",
+    "op": 1
+   },
+   {
+    "id": "else",
+    "t": "box",
+    "x": 220,
+    "y": 20,
+    "w": 120,
+    "h": 60,
+    "label": "else",
+    "sub": "error nahi aayi",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "exc",
+    "t": "box",
+    "x": 220,
+    "y": 150,
+    "w": 120,
+    "h": 60,
+    "label": "except",
+    "sub": "error pakdi",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "fin",
+    "t": "box",
+    "x": 410,
+    "y": 85,
+    "w": 120,
+    "h": 60,
+    "label": "finally",
+    "sub": "hamesha chalega",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "a1",
+    "t": "arrow",
+    "x1": 140,
+    "y1": 100,
+    "x2": 220,
+    "y2": 55,
+    "label": "error nahi",
+    "c": "mute",
+    "op": 1,
+    "lx": -16,
+    "ly": -4
+   },
+   {
+    "id": "a2",
+    "t": "arrow",
+    "x1": 140,
+    "y1": 125,
+    "x2": 220,
+    "y2": 175,
+    "label": "error aayi",
+    "c": "mute",
+    "op": 1,
+    "lx": -16,
+    "ly": 16
+   },
+   {
+    "id": "a3",
+    "t": "arrow",
+    "x1": 340,
+    "y1": 50,
+    "x2": 410,
+    "y2": 100,
+    "label": "",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "a4",
+    "t": "arrow",
+    "x1": 340,
+    "y1": 180,
+    "x2": 410,
+    "y2": 130,
+    "label": "",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "p",
+    "t": "box",
+    "x": 28,
+    "y": 86,
+    "w": 20,
+    "h": 20,
+    "label": "",
+    "sub": "",
+    "c": "b",
+    "op": 1
+   }
+  ],
+  "steps": [
+   {
+    "cap": "try / except / else / finally: dekho code kis raaste se guzarta hai.",
+    "set": {}
+   },
+   {
+    "cap": "Case 1: try ke andar sab theek chala.",
+    "set": {}
+   },
+   {
+    "cap": "Koi error nahi, to else chalta hai.",
+    "set": {
+     "p": {
+      "x": 228,
+      "y": 26
+     },
+     "else": {
+      "c": "c"
+     }
+    }
+   },
+   {
+    "cap": "Phir finally: ye hamesha chalta hai, error ho ya na ho.",
+    "set": {
+     "p": {
+      "x": 418,
+      "y": 91
+     },
+     "fin": {
+      "c": "c"
+     }
+    }
+   },
+   {
+    "cap": "Case 2: ab error aayi (jaise KeyError).",
+    "set": {
+     "p": {
+      "x": 28,
+      "y": 86,
+      "c": "bad"
+     },
+     "else": {
+      "c": "mute"
+     },
+     "fin": {
+      "c": "mute"
+     }
+    }
+   },
+   {
+    "cap": "Error aayi, to seedha except. else chhoot gaya.",
+    "set": {
+     "p": {
+      "x": 228,
+      "y": 156
+     },
+     "exc": {
+      "c": "b"
+     }
+    }
+   },
+   {
+    "cap": "finally phir bhi chala. Isliye cleanup (file band karna) finally ya `with` mein hoti hai.",
+    "set": {
+     "p": {
+      "x": 418,
+      "y": 91
+     },
+     "fin": {
+      "c": "c"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "http",
+  "lesson": 17,
+  "title": "HTTP: request jaati hai, response aati hai",
+  "w": 560,
+  "h": 230,
+  "items": [
+   {
+    "id": "cl",
+    "t": "box",
+    "x": 20,
+    "y": 60,
+    "w": 120,
+    "h": 90,
+    "label": "Client",
+    "sub": "tumhara script",
+    "c": "a",
+    "op": 1
+   },
+   {
+    "id": "sv",
+    "t": "box",
+    "x": 420,
+    "y": 60,
+    "w": 120,
+    "h": 90,
+    "label": "Server",
+    "sub": "API",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "rq",
+    "t": "arrow",
+    "x1": 140,
+    "y1": 85,
+    "x2": 420,
+    "y2": 85,
+    "label": "GET /items/7  +  X-API-Key",
+    "c": "a",
+    "op": 0
+   },
+   {
+    "id": "rs",
+    "t": "arrow",
+    "x1": 420,
+    "y1": 125,
+    "x2": 140,
+    "y2": 125,
+    "label": "200 OK  +  JSON",
+    "c": "c",
+    "op": 0
+   }
+  ],
+  "steps": [
+   {
+    "cap": "HTTP mein client request bhejta hai, server response deta hai. Bas itna.",
+    "set": {}
+   },
+   {
+    "cap": "Request: method (GET), path (/items/7), headers (API key), kabhi body.",
+    "set": {
+     "rq": {
+      "op": 1
+     }
+    }
+   },
+   {
+    "cap": "Server key check karta hai aur kaam karta hai.",
+    "set": {
+     "sv": {
+      "c": "b",
+      "sub": "key check + DB"
+     }
+    }
+   },
+   {
+    "cap": "Response: status code (200 = theek) aur body (JSON). .json() se seedha dict milta hai.",
+    "set": {
+     "rs": {
+      "op": 1
+     }
+    }
+   },
+   {
+    "cap": "503 ya 429 aaye: server busy ya bahut zyada requests. Dono mein thoda ruk kar retry theek hai.",
+    "set": {
+     "rs": {
+      "c": "bad",
+      "label": "503 / 429"
+     },
+     "sv": {
+      "c": "bad"
+     }
+    }
+   },
+   {
+    "cap": "401 ya 404: request hi galat. Retry se kuch nahi badlega: pehle request theek karo.",
+    "set": {
+     "rs": {
+      "c": "b",
+      "label": "401 / 404"
+     },
+     "sv": {
+      "c": "mute",
+      "sub": "API"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "cursor",
+  "lesson": 24,
+  "title": "Cursor pagination + generator",
+  "w": 560,
+  "h": 250,
+  "items": [
+   {
+    "id": "gen",
+    "t": "box",
+    "x": 20,
+    "y": 40,
+    "w": 150,
+    "h": 80,
+    "label": "for item in\nfetch_all():",
+    "sub": "generator",
+    "c": "a",
+    "op": 1
+   },
+   {
+    "id": "api",
+    "t": "box",
+    "x": 390,
+    "y": 40,
+    "w": 150,
+    "h": 80,
+    "label": "API",
+    "sub": "/items",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "q",
+    "t": "arrow",
+    "x1": 170,
+    "y1": 65,
+    "x2": 390,
+    "y2": 65,
+    "label": "GET /items",
+    "c": "a",
+    "op": 0
+   },
+   {
+    "id": "r",
+    "t": "arrow",
+    "x1": 390,
+    "y1": 100,
+    "x2": 170,
+    "y2": 100,
+    "label": "page 1 + next=B",
+    "c": "c",
+    "op": 0
+   },
+   {
+    "id": "out",
+    "t": "text",
+    "x": 20,
+    "y": 180,
+    "label": "yield se ek ek item:",
+    "size": 12,
+    "anchor": "start",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "o0",
+    "t": "box",
+    "x": 20,
+    "y": 195,
+    "w": 76,
+    "h": 40,
+    "label": "item 1",
+    "sub": "",
+    "c": "mute",
+    "op": 0
+   },
+   {
+    "id": "o1",
+    "t": "box",
+    "x": 108,
+    "y": 195,
+    "w": 76,
+    "h": 40,
+    "label": "item 2",
+    "sub": "",
+    "c": "mute",
+    "op": 0
+   },
+   {
+    "id": "o2",
+    "t": "box",
+    "x": 196,
+    "y": 195,
+    "w": 76,
+    "h": 40,
+    "label": "item 3",
+    "sub": "",
+    "c": "mute",
+    "op": 0
+   },
+   {
+    "id": "o3",
+    "t": "box",
+    "x": 284,
+    "y": 195,
+    "w": 76,
+    "h": 40,
+    "label": "item 4",
+    "sub": "",
+    "c": "mute",
+    "op": 0
+   },
+   {
+    "id": "o4",
+    "t": "box",
+    "x": 372,
+    "y": 195,
+    "w": 76,
+    "h": 40,
+    "label": "item 5",
+    "sub": "",
+    "c": "mute",
+    "op": 0
+   },
+   {
+    "id": "o5",
+    "t": "box",
+    "x": 460,
+    "y": 195,
+    "w": 76,
+    "h": 40,
+    "label": "item 6",
+    "sub": "",
+    "c": "mute",
+    "op": 0
+   }
+  ],
+  "steps": [
+   {
+    "cap": "API saara data ek saath nahi deti: pages mein deti hai aur agle page ka cursor batati hai.",
+    "set": {}
+   },
+   {
+    "cap": "Pehli request: koi cursor nahi.",
+    "set": {
+     "q": {
+      "op": 1
+     }
+    }
+   },
+   {
+    "cap": "Page 1 aaya: items 1 se 3 aur next=B.",
+    "set": {
+     "r": {
+      "op": 1
+     }
+    }
+   },
+   {
+    "cap": "Generator ek ek item yield karta hai. Memory mein sirf ek page rehta hai.",
+    "set": {
+     "o0": {
+      "op": 1,
+      "c": "c"
+     },
+     "o1": {
+      "op": 1,
+      "c": "c"
+     },
+     "o2": {
+      "op": 1,
+      "c": "c"
+     }
+    }
+   },
+   {
+    "cap": "Ab cursor=B ke saath agli request.",
+    "set": {
+     "q": {
+      "label": "GET /items?cursor=B"
+     },
+     "r": {
+      "op": 0
+     }
+    }
+   },
+   {
+    "cap": "Page 2: items 4 se 6 aur next=None, matlab aakhri page.",
+    "set": {
+     "r": {
+      "op": 1,
+      "label": "page 2 + next=None"
+     }
+    }
+   },
+   {
+    "cap": "next=None par loop khatam. 7 saal ka data bhi isi tarah chalta hai, ek page ek baar.",
+    "set": {
+     "o3": {
+      "op": 1,
+      "c": "c"
+     },
+     "o4": {
+      "op": 1,
+      "c": "c"
+     },
+     "o5": {
+      "op": 1,
+      "c": "c"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "retry",
+  "lesson": 26,
+  "title": "Retry with exponential backoff",
+  "w": 560,
+  "h": 230,
+  "items": [
+   {
+    "id": "ax",
+    "t": "text",
+    "x": 20,
+    "y": 40,
+    "label": "samay  →",
+    "size": 12,
+    "anchor": "start",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "a1",
+    "t": "box",
+    "x": 20,
+    "y": 70,
+    "w": 56,
+    "h": 50,
+    "label": "try 1",
+    "sub": "503",
+    "c": "bad",
+    "op": 0
+   },
+   {
+    "id": "w1",
+    "t": "box",
+    "x": 80,
+    "y": 86,
+    "w": 30,
+    "h": 18,
+    "label": "1s",
+    "sub": "",
+    "c": "mute",
+    "op": 0
+   },
+   {
+    "id": "a2",
+    "t": "box",
+    "x": 114,
+    "y": 70,
+    "w": 56,
+    "h": 50,
+    "label": "try 2",
+    "sub": "503",
+    "c": "bad",
+    "op": 0
+   },
+   {
+    "id": "w2",
+    "t": "box",
+    "x": 174,
+    "y": 86,
+    "w": 60,
+    "h": 18,
+    "label": "2s",
+    "sub": "",
+    "c": "mute",
+    "op": 0
+   },
+   {
+    "id": "a3",
+    "t": "box",
+    "x": 238,
+    "y": 70,
+    "w": 56,
+    "h": 50,
+    "label": "try 3",
+    "sub": "503",
+    "c": "bad",
+    "op": 0
+   },
+   {
+    "id": "w3",
+    "t": "box",
+    "x": 298,
+    "y": 86,
+    "w": 120,
+    "h": 18,
+    "label": "4s",
+    "sub": "",
+    "c": "mute",
+    "op": 0
+   },
+   {
+    "id": "a4",
+    "t": "box",
+    "x": 422,
+    "y": 70,
+    "w": 56,
+    "h": 50,
+    "label": "try 4",
+    "sub": "200 OK",
+    "c": "c",
+    "op": 0
+   },
+   {
+    "id": "j1",
+    "t": "text",
+    "x": 20,
+    "y": 170,
+    "label": "Jitter: wait mein thoda random jodo, taaki sab clients ek saath",
+    "size": 12,
+    "anchor": "start",
+    "c": "b",
+    "op": 0
+   },
+   {
+    "id": "j2",
+    "t": "text",
+    "x": 20,
+    "y": 190,
+    "label": "dobara na toote. Retry-After header ho to wahi suno.",
+    "size": 12,
+    "anchor": "start",
+    "c": "b",
+    "op": 0
+   }
+  ],
+  "steps": [
+   {
+    "cap": "Server busy ho to turant dobara mat maaro: thoda ruko, phir try karo.",
+    "set": {}
+   },
+   {
+    "cap": "Try 1: 503 (server busy).",
+    "set": {
+     "a1": {
+      "op": 1
+     }
+    }
+   },
+   {
+    "cap": "1 second ruko.",
+    "set": {
+     "w1": {
+      "op": 1
+     }
+    }
+   },
+   {
+    "cap": "Try 2 bhi fail. Ab 2 second ruko: wait double.",
+    "set": {
+     "a2": {
+      "op": 1
+     },
+     "w2": {
+      "op": 1
+     }
+    }
+   },
+   {
+    "cap": "Try 3 bhi fail. Ab 4 second. Har baar double: yahi exponential backoff hai.",
+    "set": {
+     "a3": {
+      "op": 1
+     },
+     "w3": {
+      "op": 1
+     }
+    }
+   },
+   {
+    "cap": "Try 4: 200 OK. Kaam ho gaya, aur server par dabaav bhi nahi pada.",
+    "set": {
+     "a4": {
+      "op": 1
+     }
+    }
+   },
+   {
+    "cap": "Ek aur cheez: jitter aur Retry-After.",
+    "set": {
+     "j1": {
+      "op": 1
+     },
+     "j2": {
+      "op": 1
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "groupby",
+  "lesson": 37,
+  "title": "groupby: split, apply, combine",
+  "w": 560,
+  "h": 262,
+  "items": [
+   {
+    "id": "th",
+    "t": "text",
+    "x": 20,
+    "y": 20,
+    "label": "store · revenue",
+    "size": 12,
+    "anchor": "start",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "gA",
+    "t": "box",
+    "x": 250,
+    "y": 26,
+    "w": 160,
+    "h": 124,
+    "label": "",
+    "sub": "",
+    "c": "mute",
+    "op": 0
+   },
+   {
+    "id": "gAt",
+    "t": "text",
+    "x": 258,
+    "y": 42,
+    "label": "store = A",
+    "size": 12,
+    "anchor": "start",
+    "c": "a",
+    "op": 0
+   },
+   {
+    "id": "gB",
+    "t": "box",
+    "x": 250,
+    "y": 162,
+    "w": 160,
+    "h": 88,
+    "label": "",
+    "sub": "",
+    "c": "mute",
+    "op": 0
+   },
+   {
+    "id": "gBt",
+    "t": "text",
+    "x": 258,
+    "y": 178,
+    "label": "store = B",
+    "size": 12,
+    "anchor": "start",
+    "c": "a",
+    "op": 0
+   },
+   {
+    "id": "r0",
+    "t": "box",
+    "x": 20,
+    "y": 32,
+    "w": 130,
+    "h": 32,
+    "label": "A · 10",
+    "sub": "",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "r1",
+    "t": "box",
+    "x": 20,
+    "y": 72,
+    "w": 130,
+    "h": 32,
+    "label": "B · 5",
+    "sub": "",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "r2",
+    "t": "box",
+    "x": 20,
+    "y": 112,
+    "w": 130,
+    "h": 32,
+    "label": "A · 20",
+    "sub": "",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "r3",
+    "t": "box",
+    "x": 20,
+    "y": 152,
+    "w": 130,
+    "h": 32,
+    "label": "B · 15",
+    "sub": "",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "r4",
+    "t": "box",
+    "x": 20,
+    "y": 192,
+    "w": 130,
+    "h": 32,
+    "label": "A · 30",
+    "sub": "",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "oA",
+    "t": "box",
+    "x": 450,
+    "y": 66,
+    "w": 100,
+    "h": 48,
+    "label": "A → 60",
+    "sub": "sum",
+    "c": "c",
+    "op": 0
+   },
+   {
+    "id": "oB",
+    "t": "box",
+    "x": 450,
+    "y": 182,
+    "w": 100,
+    "h": 48,
+    "label": "B → 20",
+    "sub": "sum",
+    "c": "c",
+    "op": 0
+   }
+  ],
+  "steps": [
+   {
+    "cap": "Ek table: store aur revenue. Sawaal: har store ka total kitna?",
+    "set": {}
+   },
+   {
+    "cap": "Split: store ke hisaab se rows alag alag groups mein baant do.",
+    "set": {
+     "gA": {
+      "op": 1
+     },
+     "gB": {
+      "op": 1
+     },
+     "gAt": {
+      "op": 1
+     },
+     "gBt": {
+      "op": 1
+     },
+     "r0": {
+      "x": 262,
+      "y": 52,
+      "w": 126,
+      "h": 26
+     },
+     "r2": {
+      "x": 262,
+      "y": 82,
+      "w": 126,
+      "h": 26
+     },
+     "r4": {
+      "x": 262,
+      "y": 112,
+      "w": 126,
+      "h": 26
+     },
+     "r1": {
+      "x": 262,
+      "y": 190,
+      "w": 126,
+      "h": 26
+     },
+     "r3": {
+      "x": 262,
+      "y": 220,
+      "w": 126,
+      "h": 26
+     }
+    }
+   },
+   {
+    "cap": "Apply: har group par sum().",
+    "set": {
+     "oA": {
+      "op": 1
+     },
+     "oB": {
+      "op": 1
+     }
+    }
+   },
+   {
+    "cap": "Combine: ek chhota table. Code: df.groupby('store')['revenue'].sum(). C# ke GroupBy + Sum jaisa, ek line mein.",
+    "set": {
+     "r0": {
+      "c": "c"
+     },
+     "r2": {
+      "c": "c"
+     },
+     "r4": {
+      "c": "c"
+     },
+     "r1": {
+      "c": "c"
+     },
+     "r3": {
+      "c": "c"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "merge",
+  "lesson": 38,
+  "title": "merge: inner vs left join",
+  "w": 560,
+  "h": 250,
+  "items": [
+   {
+    "id": "lt",
+    "t": "text",
+    "x": 20,
+    "y": 20,
+    "label": "sales (store_id, amount)",
+    "size": 12,
+    "anchor": "start",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "rt",
+    "t": "text",
+    "x": 200,
+    "y": 20,
+    "label": "stores (id, city)",
+    "size": 12,
+    "anchor": "start",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "res",
+    "t": "text",
+    "x": 370,
+    "y": 20,
+    "label": "result",
+    "size": 12,
+    "anchor": "start",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "s1",
+    "t": "box",
+    "x": 20,
+    "y": 34,
+    "w": 150,
+    "h": 34,
+    "label": "1 · 100",
+    "sub": "",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "s2",
+    "t": "box",
+    "x": 20,
+    "y": 78,
+    "w": 150,
+    "h": 34,
+    "label": "2 · 50",
+    "sub": "",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "s3",
+    "t": "box",
+    "x": 20,
+    "y": 122,
+    "w": 150,
+    "h": 34,
+    "label": "3 · 70",
+    "sub": "",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "t1",
+    "t": "box",
+    "x": 200,
+    "y": 34,
+    "w": 130,
+    "h": 34,
+    "label": "1 · Pune",
+    "sub": "",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "t2",
+    "t": "box",
+    "x": 200,
+    "y": 78,
+    "w": 130,
+    "h": 34,
+    "label": "2 · Delhi",
+    "sub": "",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "m1",
+    "t": "arrow",
+    "x1": 170,
+    "y1": 51,
+    "x2": 200,
+    "y2": 51,
+    "label": "",
+    "c": "c",
+    "op": 0
+   },
+   {
+    "id": "m2",
+    "t": "arrow",
+    "x1": 170,
+    "y1": 95,
+    "x2": 200,
+    "y2": 95,
+    "label": "",
+    "c": "c",
+    "op": 0
+   },
+   {
+    "id": "m3",
+    "t": "arrow",
+    "x1": 170,
+    "y1": 139,
+    "x2": 200,
+    "y2": 139,
+    "label": "",
+    "c": "bad",
+    "op": 0
+   },
+   {
+    "id": "nm",
+    "t": "text",
+    "x": 205,
+    "y": 143,
+    "label": "koi match nahi",
+    "size": 12,
+    "anchor": "start",
+    "c": "bad",
+    "op": 0
+   },
+   {
+    "id": "r1",
+    "t": "box",
+    "x": 370,
+    "y": 34,
+    "w": 170,
+    "h": 34,
+    "label": "100 · Pune",
+    "sub": "",
+    "c": "c",
+    "op": 0
+   },
+   {
+    "id": "r2",
+    "t": "box",
+    "x": 370,
+    "y": 78,
+    "w": 170,
+    "h": 34,
+    "label": "50 · Delhi",
+    "sub": "",
+    "c": "c",
+    "op": 0
+   },
+   {
+    "id": "r3",
+    "t": "box",
+    "x": 370,
+    "y": 122,
+    "w": 170,
+    "h": 34,
+    "label": "70 · NaN",
+    "sub": "",
+    "c": "b",
+    "op": 0
+   }
+  ],
+  "steps": [
+   {
+    "cap": "Do tables aur ek common key: store_id = id.",
+    "set": {}
+   },
+   {
+    "cap": "Key milti hai: 1 se 1, 2 se 2.",
+    "set": {
+     "m1": {
+      "op": 1
+     },
+     "m2": {
+      "op": 1
+     }
+    }
+   },
+   {
+    "cap": "Store 3 ka koi match nahi.",
+    "set": {
+     "m3": {
+      "op": 1
+     },
+     "nm": {
+      "op": 1
+     },
+     "s3": {
+      "c": "bad"
+     }
+    }
+   },
+   {
+    "cap": "how='inner': sirf wahi rows jo dono mein hain. Row 3 chup-chaap gir gayi.",
+    "set": {
+     "r1": {
+      "op": 1
+     },
+     "r2": {
+      "op": 1
+     }
+    }
+   },
+   {
+    "cap": "how='left': left table ki saari rows rakho, jahan match nahi wahan NaN. Merge ke baad row count zaroor check karo.",
+    "set": {
+     "r3": {
+      "op": 1
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "float",
+  "lesson": 42,
+  "title": "float vs Decimal: paise ke saath",
+  "w": 560,
+  "h": 270,
+  "items": [
+   {
+    "id": "hf",
+    "t": "text",
+    "x": 20,
+    "y": 24,
+    "label": "float:  0.1 + 0.2",
+    "size": 14,
+    "anchor": "start",
+    "c": "text",
+    "op": 1
+   },
+   {
+    "id": "hd",
+    "t": "text",
+    "x": 300,
+    "y": 24,
+    "label": "Decimal",
+    "size": 14,
+    "anchor": "start",
+    "c": "text",
+    "op": 1
+   },
+   {
+    "id": "f1",
+    "t": "box",
+    "x": 20,
+    "y": 44,
+    "w": 240,
+    "h": 44,
+    "label": "0.1",
+    "sub": "asal mein 0.1000000000000000055…",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "f2",
+    "t": "box",
+    "x": 20,
+    "y": 98,
+    "w": 240,
+    "h": 44,
+    "label": "0.2",
+    "sub": "asal mein 0.2000000000000000111…",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "fs",
+    "t": "box",
+    "x": 20,
+    "y": 152,
+    "w": 240,
+    "h": 50,
+    "label": "= 0.30000000000000004",
+    "sub": "paise mein ye galat hai",
+    "c": "bad",
+    "op": 0
+   },
+   {
+    "id": "d1",
+    "t": "box",
+    "x": 300,
+    "y": 44,
+    "w": 240,
+    "h": 44,
+    "label": "Decimal(\"0.1\")",
+    "sub": "string se banaya",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "d2",
+    "t": "box",
+    "x": 300,
+    "y": 98,
+    "w": 240,
+    "h": 44,
+    "label": "Decimal(\"0.2\")",
+    "sub": "string se banaya",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "ds",
+    "t": "box",
+    "x": 300,
+    "y": 152,
+    "w": 240,
+    "h": 50,
+    "label": "= 0.3",
+    "sub": "bilkul sahi",
+    "c": "c",
+    "op": 0
+   },
+   {
+    "id": "w1",
+    "t": "text",
+    "x": 20,
+    "y": 232,
+    "label": "Dhyan: Decimal(0.1) (float se banaya) galat hai, float ka error saath aa jaata hai.",
+    "size": 12,
+    "anchor": "start",
+    "c": "b",
+    "op": 0
+   },
+   {
+    "id": "w2",
+    "t": "text",
+    "x": 20,
+    "y": 252,
+    "label": "Hamesha string se: Decimal(\"0.1\"). Ye C# ke decimal jaisa hai.",
+    "size": 12,
+    "anchor": "start",
+    "c": "b",
+    "op": 0
+   }
+  ],
+  "steps": [
+   {
+    "cap": "Computer float ko binary mein rakhta hai. 0.1 ka exact binary roop banta hi nahi, bas kareeb ka.",
+    "set": {}
+   },
+   {
+    "cap": "Jodne par chhota sa error nikalta hai: 0.30000000000000004.",
+    "set": {
+     "fs": {
+      "op": 1
+     }
+    }
+   },
+   {
+    "cap": "Decimal decimal mein hi rakhta hai: 0.1 + 0.2 = 0.3, bilkul sahi.",
+    "set": {
+     "ds": {
+      "op": 1
+     }
+    }
+   },
+   {
+    "cap": "Finance ka rule: paise Decimal mein, aur Decimal hamesha string se banao.",
+    "set": {
+     "w1": {
+      "op": 1
+     },
+     "w2": {
+      "op": 1
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "docker",
+  "lesson": 72,
+  "title": "Dockerfile: layers aur cache",
+  "w": 560,
+  "h": 262,
+  "items": [
+   {
+    "id": "hl",
+    "t": "text",
+    "x": 20,
+    "y": 22,
+    "label": "Sahi order",
+    "size": 14,
+    "anchor": "start",
+    "c": "c",
+    "op": 1
+   },
+   {
+    "id": "hr",
+    "t": "text",
+    "x": 300,
+    "y": 22,
+    "label": "Galat order",
+    "size": 14,
+    "anchor": "start",
+    "c": "bad",
+    "op": 1
+   },
+   {
+    "id": "l1",
+    "t": "box",
+    "x": 20,
+    "y": 40,
+    "w": 250,
+    "h": 42,
+    "label": "FROM python:3.12-slim",
+    "sub": "",
+    "c": "c",
+    "op": 1
+   },
+   {
+    "id": "w1",
+    "t": "box",
+    "x": 290,
+    "y": 40,
+    "w": 250,
+    "h": 42,
+    "label": "FROM python:3.12-slim",
+    "sub": "",
+    "c": "c",
+    "op": 1
+   },
+   {
+    "id": "l2",
+    "t": "box",
+    "x": 20,
+    "y": 92,
+    "w": 250,
+    "h": 42,
+    "label": "COPY requirements.txt .",
+    "sub": "",
+    "c": "c",
+    "op": 1
+   },
+   {
+    "id": "w2",
+    "t": "box",
+    "x": 290,
+    "y": 92,
+    "w": 250,
+    "h": 42,
+    "label": "COPY . .",
+    "sub": "",
+    "c": "c",
+    "op": 1
+   },
+   {
+    "id": "l3",
+    "t": "box",
+    "x": 20,
+    "y": 144,
+    "w": 250,
+    "h": 42,
+    "label": "RUN pip install -r requirements.txt",
+    "sub": "",
+    "c": "c",
+    "op": 1
+   },
+   {
+    "id": "w3",
+    "t": "box",
+    "x": 290,
+    "y": 144,
+    "w": 250,
+    "h": 42,
+    "label": "RUN pip install -r requirements.txt",
+    "sub": "",
+    "c": "c",
+    "op": 1
+   },
+   {
+    "id": "l4",
+    "t": "box",
+    "x": 20,
+    "y": 196,
+    "w": 250,
+    "h": 42,
+    "label": "COPY . .",
+    "sub": "",
+    "c": "c",
+    "op": 1
+   },
+   {
+    "id": "w4",
+    "t": "box",
+    "x": 290,
+    "y": 196,
+    "w": 250,
+    "h": 42,
+    "label": "CMD [\"python\", \"main.py\"]",
+    "sub": "",
+    "c": "c",
+    "op": 1
+   }
+  ],
+  "steps": [
+   {
+    "cap": "Docker har line ek layer banata hai aur purani layers cache mein rakhta hai.",
+    "set": {}
+   },
+   {
+    "cap": "Tumne sirf apna code badla. Ab dekho kya dobara banta hai.",
+    "set": {
+     "l4": {
+      "c": "b"
+     },
+     "w2": {
+      "c": "b"
+     }
+    }
+   },
+   {
+    "cap": "Sahi order: sirf aakhri layer dobara bani. pip install cache se aaya: kuch second.",
+    "set": {
+     "l2": {
+      "sub": "cache"
+     },
+     "l3": {
+      "sub": "cache"
+     },
+     "l4": {
+      "sub": "dobara bani"
+     }
+    }
+   },
+   {
+    "cap": "Galat order: COPY . . pehle aaya, to uske baad ki har layer dobara bani, pip install bhi: har baar minutes.",
+    "set": {
+     "w2": {
+      "sub": "dobara bani"
+     },
+     "w3": {
+      "c": "bad",
+      "sub": "dobara pip install!"
+     },
+     "w4": {
+      "c": "b",
+      "sub": "dobara bani"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "llm",
+  "lesson": 80,
+  "title": "LLM ka jawab: parse, validate, fallback",
+  "w": 560,
+  "h": 270,
+  "items": [
+   {
+    "id": "tl",
+    "t": "text",
+    "x": 20,
+    "y": 20,
+    "label": "",
+    "size": 12,
+    "anchor": "start",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "tk",
+    "t": "box",
+    "x": 55,
+    "y": 32,
+    "w": 20,
+    "h": 20,
+    "label": "",
+    "sub": "",
+    "c": "b",
+    "op": 0
+   },
+   {
+    "id": "n1",
+    "t": "box",
+    "x": 10,
+    "y": 60,
+    "w": 110,
+    "h": 60,
+    "label": "LLM",
+    "sub": "jawab deta hai",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "n2",
+    "t": "box",
+    "x": 150,
+    "y": 60,
+    "w": 110,
+    "h": 60,
+    "label": "json.loads",
+    "sub": "parse",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "n3",
+    "t": "box",
+    "x": 290,
+    "y": 60,
+    "w": 110,
+    "h": 60,
+    "label": "category\nallowed?",
+    "sub": "validate",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "n4",
+    "t": "box",
+    "x": 430,
+    "y": 60,
+    "w": 110,
+    "h": 60,
+    "label": "use karo",
+    "sub": "result",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "a12",
+    "t": "arrow",
+    "x1": 120,
+    "y1": 90,
+    "x2": 150,
+    "y2": 90,
+    "label": "",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "a23",
+    "t": "arrow",
+    "x1": 260,
+    "y1": 90,
+    "x2": 290,
+    "y2": 90,
+    "label": "",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "a34",
+    "t": "arrow",
+    "x1": 400,
+    "y1": 90,
+    "x2": 430,
+    "y2": 90,
+    "label": "",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "f2",
+    "t": "arrow",
+    "x1": 205,
+    "y1": 120,
+    "x2": 250,
+    "y2": 175,
+    "label": "fail",
+    "c": "bad",
+    "op": 0
+   },
+   {
+    "id": "f3",
+    "t": "arrow",
+    "x1": 345,
+    "y1": 120,
+    "x2": 340,
+    "y2": 175,
+    "label": "fail",
+    "c": "bad",
+    "op": 0
+   },
+   {
+    "id": "fb",
+    "t": "box",
+    "x": 220,
+    "y": 175,
+    "w": 180,
+    "h": 56,
+    "label": "unknown",
+    "sub": "review ke liye mark",
+    "c": "b",
+    "op": 1
+   }
+  ],
+  "steps": [
+   {
+    "cap": "LLM ka jawab kabhi bhi galat shape mein aa sakta hai. Isliye do guard: parse aur allowed list.",
+    "set": {}
+   },
+   {
+    "cap": "Case 1: sahi jawab.",
+    "set": {
+     "tl": {
+      "label": "jawab: {\"category\": \"fuel\"}"
+     },
+     "tk": {
+      "op": 1,
+      "c": "a"
+     }
+    }
+   },
+   {
+    "cap": "json.loads chal gaya.",
+    "set": {
+     "tk": {
+      "x": 195
+     },
+     "n2": {
+      "c": "c"
+     }
+    }
+   },
+   {
+    "cap": "'fuel' allowed list mein hai.",
+    "set": {
+     "tk": {
+      "x": 335
+     },
+     "n3": {
+      "c": "c"
+     }
+    }
+   },
+   {
+    "cap": "Use karo.",
+    "set": {
+     "tk": {
+      "x": 475
+     },
+     "n4": {
+      "c": "c"
+     }
+    }
+   },
+   {
+    "cap": "Case 2: model ne sentence bhej diya, JSON nahi.",
+    "set": {
+     "tl": {
+      "label": "jawab: Sure! The category is travel"
+     },
+     "tk": {
+      "x": 55,
+      "c": "bad"
+     },
+     "n2": {
+      "c": "mute"
+     },
+     "n3": {
+      "c": "mute"
+     },
+     "n4": {
+      "c": "mute"
+     }
+    }
+   },
+   {
+    "cap": "json.loads fail: fallback. Crash nahi, unknown aur review.",
+    "set": {
+     "tk": {
+      "x": 190,
+      "y": 190
+     },
+     "n2": {
+      "c": "bad"
+     },
+     "f2": {
+      "op": 1
+     }
+    }
+   },
+   {
+    "cap": "Case 3: JSON sahi hai par category allowed nahi.",
+    "set": {
+     "tl": {
+      "label": "jawab: {\"category\": \"shopping\"}"
+     },
+     "tk": {
+      "x": 55,
+      "y": 32,
+      "c": "b"
+     },
+     "n2": {
+      "c": "mute"
+     },
+     "f2": {
+      "op": 0
+     }
+    }
+   },
+   {
+    "cap": "Allowed list mein 'shopping' nahi: fallback.",
+    "set": {
+     "tk": {
+      "x": 335
+     },
+     "n2": {
+      "c": "c"
+     },
+     "n3": {
+      "c": "bad"
+     },
+     "f3": {
+      "op": 1
+     }
+    }
+   },
+   {
+    "cap": "Teen raaste: sahi to use, kharab format to unknown, allowed ke bahar to unknown. Kabhi crash nahi.",
+    "set": {
+     "tk": {
+      "x": 335,
+      "y": 190,
+      "c": "bad"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "pipeline2",
+  "lesson": 89,
+  "title": "Pipeline jo toot kar wahin se resume hoti hai",
+  "w": 560,
+  "h": 240,
+  "items": [
+   {
+    "id": "api",
+    "t": "box",
+    "x": 10,
+    "y": 60,
+    "w": 90,
+    "h": 56,
+    "label": "API",
+    "sub": "2015 se 2021",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "fe",
+    "t": "box",
+    "x": 120,
+    "y": 60,
+    "w": 90,
+    "h": 56,
+    "label": "fetch",
+    "sub": "saal ba saal",
+    "c": "a",
+    "op": 1
+   },
+   {
+    "id": "disk",
+    "t": "box",
+    "x": 230,
+    "y": 60,
+    "w": 100,
+    "h": 56,
+    "label": "raw/2015.json",
+    "sub": "checkpoint (disk)",
+    "c": "b",
+    "op": 1
+   },
+   {
+    "id": "val",
+    "t": "box",
+    "x": 350,
+    "y": 60,
+    "w": 90,
+    "h": 56,
+    "label": "validate",
+    "sub": "rows, totals",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "pd",
+    "t": "box",
+    "x": 460,
+    "y": 60,
+    "w": 90,
+    "h": 56,
+    "label": "pandas",
+    "sub": "profit, margin",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "a1",
+    "t": "arrow",
+    "x1": 100,
+    "y1": 88,
+    "x2": 120,
+    "y2": 88,
+    "label": "",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "a2",
+    "t": "arrow",
+    "x1": 210,
+    "y1": 88,
+    "x2": 230,
+    "y2": 88,
+    "label": "",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "a3",
+    "t": "arrow",
+    "x1": 330,
+    "y1": 88,
+    "x2": 350,
+    "y2": 88,
+    "label": "",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "a4",
+    "t": "arrow",
+    "x1": 440,
+    "y1": 88,
+    "x2": 460,
+    "y2": 88,
+    "label": "",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "yl",
+    "t": "text",
+    "x": 20,
+    "y": 168,
+    "label": "saal:",
+    "size": 12,
+    "anchor": "start",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "y0",
+    "t": "box",
+    "x": 20,
+    "y": 180,
+    "w": 64,
+    "h": 38,
+    "label": "2015",
+    "sub": "",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "y1",
+    "t": "box",
+    "x": 96,
+    "y": 180,
+    "w": 64,
+    "h": 38,
+    "label": "2016",
+    "sub": "",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "y2",
+    "t": "box",
+    "x": 172,
+    "y": 180,
+    "w": 64,
+    "h": 38,
+    "label": "2017",
+    "sub": "",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "y3",
+    "t": "box",
+    "x": 248,
+    "y": 180,
+    "w": 64,
+    "h": 38,
+    "label": "2018",
+    "sub": "",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "y4",
+    "t": "box",
+    "x": 324,
+    "y": 180,
+    "w": 64,
+    "h": 38,
+    "label": "2019",
+    "sub": "",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "y5",
+    "t": "box",
+    "x": 400,
+    "y": 180,
+    "w": 64,
+    "h": 38,
+    "label": "2020",
+    "sub": "",
+    "c": "mute",
+    "op": 1
+   },
+   {
+    "id": "y6",
+    "t": "box",
+    "x": 476,
+    "y": 180,
+    "w": 64,
+    "h": 38,
+    "label": "2021",
+    "sub": "",
+    "c": "mute",
+    "op": 1
+   }
+  ],
+  "steps": [
+   {
+    "cap": "Pipeline: har saal alag fetch, disk par save, phir validate aur process.",
+    "set": {}
+   },
+   {
+    "cap": "2015 aur 2016 fetch hue aur disk par save: ye checkpoint hain.",
+    "set": {
+     "y0": {
+      "c": "c"
+     },
+     "y1": {
+      "c": "c"
+     }
+    }
+   },
+   {
+    "cap": "2017 par server gir gaya: job toot gayi. Par 2015 aur 2016 disk par safe hain.",
+    "set": {
+     "y2": {
+      "c": "bad"
+     },
+     "fe": {
+      "c": "bad"
+     }
+    }
+   },
+   {
+    "cap": "Dobara chalao: jin saalon ki file maujood hai unhe skip, 2017 se resume.",
+    "set": {
+     "y0": {
+      "sub": "skip"
+     },
+     "y1": {
+      "sub": "skip"
+     },
+     "y2": {
+      "c": "b"
+     },
+     "fe": {
+      "c": "a"
+     }
+    }
+   },
+   {
+    "cap": "Baaki saal bhi aa gaye. Ab validate: har saal ka row count aur total theek?",
+    "set": {
+     "y2": {
+      "c": "c"
+     },
+     "y3": {
+      "c": "c"
+     },
+     "y4": {
+      "c": "c"
+     },
+     "y5": {
+      "c": "c"
+     },
+     "y6": {
+      "c": "c"
+     },
+     "val": {
+      "c": "c"
+     }
+    }
+   },
+   {
+    "cap": "Sab theek to pandas se profit. Ek saal bhi galat mile to poora run rok do: galat data se report mat banao.",
+    "set": {
+     "pd": {
+      "c": "c"
+     }
+    }
+   }
+  ]
+ }
+]

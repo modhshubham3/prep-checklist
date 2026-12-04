@@ -1,0 +1,502 @@
+{
+ "1": {
+  "eli5": "Project ek dabba hai jisme tumhare packages apne alag kamre mein rehte hain. uv wo dabba banata hai aur saaman jodta hai: C# ke dotnet new aur NuGet jaisa.",
+  "deep": "uv ek .venv folder banata hai jisme sirf is project ke packages hote hain, aur pyproject.toml mein likhta hai ki kaun sa version chahiye. Isse ek machine par do projects ke alag versions takraate nahi.",
+  "job": "Office server par grocery script aur finance script ke packages alag chahiye ho sakte hain. Alag .venv se ek ki upgrade doosri ko nahi todti."
+ },
+ "2": {
+  "eli5": "Python mein variable ek label hai jo kisi value par chipka hota hai. Label par type nahi likhna padta, type value ke saath chalta hai.",
+  "deep": "Har value ek object hai jiska type chalate waqt tay hota hai (int, str, None). `x = 5` object 5 ko naam x se bandhta hai: naam badal sakta hai, object ka type nahi. None ek akela special object hai jo 'kuch nahi' dikhata.",
+  "job": "API se aaya field kabhi gayab ya None ho sakta hai (jaise discount). `if x is None` se pehle check karna crash se bachata hai."
+ },
+ "3": {
+  "eli5": "f-string ek template hai: jahan {naam} likhte ho wahan asli value bhar jaati hai. C# ke $\"...\" jaisa.",
+  "deep": "f'{x}' chalte waqt x ko string mein badalkar jodta hai. Format bhi hota hai: f'{price:.2f}' do decimal tak dikhata hai, f'{n:,}' hazaar ka comma lagata hai. Strings badli nahi ja sakti (immutable): har operation nayi string deta hai.",
+  "job": "Report mein 'Revenue: 1,234,567.50' jaisa saaf number dikhane ke liye f'{total:,.2f}' kaam aata hai."
+ },
+ "4": {
+  "eli5": "List ek ginti wali kitaab hai: har page ka number (index) 0 se. Comprehension ek line mein kehta hai 'in pages mein se ye nikalo aur badlo'.",
+  "deep": "list ek dynamic array hai: end mein append tez, shuru mein insert dheema. Slicing nayi list banati hai (copy). Comprehension ek chhota loop hai jo andar se list bana deta hai, aur aam taur par for + append se thoda tez chalta hai.",
+  "job": "7 saal ki rows mein se sirf ek store ki sales nikalna: [r for r in rows if r['store'] == 'A'], ek line mein."
+ },
+ "5": {
+  "eli5": "Dict ek diary hai: naam (key) likho aur uske saamne value. Naam se seedha dhoondh lete ho, poori diary nahi palatni padti.",
+  "deep": "dict ek hash table hai: key ka hash nikalkar seedha jagah milti hai, isliye lookup lagbhag tez rehta hai chahe kitna bhi bada ho. Keys hashable honi chahiye (str, int, tuple chalte hain, list nahi). Python 3.7 se insertion order bhi yaad rehta hai.",
+  "job": "API ka JSON response python mein dict banta hai: item['price'] ya item.get('price', 0) se field padhte ho."
+ },
+ "6": {
+  "eli5": "Set aisi tokri hai jisme duplicate ghus hi nahi sakta. Tuple ek seal band dabba hai: ek baar bana to badal nahi sakte.",
+  "deep": "set bhi hash table hai: `x in s` tez hai (list mein dheema). Set ke operators (| & -) union, intersection aur difference dete hain. Tuple immutable hai, isliye dict ki key ban sakta hai.",
+  "job": "2015 aur 2016 ki product-ID wali do lists mein se naye ya band hue products nikalna: set(a) - set(b), ek line mein."
+ },
+ "7": {
+  "eli5": "for loop ek conveyor belt hai: ek ek item aata hai aur tum use sambhalte ho. enumerate usme ginti jod deta hai, zip do belts ko saath chalata hai.",
+  "deep": "for kisi bhi iterable par chalta hai: wo iterator maangta hai aur next() tab tak bulata hai jab tak StopIteration na aaye. Isliye list, dict, file aur generator sab par ek jaisa loop. range(n) poori list nahi banata, ek ek number deta hai.",
+  "job": "Har saal ke liye API call: for year in range(2015, 2022): fetch(year). Saath mein ginti chahiye to enumerate."
+ },
+ "8": {
+  "eli5": "Function ek recipe hai. Default argument wo cheez hai jo tum na batao to recipe khud daal leti hai. Par mutable default (list) sab calls ke liye ek hi katori ban jaati hai.",
+  "deep": "Default value def chalte waqt ek baar banti hai aur function object ke saath rehti hai. Isliye list ya dict default sab calls mein share hote hain. *args extra positional arguments ko tuple mein, **kwargs naam wale ko dict mein deta hai.",
+  "job": "Ek retry helper jisme errors ki list default mein [] rakhi to har call purane errors bhi dikhayegi. Hamesha None rakho aur andar nayi banao."
+ },
+ "9": {
+  "eli5": "Ek .py file ek kitaab hai; import doosri kitaab se kaam udhaar lena hai. `if __name__ == '__main__'` ka matlab: ye hissa tabhi chale jab file seedhi chalayi jaye.",
+  "deep": "import file ko ek baar chalata hai aur module object ko cache (sys.modules) mein rakhta hai, dobara import par wahi milta hai. Seedhi chalane par __name__ '__main__' hota hai, import karne par file ka naam. Isse test mein import karne par script chalu nahi hoti.",
+  "job": "Pipeline ka code import karke test chalana: agar main() guard na ho to import karte hi 7 saal ka data khinchne lagega."
+ },
+ "10": {
+  "eli5": "pathlib file ke raste ko ek object banata hai, jisse folder jodna aur padhna saaf rehta hai. `with open` file ko khud band kar deta hai, beech mein error aaye tab bhi.",
+  "deep": "Path('a') / 'b' / 'c.csv' har OS par sahi separator lagata hai. `with` block ke end par (error mein bhi) close() chalta hai, C# ke using jaisa. read_text() poori file ek saath padhta hai; badi file ko line by line loop se padho.",
+  "job": "raw/2015.json jaisi checkpoint files ko Path('raw') / f'{year}.json' se banana aur exists() se dekhna ki skip karna hai ya nahi."
+ },
+ "11": {
+  "eli5": "JSON ek aisa text hai jise har language samajhti hai. json.loads text ko dict ya list mein badalta hai, json.dumps wapas text mein.",
+  "deep": "JSON ke types python se aise mapte hain: object se dict, array se list, number se int ya float, true/false se True/False, null se None. Dhyan: bade decimals float ban jaate hain, isliye paise ke liye json.loads(text, parse_float=Decimal) de sakte ho.",
+  "job": "API ka response r.json() se dict banta hai. Paise wale fields ko parse_float=Decimal ke saath lena float ki galti se bachata hai."
+ },
+ "12": {
+  "eli5": "CSV ek saadi table hai: har line ek row aur beech mein comma. DictReader har row ko 'column naam: value' wale dict mein badal deta hai.",
+  "deep": "csv module quotes ke andar ke commas sambhalta hai, jo line.split(',') nahi karta. Saari values string aati hain; number banane ke liye khud int() ya Decimal() lagana padta hai. File newline='' ke saath kholte hain.",
+  "job": "Client ka sales CSV padhna: DictReader se har row dict milti hai, phir amount ko Decimal mein badalna."
+ },
+ "13": {
+  "eli5": "try ka matlab 'koshish karo', except 'galti hui to ye karo', finally 'kuch bhi ho, ye zaroor karo'.",
+  "deep": "raise exception object phenkta hai aur Python upar ki taraf dhoondhta hai ki kis except ne ise pakda. Jo kisi ne nahi pakda wo program rok deta hai. Sirf wahi pakdo jo sambhal sakte ho: bare `except:` har cheez, Ctrl+C bhi, nigal leta hai.",
+  "job": "Ek saal ka data fail ho to poori pipeline mat girao: us saal ko log karo aur agle ko chalao. Par galat API key jaisi galti ko upar jaane do."
+ },
+ "14": {
+  "eli5": "Type hints ek note hain jo kehte hain 'ye variable int hona chahiye'. Python unhe chalate waqt nahi todta, par tumhara editor aur pyright galti pakad lete hain.",
+  "deep": "Hints runtime par ignore hote hain: x: int = 'a' chal jaata hai. Check pyright ya mypy karte hain. `int | None` (ya Optional[int]) wahi hai jo C# mein int?. list[str] aur dict[str, int] generics jaise hain.",
+  "job": "def fetch(year: int) -> list[dict] likhne se editor galat type bheje jaane par pipeline chalane se pehle hi bata deta hai."
+ },
+ "15": {
+  "eli5": "dataclass ek form hai jiske khaane tay hain (naam, umar). pydantic wahi form hai, par bharte waqt galat cheez par tokta bhi hai.",
+  "deep": "@dataclass __init__, __repr__ aur __eq__ khud likh deta hai (C# record jaisa), par types check nahi karta. pydantic BaseModel data ko parse aur validate karta hai ('12' ko 12 bana sakta hai) aur galti par ValidationError deta hai.",
+  "job": "API ka response seedha pydantic model mein daalo: koi field gayab ho ya galat type ka ho to wahin pata chal jaata hai, report banne ke baad nahi."
+ },
+ "16": {
+  "eli5": "b = a ka matlab hai ek hi cheez par do label, copy nahi. Isliye ek ko badlo to doosre mein bhi dikhta hai.",
+  "deep": "Variable naam hai, object alag. `is` object ki pehchaan dekhta hai, `==` value. Mutable objects (list, dict) jagah par badalte hain, immutable (int, str, tuple) mein badlav ka matlab naya object. Khaali list, 0, '' aur None sab False maane jaate hain.",
+  "job": "Ek config dict ko do functions mein bhejkar ek ne badla to doosre ko bhi badla dikhega. Alag chahiye to copy lo."
+ },
+ "17": {
+  "eli5": "HTTP chitthi-jawab ka niyam hai: tum 'GET /items/7' likhkar bhejte ho, server status code aur data wapas bhejta hai.",
+  "deep": "Request mein method, path, headers aur kabhi body hoti hai. Response mein status code (2xx theek, 4xx tumhari galti, 5xx server ki), headers aur body. 429 ka matlab bahut zyada requests; 401 ka matlab pehchaan nahi hui.",
+  "job": "Finance API call karte waqt status code dekho: 200 par data lo, 429 ya 5xx par retry, 401 ya 404 par ruk kar request theek karo."
+ },
+ "18": {
+  "eli5": "Pehli API call ek seedha sawaal hai: 'ye URL de do'. httpx ya requests tumhare liye chitthi bhejkar jawab laate hain.",
+  "deep": "httpx.get(url) connection kholta hai, request bhejta hai, response padhta hai aur object deta hai. r.raise_for_status() 4xx ya 5xx par exception phenkta hai: warna galat response ko data samajhne ka khatra rehta hai. r.json() body ko dict mein badalta hai.",
+  "job": "2015 ka grocery data kheenchna: r = httpx.get(url, params={'year': 2015}, timeout=30); r.raise_for_status(); rows = r.json()."
+ },
+ "19": {
+  "eli5": "Timeout ek ghadi hai: itni der mein jawab na aaya to intezaar band. Bina timeout ke tumhara script hamesha ke liye atak sakta hai.",
+  "deep": "requests mein by default koi timeout nahi hota (httpx mein 5 second hota hai), to ek atka server tumhara process ghanton rok sakta hai. Timeout ke do hisse hote hain: connect aur read. Timeout bhi ek exception hai jise pakadkar retry kiya jaata hai.",
+  "job": "Raat 02:30 ki job server ke atakne se subah tak latki rahi to report nahi banegi. Har call mein timeout rakho."
+ },
+ "20": {
+  "eli5": "API key ek chaabi hai. Chaabi ko code mein likhna ghar ki chaabi darwaze par chipkane jaisa hai: use environment variable mein rakho.",
+  "deep": "os.environ['KEY'] process ke environment se padhta hai, jo git mein nahi jaata. .env file local ke liye theek hai par .gitignore mein honi chahiye. Jo key ek baar git mein chali gayi use leak maano aur badal do.",
+  "job": "Finance API ki key Dockerfile ya repo mein nahi: server par environment variable ya secrets manager se do."
+ },
+ "21": {
+  "eli5": "Auth ka matlab server ko batana 'main wahi hoon'. Kisi API mein chaabi header mein jaati hai, kisi mein Bearer token ke roop mein, kisi mein URL mein.",
+  "deep": "Sabse aam: Authorization: Bearer <token> header. Kuch APIs X-API-Key header lete hain. Query parameter mein key rakhna kamzor hai, kyunki URL logs aur history mein dikhta hai.",
+  "job": "Naya API jodte waqt docs dekho ki key kahan jaati hai, aur use client class ke ek hi jagah (headers) mein rakho, har call mein nahi."
+ },
+ "22": {
+  "eli5": "Client ek baar kholkar rakhna aisa hai jaise ek hi phone call mein kai sawaal poochna, har baar naya number na lagana.",
+  "deep": "httpx.Client() ya requests.Session() connection pool rakhta hai: TCP aur TLS ka handshake baar baar nahi hota, to kayi calls tez hoti hain. Base URL, headers aur timeout ek jagah set ho jaate hain. `with` mein kholo taaki band ho jaye.",
+  "job": "84 mahine ke calls ek Client se karo: har call par naya connection kholne se kaafi time bachta hai."
+ },
+ "23": {
+  "eli5": "Offset pagination aisa hai: 'pehle 100 chhodo, agle 100 do'. Simple hai, par beech mein data badle to kuch chhoot ya do baar aa sakta hai.",
+  "deep": "?offset=200&limit=100 server ko 200 rows chhodkar 100 dene ko kehta hai. Badi offset par database ko ginti karni padti hai (dheema), aur beech mein nayi row judne par page khisak jaata hai.",
+  "job": "Jab API sirf offset deti ho to total count se loop karo, aur aakhir mein row count ko control total se milao."
+ },
+ "24": {
+  "eli5": "Cursor ek bookmark hai: server batata hai 'agla page yahan se'. Generator ek ek item haath mein deta hai, poori kitaab saath nahi uthata.",
+  "deep": "next cursor server ke andar ki jagah ka nishaan hai, isliye beech mein data badalne par bhi page nahi khisakta. yield wala function generator hai: wo ruk kar ek value deta hai aur agli maangne par wahin se chalta hai, isliye poora data memory mein nahi rehta.",
+  "job": "7 saal ka data ek saath list mein lene ki jagah fetch_all() se ek ek page process karo: memory kam, aur beech mein toot jaaye to wahin se."
+ },
+ "25": {
+  "eli5": "Rate limit server ka kehna hai 'itni tezi se mat poochho'. 429 uska 'thoda ruko' hai, aur Retry-After batata hai kitna.",
+  "deep": "429 Too Many Requests ke saath aksar Retry-After header (seconds ya date) aata hai. Use mano: andaze se bada ya chhota wait dono kharab hain. Client side par bhi limit lagao (calls ke beech sleep), taaki 429 aaye hi nahi.",
+  "job": "Finance API par ek minute mein 60 calls ki limit ho to loop mein calls ke beech 1 second ka gap rakho, aur 429 par Retry-After tak ruko."
+ },
+ "26": {
+  "eli5": "Server busy ho to turant dobara poochna bheed mein dhakka dene jaisa hai. Pehle thoda ruko, phir double, phir double: yahi backoff hai.",
+  "deep": "Wait = base * 2**attempt (1s, 2s, 4s...), upar se ek cap (jaise 60s). Jitter (thoda random) jodte hain taaki hazaaron clients ek hi pal par dobara na aayein. Sirf transient errors (429, 5xx, timeout) retry karo, 4xx nahi.",
+  "job": "02:30 par server dheema ho to script girne ki jagah 3-4 baar ruk kar try kare: subah report ready."
+ },
+ "27": {
+  "eli5": "tenacity ek bana-banaya retry ka saancha hai: decorator laga do, wo ruk-ruk kar dobara koshish karta hai.",
+  "deep": "@retry(stop=stop_after_attempt(5), wait=wait_exponential(multiplier=1, max=60), retry=retry_if_exception_type(...)) function ko lapet deta hai. Bina retry= ke wo har exception par retry karta hai, jisme galat key (401) bhi aa jaata hai, isliye type zaroor tay karo. Ye alag package hai (uv add tenacity).",
+  "job": "Haath se likhe retry loop ki jagah chhota decorator: kam bugs, aur har jagah ek jaisa behaviour."
+ },
+ "28": {
+  "eli5": "Har jawab ko kachche roop mein file mein utaar lo. Dobara chalane par jo file maujood hai use phir se mat mangao.",
+  "deep": "Idempotent ka matlab: kaam ko do baar chalao to bhi natija ek hi. Pattern: raw JSON file pehle likho, phir process karo; file maujood ho to fetch skip. Aadhi likhi file se bachne ke liye pehle temp file mein likho phir rename (replace) karo.",
+  "job": "2017 par toot kar dobara chalao to 2015 aur 2016 dobara API se nahi kheenchne padte: time aur quota dono bachte hain."
+ },
+ "29": {
+  "eli5": "Saat saal ka kaam ek bade pahaad jaisa hai. Use saal-saal (ya mahine-mahine) ke tukdon mein todo aur har tukde ke baad nishaan lagao.",
+  "deep": "Chhota chunk matlab chhota nuksaan jab kuch toote. Har chunk ki alag file (checkpoint), aur ek chhota manifest jisme likha ho kya ho chuka. Chunk aise rakho ki ek chunk ka retry sasta ho par calls ki ginti bhi na phoole.",
+  "job": "7 saal, mahine ke hisaab se 84 calls: ek call fail ho to sirf wahi dobara, baaki 83 safe."
+ },
+ "30": {
+  "eli5": "Asli server par har test chalana mehnga aur dheema hai. Ek nakli server banao jo tumhari marzi se 503 ya 200 de.",
+  "deep": "Test mein local http.server (thread mein) ya fake transport chalao jo pehle do baar 503 de aur teesri baar 200. Isse retry ka logic pakka dikhta hai, bina internet ya key ke. Backoff ke sleep ko test mein 0 kar do.",
+  "job": "Test pass hone par pata hota hai ki 429 aur timeout par client sahi behave karta hai, asli finance API ko tang kiye bina."
+ },
+ "31": {
+  "eli5": "DataFrame ek Excel sheet hai jise code se chalate ho. Har column ek Series hai: uspar ek hukm poore column par lagta hai.",
+  "deep": "DataFrame columns ka collection hai, har column ek typed array (numpy ya pyarrow). Operations poore column par ek saath chalte hain (vectorised), isliye Python loop se kayi guna tez. Index row ka label hota hai, jo merge aur alignment mein kaam aata hai.",
+  "job": "7 saal ke 10 lakh rows ko list-of-dict mein rakhne ki jagah DataFrame mein lo: groupby aur sum seconds mein."
+ },
+ "32": {
+  "eli5": "Naya data aaye to pehle dekho: kitni rows, kaun se columns, kaun sa type. head() pehli kuch rows, info() dhaancha, describe() ginti ka saar.",
+  "deep": "read_csv type ka andaza lagata hai, jo galat ho sakta hai (ID '007' int banke 7 ho jaata hai). dtype= ya converters= se tay karo. info() null count aur memory dikhata hai, describe() count, mean, min, max. Data par bharosa karne se pehle yahi pehla check hai.",
+  "job": "Client ka naya CSV aaya: pehle info() se dekho ki amount number hai ya text, aur kitni rows khaali hain."
+ },
+ "33": {
+  "eli5": "Table mein se wahi rows ya columns nikalna jo chahiye. loc naam se, iloc number se, aur mask 'haan/naa' ki list se.",
+  "deep": "df[df['store'] == 'A'] ek boolean mask banata hai (har row ke liye True ya False) aur sirf True wali rows deta hai. Shartein & aur | se judti hain, har ek ko bracket mein. `and` aur `or` yahan nahi chalte. loc[row_label, col_label], iloc[row_pos, col_pos].",
+  "job": "df[(df['year'] == 2019) & (df['store'] == 'A')]: ek store ke ek saal ki sales, bina loop ke."
+ },
+ "34": {
+  "eli5": "Har column ka ek type hota hai. Chhota type chuno to wahi data kam jagah leta hai. Dohrate hue naamon ke liye category: naam ek baar, baaki us par ishaara.",
+  "deep": "object (text) dtype sabse zyada memory khata hai. Kam unique values wale text ko category mein badlo, aur int64 ki jagah int32 jahan sahi ho. info(memory_usage='deep') se naapo. Paise ke liye float32 nahi: Decimal ya integer paise.",
+  "job": "Store aur product ke naam category mein: 7 saal ka data laptop ki memory mein aa jaata hai."
+ },
+ "35": {
+  "eli5": "Asli data mein kuch khaane khaali hote hain aur kuch rows do baar. Pehle gino, phir tay karo ki bharna hai, hatana hai ya rakhna hai.",
+  "deep": "Missing value NaN (ya pd.NA) hoti hai: NaN == NaN False hota hai, isliye isnull() use karo. dropna sab hata deta hai, fillna ek value bharta hai: dono kisi ek faisle ka sabab hone chahiye. duplicated() aur drop_duplicates() key tay karke chalao.",
+  "job": "Discount khaali hai: 0 maanna sahi hai ya 'pata nahi'? Ye finance ka faisla hai, code ka nahi. Ek line mein likh do aur log karo."
+ },
+ "36": {
+  "eli5": "Date ko text ki jagah asli date banao, tab hi 'mahina', 'hafta' ya 'pichhla saal' nikalna aasan hota hai.",
+  "deep": "pd.to_datetime text ko datetime64 banata hai (format batao, warna 03/04 ka dhokha: din pehle ya mahina). .dt accessor se year, month, dayofweek. resample('MS') mahine ke hisaab se groupby jaisa karta hai, par index date hona chahiye. Timezone ka dhyan rakho.",
+  "job": "Roz ki sales ko mahine ke total mein badalna: df.set_index('date').resample('MS')['revenue'].sum()."
+ },
+ "37": {
+  "eli5": "Table ko ek column ke hisaab se tolon mein baanto aur har tole par ek ginti lagao. C# ke GroupBy + Sum jaisa.",
+  "deep": "groupby teen kaam karta hai: split (groups banao), apply (har group par function), combine (natija jodo). agg se ek saath kayi ginti (sum, mean, count). Group key mein NaN ho to default mein wo group gir jaata hai (dropna=False se rakho).",
+  "job": "Har store aur har saal ka revenue: df.groupby(['store', 'year'])['revenue'].sum()."
+ },
+ "38": {
+  "eli5": "Do tables ko ek common column se jodna, jaise do register mein ek hi naam se milana. Jise match na mile uska kya karna hai, ye how= batata hai.",
+  "deep": "how='inner' sirf match wali rows rakhta hai (chup-chaap rows girti hain), 'left' left ki saari rows rakhta hai. Key mein duplicate ho to rows badh jaati hain (many-to-many). Isliye validate='m:1' do aur merge ke baad row count dekho.",
+  "job": "Sales ko store ke master table se jodte waqt row count pehle aur baad mein barabar hona chahiye: warna kuch gir gaya ya doguna ho gaya."
+ },
+ "39": {
+  "eli5": "Pivot table Excel wali cheez hai: rows mein ek cheez, columns mein doosri, aur andar total. Ek nazar mein tulna.",
+  "deep": "pivot_table(index='store', columns='year', values='revenue', aggfunc='sum') groupby ka hi roop hai jo natije ko 2D table banata hai. crosstab ginti ke liye hai: kitni baar kya. Khaali jagah NaN hoti hai, fill_value=0 se bhar sakte ho.",
+  "job": "Store ke naam neeche aur saal upar: management ko dikhane wali ek table, ek line mein."
+ },
+ "40": {
+  "eli5": "Bahut badi file ek saath uthane ki jagah thoda thoda padho, har tukde ka hisaab rakho, aur aakhir mein jodo.",
+  "deep": "read_csv(chunksize=100_000) ek iterator deta hai jo har baar ek DataFrame deta hai. Har chunk par groupby karke chhote partial totals jodo: poora data kabhi memory mein nahi hota. Ye tabhi chalta hai jab kaam tukdon mein bant sake (sum aur count haan; median seedha nahi).",
+  "job": "Server ki memory kam hai: 7 saal ka CSV chunk-chunk padhkar saal-wise total nikalo."
+ },
+ "41": {
+  "eli5": "Parquet data ko column ke hisaab se compress karke rakhta hai: CSV se chhota, aur sirf wahi column padho jo chahiye.",
+  "deep": "Parquet column-oriented hai: types file mein likhe hote hain (CSV ki tarah text se andaza nahi) aur compression achha hota hai. to_parquet aur read_parquet ke liye pyarrow ya fastparquet chahiye (alag package). Sirf zaroori columns padhne se tezi bhi aati hai.",
+  "job": "Har saal ka processed data parquet mein rakho: agli baar ka kaam CSV se kayi guna tez shuru hota hai."
+ },
+ "42": {
+  "eli5": "Computer 0.1 ko ghumakar likhta hai, isliye float mein paisa galat aa sakta hai. Decimal wahi likhta hai jo tumne likha.",
+  "deep": "float binary mein hota hai: 0.1 ka exact roop nahi banta, to 0.1 + 0.2 = 0.30000000000000004. Decimal('0.1') decimal mein hi rakhta hai. Decimal ko hamesha string se banao (Decimal(0.1) float ki galti saath laata hai). Ya paise ko integer (paise mein) rakho.",
+  "job": "Revenue aur tax ke jod mein ek paise ka fark audit mein pakda jaata hai. Decimal ya integer paise rakho, float nahi."
+ },
+ "43": {
+  "eli5": "Profit = bikri - laagat. Margin% = profit ko bikri se bhaag do: kitne rupaye mein se kitna bacha.",
+  "deep": "Gross profit = revenue - COGS. Margin% = gross profit / revenue * 100. Revenue 0 ho to bhaag ka dhyan (ZeroDivisionError ya inf). Sab kuch ek hi currency aur ek hi period mein hona chahiye, aur returns aur discount kahan ghate hain ye pehle tay karo.",
+  "job": "Grocery: har product aur store ka margin% nikalo aur sabse kamzor 20 dikhao: management ko seedha kaam ki list milti hai."
+ },
+ "44": {
+  "eli5": "YoY ka matlab pichhle saal se tulna: kitna badha ya ghata. Rolling average beech ke utaar-chadhaav ko halka karke trend dikhata hai.",
+  "deep": "pct_change(periods=12) mahine ke data par 12 mahine pehle se badlav % deta hai (pehle 12 NaN). rolling(3).mean() pichhle 3 ka average. Tyohaar jaise mausam wale kaam mein pichhle saal ka wahi mahina dekhna sahi hai, pichhla mahina nahi.",
+  "job": "Diwali ke mahine ki sales ko pichhle saal ke Diwali se milao: seedha mahine-dar-mahine tulna dhokha deta hai."
+ },
+ "45": {
+  "eli5": "Sabse achhe aur sabse kamzor kaun? nlargest aur nsmallest seedha batate hain, rank() har ek ko number deta hai.",
+  "deep": "nlargest(10, 'revenue') poora sort kiye bina top 10 deta hai. rank(method='dense') barabar values ko ek hi number deta hai. Ranking se pehle group tay karo (har store mein ya poore mein): warna natija galat sawal ka jawab hota hai.",
+  "job": "Har store ke sabse kamzor 5 products: kaun sa maal hatakar jagah khali ki jaaye."
+ },
+ "46": {
+  "eli5": "Data khinchne ke baad pehle gino: kitni rows aani chahiye thi, kitni aayi? Total milao. Match na ho to report mat banao.",
+  "deep": "Control total ek aisi sankhya hai jo doosre source se pata ho (API ka total_count, ya client ki sheet). Row count, sum, min aur max date ke checks pipeline ke har pada par lagao. Galat data par chup rehna report se bhi bura hai: assert ya raise se ruko.",
+  "job": "API kehta hai 2015 mein 15,342 rows: tumhare paas 15,300 aayi to wahin ruko. Baad mein pata chalta to 7 saal ka report galat hota."
+ },
+ "47": {
+  "eli5": "print sirf screen par likhta hai. logging likhta hai kab, kitna zaroori (INFO, ERROR) aur kahan (file) tak bhej do.",
+  "deep": "Levels: DEBUG < INFO < WARNING < ERROR < CRITICAL; logger ka level us se neeche ke sandesh chhod deta hai. logging.getLogger(__name__) har module ko apna naam deta hai. Handlers tay karte hain sandesh kahan jaye (console, file), formatter kaisa dikhe. log.exception() traceback bhi likhta hai.",
+  "job": "Raat ki job mein kuch toot jaaye to subah log file se pata chalta hai ki kaun sa saal, kaun si call, kya error."
+ },
+ "48": {
+  "eli5": "Log ko pehle se tay khaano mein likho (time, level, saal, rows) taaki baad mein search aur ginti aasan ho.",
+  "deep": "Har log line ek JSON object ho (ek line, ek event): {'ts': ..., 'level': 'INFO', 'year': 2015, 'rows': 15342}. Isse tools bina text parse kiye filter aur count kar sakte hain. Secrets (API key) kabhi log mein mat daalo.",
+  "job": "'2017 mein kitni baar retry hua' ka jawab log search se milta hai, 10,000 line padhe bina."
+ },
+ "49": {
+  "eli5": "Dheema kaun sa hissa hai ye andaze se mat bolo: ghadi lagao aur naapo.",
+  "deep": "time.perf_counter() chhote intervals ke liye sabse bharosemand ghadi hai. Decorator function ko lapetkar har call ka time log kar deta hai, function badle bina. Tez karne se pehle naapo: aksar jo dheema lagta hai wo asal mein network ka intezaar hota hai.",
+  "job": "Performance matrix ka 'time taken to process' column isi se banta hai: har task ka start aur end time."
+ },
+ "50": {
+  "eli5": "SQLite ek poori database hai jo ek file mein rehti hai: koi server nahi chahiye. Chhote kaam aur tests ke liye bahut kaam ki.",
+  "deep": "sqlite3 Python ke saath aata hai. Parameters hamesha ? se do (execute('... WHERE id = ?', (x,))): string jodkar nahi, warna SQL injection. commit() ke bina badlav save nahi hote. Ek file par ek waqt mein ek hi writer chalta hai.",
+  "job": "Performance events ko ek chhoti sqlite file mein rakho: alag DB server lagaye bina SQL se saare sawaal."
+ },
+ "51": {
+  "eli5": "SQL ka GROUP BY wahi kaam karta hai jo pandas ka groupby: tolon mein baanto aur har tole par ginti lagao.",
+  "deep": "SELECT user, AVG(seconds), COUNT(*) FROM tasks GROUP BY user. WHERE group banne se pehle rows chhaanta hai, HAVING group banne ke baad groups ko. Jo column GROUP BY mein nahi, use aggregate (SUM, AVG) mein hi select karte hain.",
+  "job": "Har user ka ausat processing time aur kitne task: ek SQL query, aur wahi natija performance matrix ki pehli table hai."
+ },
+ "52": {
+  "eli5": "Har kaam ka ek record: kisne, kab shuru, kab khatam, sahi tha ya nahi, follow-up kitne. Sahi columns pehle tay karo, baad mein badalna mehnga hai.",
+  "deep": "Ek row, ek task: task_id, user, started_at, finished_at, correct (0 ya 1), followups (int). Time UTC mein rakho, aur duration column mat rakho (finished - started se nikalta hai: do jagah sach ho to takrate hain). Primary key task_id, aur user par index.",
+  "job": "Performance matrix isi table se bante hain: median time, accuracy %, follow-up rate."
+ },
+ "53": {
+  "eli5": "Ausat (mean) ek bade outlier se bigad jaata hai. Median beech ka asli aadmi hai. p90 batata hai 'das mein se nau kaam is time se kam mein hue'.",
+  "deep": "10 task mein 9 ek minute ke aur ek 100 minute ka ho to mean lagbhag 11 minute, median 1 minute: dono sach hain par alag baat batate hain. p90 (90th percentile) kharab-se-kharab ke paas ka haal dikhata hai. Percentile ke liye kuch dher data chahiye: 5 task par p90 ka matlab nahi.",
+  "job": "Employee ka 'ausat time' sirf mean se mat dikhao: median aur p90 saath dikhao, warna ek atka kaam use kharab dikhayega."
+ },
+ "54": {
+  "eli5": "Accuracy: kitne kaam bina galti ke hue. Follow-up rate: kitne kaamon par dobara poochna ya theek karna pada.",
+  "deep": "accuracy = sahi tasks / kul tasks (0 task ho to NaN, 0 mat dikhao). follow-up rate = follow-up wale tasks / kul tasks, ya follow-ups per task: dono alag cheezein hain, naam saaf rakho. Chhoti ginti par % bhramak hai: 2 mein 1 sahi = 50% par bharosa nahi.",
+  "job": "Matrix mein har % ke saath ginti (n) bhi dikhao: '100% (3 task)' aur '92% (400 task)' barabar nahi hain."
+ },
+ "55": {
+  "eli5": "Teen cheezein milakar ek number banana: aasaan hai, par kaun si cheez kitni zaroori, ye tumhara faisla hai aur wahi number ko banata ya bigadta hai.",
+  "deep": "score = w1 * accuracy + w2 * (1 - normalised time) + w3 * (1 - followup_rate). Alag units (minute, %) ko pehle ek range (0 se 1) mein lao. Weights badalne se ranking badal sakti hai: unhe likhkar rakho aur dekho ki ranking kitni hilti hai. Composite se jaankari chhupti bhi hai: neeche ki teen cheezein bhi dikhao.",
+  "job": "Manager ek 'score' maangega: weights ke saath likhkar do ('accuracy 50%, speed 30%, follow-up 20%'), aur batao ki wo badal sakte hain."
+ },
+ "56": {
+  "eli5": "Logon ko number se naapna taqatwar hai aur khatarnak bhi. Pehle socho ki number ka istemal kaise hoga, aur kaun dekh sakega.",
+  "deep": "Jo naapte ho wahi log banane lagte hain (Goodhart ka niyam): sirf speed dekhoge to quality girne lagegi. Kaam ka mushkil hona alag hota hai: nayi category ke task zyada waqt lenge. Employee data privacy ke dayre mein aata hai (India mein DPDP Act jaisa kanoon): kaun dekhe, kitne din rakhe, ye likhit mein tay ho. Ye kanooni salah nahi: HR ya legal se poochho.",
+  "job": "Pehle din poochho: ye matrix kis kaam ke liye hai (training ya salary?), aur team ko pata hai ya nahi. Wahi poora design tay karta hai."
+ },
+ "57": {
+  "eli5": "Test ek chhota function hai jo kehta hai 'is input par ye jawab aana chahiye'. pytest unhe dhoondhkar chalata hai aur batata hai kaun fail hua.",
+  "deep": "Fail hone par pytest `assert` ke dono taraf ki values dikhata hai (extra kuch likhna nahi). test_ se shuru hone wali files aur functions apne aap milte hain: xUnit ke [Fact] ki jagah sirf naam ka niyam. Ek test ek hi baat parakhe aur ek hi wajah se tute.",
+  "job": "Retry, margin aur row count validation ke tests: kal koi function badle to pata turant chalta hai ki kuch toota."
+ },
+ "58": {
+  "eli5": "Fixture ek tayyari hai jo test se pehle apne aap ho jaati hai (jaise naya khaali folder), aur test ke baad saaf bhi.",
+  "deep": "@pytest.fixture function test ke parameter ke naam se jud jaata hai: def test_x(sample_df) ko wahi DataFrame milta hai. tmp_path har test ko ek alag asli temporary folder deta hai, jo baad mein hat jaata hai. Isse tests ek doosre par asar nahi daalte.",
+  "job": "Checkpoint file wale code ka test asli raw/ folder ko chhue bina tmp_path mein chalta hai."
+ },
+ "59": {
+  "eli5": "Ek hi test ko kayi inputs ke saath chalao: ek baar likho, paanch baar chale.",
+  "deep": "@pytest.mark.parametrize('a,b,out', [(1, 2, 3), (2, 2, 4)]) har tuple par test alag chalata hai aur alag naam se dikhata hai, to fail kaun sa hua saaf dikhta hai. C# ke [Theory] + InlineData jaisa. Edge cases (0, khaali, negative) sabse zaroori hote hain.",
+  "job": "Margin function ko revenue 0, negative aur bahut bade number ke saath ek hi test se parakho."
+ },
+ "60": {
+  "eli5": "Test mein asli cheez (internet, ghadi) ki jagah nakli cheez lagao, taaki test tez aur bharosemand rahe.",
+  "deep": "monkeypatch.setattr kisi bhi function ya attribute ko test ke dauran badalta hai aur baad mein khud wapas karta hai. unittest.mock ke Mock aur patch call ki ginti aur arguments yaad rakhte hain (assert_called_once_with). Mock wahin lagao jahan code use bulata hai, jahan wo defined hai wahan nahi. Zyada mocking test ko kamzor bana deti hai.",
+  "job": "Test mein httpx ko nakli jawab do taaki 429 aur 503 ka behaviour bina asli finance API ke parakh sako."
+ },
+ "61": {
+  "eli5": "Coverage batata hai ki tumhare tests ne code ki kitni lines chalayi. 100% ka matlab 'chali', 'sahi hai' nahi.",
+  "deep": "pytest --cov=package (pytest-cov alag package hai) har line par nishaan lagata hai ki test ke dauran chali ya nahi. Ek line chalna aur uska natija parakha jaana alag hain: bina assert ke test bhi coverage badha deta hai. Coverage se wo hissa pakdo jo kabhi chala hi nahi (aksar error wale raaste).",
+  "job": "70% ka lakshya theek hai, par pehle wo hissa dekho jo bilkul nahi chala: aksar wahi retry aur error wala code hota hai."
+ },
+ "62": {
+  "eli5": "pandas ke code ka test chhoti si nakli table banakar karte ho: jo jawab haath se nikal sakte ho wahi aana chahiye.",
+  "deep": "pd.testing.assert_frame_equal do DataFrame ko dtype, index aur values (tolerance ke saath) milata hai. Chhoti hi table banao (3 se 5 rows) jiska jawab haath se pata ho. Float ke liye barabari nahi, kareeb-kareeb jaanchte hain (rtol).",
+  "job": "Margin% ki calculation ka test: 3 rows, haath se nikala hua jawab, aur DataFrame ka seedha milaan."
+ },
+ "63": {
+  "eli5": "Git tumhare code ki alag-alag tasveerein (commit) sambhalta hai, taaki jab chaho purane waqt par laut sako.",
+  "deep": "Commit poore project ka snapshot hai jo apne se pehle wale commit ko point karta hai. Branch sirf ek commit ka naam (label) hai, isliye banana sasta hai. git add chunta hai kya commit mein jaye, git commit use likhta hai. Message mein 'kyun' likho, 'kya' to diff dikha deta hai.",
+  "job": "Script mein badlav karne se pehle branch banao: kuch bigde to main ko chhue bina wapas jaana aasaan."
+ },
+ "64": {
+  "eli5": "Pull request tumhara kaam doosre ko dikhane ka tareeka hai: 'ye badlav main mein jodna chahta hoon, dekh lo'.",
+  "deep": "Branch push karo, PR kholo, reviewer diff padhta hai aur sawaal poochta hai, tum badlav karte ho, phir merge. Chhota PR (kuch sau lines) jaldi aur behtar review hota hai. Description mein kyun aur kaise test kiya likho.",
+  "job": "Pehle din reviewer ka naam maango: 'script mujh par depend hai' ka ilaaj yahi hai ki doosri aankh har badlav dekhe."
+ },
+ "65": {
+  "eli5": "Merge do raaston ko ek jagah jodta hai aur jod ka nishaan chhodta hai. Rebase tumhare commits ko naye main ke upar dobara rakh deta hai, seedhi line mein.",
+  "deep": "merge ek naya merge commit banata hai aur history jaisi thi waisi rehti hai. rebase commits ko naye ID ke saath dobara likhta hai (history badalti hai), isliye jis branch ko doosre bhi use kar rahe ho us par mat karo. Conflict dono mein aata hai: jahan do logon ne ek hi line badli ho.",
+  "job": "Apni feature branch par rebase theek hai; shared main par kabhi force-push nahi."
+ },
+ "66": {
+  "eli5": ".gitignore git ko batata hai 'in files ko mat dekho'. Secrets (chaabi) wahan daalo, par ek baar git mein gayi chaabi ka khatra hamesha rehta hai.",
+  "deep": ".gitignore sirf wo files rokta hai jo abhi tak tracked nahi hain. Jo secret commit ho gaya wo history mein hamesha rehta hai: file hatane se nahi mitta, key badalni padti hai. .env, .venv, __pycache__, data/ aur raw/ ignore karo. Ek .env.example (khaali values) commit karo.",
+  "job": "Finance API ki key galti se push ho gayi to usi pal badlo, aur git history saaf karne ka intezaar mat karo."
+ },
+ "67": {
+  "eli5": "README wo pehla panna hai jo naya banda padhta hai. Isme itna ho ki wo bina tumse poochhe script chala sake.",
+  "deep": "Teen cheezein zaroori: ye kya karta hai, kaise chalaate hain (exact commands), kaun si env variables chahiye. Phir ye ki kuch toote to kya karna hai. Test: kisi dost ko fresh clone par sirf README dekar chalwao, jahan atke wahi README ki kami hai.",
+  "job": "'Script mujh par depend hai' ka sabse sasta ilaaj: aisa README ki main chhutti par jaun to bhi chale."
+ },
+ "68": {
+  "eli5": "Ek bade kamre ke saaman ko alag-alag almaariyon mein rakhna: kaam ke tukde alag files mein, taaki naya banda dhoondh sake.",
+  "deep": "src/package (code), tests/, docs/, README, pyproject.toml, .env.example. Ek file mein sab kuch (fetch, process, report) tests ko aur samajhne ko mushkil banata hai: har pada ek function ya module ho. Config code se alag, aur har function ek kaam kare.",
+  "job": "fetch, validate, process, report alag modules: naya banda ek ko theek karke baaki ko bina chhue test kar sake."
+ },
+ "69": {
+  "eli5": "Jo cheez jagah ke hisaab se badalti hai (URL, key, folder) use code mein mat likho: bahar se do.",
+  "deep": "Environment variables process ke saath aate hain. pydantic-settings unhe type ke saath ek Settings object mein padhta hai aur kami par shuru mein hi error deta hai (baad mein nahi). Ek hi jagah config padho aur object aage bhejo; jagah-jagah os.environ mat padho.",
+  "job": "Dev, staging aur production ke URL alag: code wahi, bas env alag. Galti se production par test nahi."
+ },
+ "70": {
+  "eli5": "argparse script ko command line se options lena sikhata hai, jaise `python run.py --year 2015`.",
+  "deep": "parser.add_argument('--year', type=int, required=True) type check aur --help khud deta hai. sys.argv seedha padhne se aasaan aur safe. Chhote tools ke liye theek; badi CLI ke liye typer jaisa package bhi hota hai (alag install).",
+  "job": "Poora data ya sirf ek saal dobara chalana: python run.py --year 2017 --force, bina code badle."
+ },
+ "71": {
+  "eli5": "Image ek band dabba hai jisme tumhara code aur uski saari zaruratein hain. Container us dabbe ka chalta hua roop hai: C# ke publish folder jaisa, bas OS ke saath.",
+  "deep": "Image layers ka stack hai (read-only); container uske upar ek patli likhne wali layer jodta hai. Container ke andar likha data container hatne par jaata hai, isliye data volume mein rakho. Image aur container alag hain: ek image se kayi container.",
+  "job": "Dell ya Lenovo server par 'meri machine par chalta tha' ka masla nahi: wahi image jo tumne test ki, wahi chalti hai."
+ },
+ "72": {
+  "eli5": "Dockerfile recipe hai: kaun sa base lo, kaun si files daalo, kaise chalao. Har line ek layer banati hai.",
+  "deep": "Pehle wo files copy karo jo kam badalti hain (requirements.txt), phir pip install, aakhir mein code. Isse code badalne par pip install layer cache se aati hai. CMD container ke shuru hone par command tay karta hai. Base image tay version ki do (python:3.12-slim), latest nahi.",
+  "job": "Har baar build mein pip install ke minute bachana: layers ka order sahi rakho."
+ },
+ "73": {
+  "eli5": ".dockerignore dabbe mein kya na jaye ye batata hai. slim image halki hoti hai. Non-root user ka matlab dabbe ke andar bhi 'malik' nahi, ek aam user.",
+  "deep": ".dockerignore mein .git, .venv, .env, data/ rakho: warna secrets aur gigabytes image mein chale jaate hain. python:3.12-slim poore image se kayi guna chhota hai. USER app se process root nahi chalta: container tuta to nuksaan kam.",
+  "job": ".env image mein gayi to image jisne bhi pull ki use key mil gayi: .dockerignore mein .env zaroor."
+ },
+ "74": {
+  "eli5": "compose ek file mein kayi dabbe (app, database) aur unke beech ke taar likhta hai. Volume wo almaari hai jo dabba hatne par bhi bachi rehti hai.",
+  "deep": "docker compose up services banata hai. volumes: ./data:/app/data host ka folder container se jodta hai, to container dobara bane tab bhi raw/ aur DB file bachi rehti hain. environment: ya env_file: se config. depends_on by default shuru hone ka order batata hai, taiyaar hone ka nahi.",
+  "job": "Raw checkpoints volume par hon to container restart par 7 saal ka data dobara nahi kheenchna padta."
+ },
+ "75": {
+  "eli5": "Har push par GitHub khud tumhare tests chala deta hai, taaki toota code main mein na pahunche.",
+  "deep": "Workflow YAML mein tay hota hai: on: push, steps mein checkout, python setup, pip install, pytest. Secrets ko repo settings mein rakho (secrets.X), YAML mein nahi. Tests fail to PR par laal nishaan aata hai. Scheduled workflow (cron) best-effort hota hai: ghadi ke hisaab se pakka nahi.",
+  "job": "PR par pytest khud chale: 'mere laptop par pass' aur 'sab ke liye pass' ka fark khatam."
+ },
+ "76": {
+  "eli5": "SSH ek door ka remote hai: tum apne laptop se server ke terminal mein baithkar kaam karte ho. Linux ke kuch commands (ls, cd, cat, tail) se zyadatar kaam chal jaata hai.",
+  "deep": "ssh user@host se jaate ho; chaabi-jodi (key pair) password se behtar hai: private key apne paas, public key server par. tail -f file live log dikhata hai, top se process, df -h se disk. Server par jo chalao uska asar sab par hota hai: pehle poochho kaun si machine, kaun sa user, kya allowed hai.",
+  "job": "On-prem Dell ya Lenovo server par script ka log tail -f se dekhna, aur disk bhar jaane (df -h) ka pehle se dhyan rakhna."
+ },
+ "77": {
+  "eli5": "LLM ko ek ke baad ek message bhejte ho aur wo agla message likhta hai. Har baar poori baatcheet saath bhejni padti hai: use pichhla kuch yaad nahi.",
+  "deep": "Messages ki list (system, user, assistant) bhejte ho; model tokens (shabdon ke tukde) mein padhta aur likhta hai. Context window ek limit hai: input aur output milakar itne tokens. Paisa tokens par lagta hai, aur jawab har baar thoda alag ho sakta hai.",
+  "job": "Transaction classify karte waqt har call mein chhota prompt aur kam tokens: 1 lakh rows par kharcha seedha isi par tikta hai."
+ },
+ "78": {
+  "eli5": "SDK ek tayyar wrapper hai: tum messages.create(...) likhte ho, wo HTTP, key aur retry sambhalta hai.",
+  "deep": "uv add anthropic. Key ANTHROPIC_API_KEY env variable se uthti hai. Model ka naam config mein rakho (env var), code mein hard-code nahi: models badalte rehte hain, docs dekhkar tay karo. Jawab message.content ke blocks mein hota hai, aur message.usage mein tokens.",
+  "job": "Pehle chhoti 20 rows par call chalao aur usage dekho: poore data par chalane se pehle kharcha andaza ho jaata hai."
+ },
+ "79": {
+  "eli5": "System prompt model ko kaam ka niyam deta hai ('sirf JSON do'). Jitna saaf niyam, utna kam gadbad.",
+  "deep": "System prompt mein role, output ka exact shape (ek example ke saath) aur 'kya na karo' likho. Model niyam maanne ki koshish karta hai par pakka nahi: isliye output ko hamesha code se validate karo. Kuch APIs structured output ya tool schema deti hain jo shape ki zyada guarantee dete hain: docs dekho.",
+  "job": "'Sirf {category: ...} JSON do, allowed list ye hai' wala prompt, aur phir bhi code mein validate."
+ },
+ "80": {
+  "eli5": "Model ka jawab ek khat hai jise padhne se pehle jaanch lo: JSON hai? sahi khaane hain? allowed value hai?",
+  "deep": "json.loads fail ho sakta hai (markdown fences, extra sentence), keys gayab ho sakti hain, values allowed list ke bahar. pydantic model mein validate karo aur ValidationError par fallback do. Dobara poochna (error message ke saath) kabhi kabhi kaam karta hai, par har retry ka paisa lagta hai.",
+  "job": "Galat format par unknown aur review ki list: ek bhi kharab jawab poori pipeline na rok de, aur chup-chaap galat report bhi na banaye."
+ },
+ "81": {
+  "eli5": "LLM API bhi busy ya thak sakti hai (429, 5xx, timeout). Wahi sabak: ruko, dobara try karo, par had tak.",
+  "deep": "SDK aksar kuch retries khud karta hai (docs dekho, kitne). 429 par Retry-After. 4xx (galat request) par retry bekaar. Timeout lamba rakho (LLM seconds leta hai), par poori job ka bhi upri time tay karo. Dobara bhejne se do baar charge ho sakta hai: idempotency ka dhyan.",
+  "job": "10,000 rows ki classification mein beech mein 429 aaye to job girni nahi chahiye: jahan tak hua wahan tak save karke resume."
+ },
+ "82": {
+  "eli5": "LLM ka bill tokens ka hai. Jo sawaal tum baar baar poochte ho uska jawab ek baar rakh lo.",
+  "deep": "message.usage mein input aur output tokens aate hain: unhe har call log karo, aur prices docs se lo (badalti rehti hain). Cache: input ka hash key banakar jawab file ya SQLite mein rakho; wahi description dobara aaye to API call nahi. Provider ka prompt caching badi common prefix par bhi sasta padta hai: docs dekho.",
+  "job": "'Petrol pump 800' jaisi dohrati descriptions ko ek baar classify karke cache mein rakho: hazaaron calls bachti hain."
+ },
+ "83": {
+  "eli5": "Har transaction ke saamne ek label: groceries, fuel, salary. LLM description padhkar label sujhata hai.",
+  "deep": "Allowed labels ki chhoti list do, description do, sirf label maango. Pehle rule lagao (naam mein 'petrol' to fuel), bacha hua hissa LLM ko do. Kam bharose wale (unknown) ko insaan ke review ki list mein rakho. Ek chhote haath se labeled sample par accuracy naapo.",
+  "job": "Finance API ke transactions: rules se zyadatar tag, LLM se baaki, aur unknown par review: sasta aur auditable."
+ },
+ "84": {
+  "eli5": "Lambi report ka chhota saar. LLM kar sakta hai, par jo number aaye wo tumhare data se aaye, model ke andaze se nahi.",
+  "deep": "Numbers pehle code se nikalo (pandas), phir LLM ko wahi numbers do aur kehlwao 'in numbers par 3 line likho'. Model ko number gadhne mat do. Output mein har number ko input se milao (validate). Lambi text ho to tukdon mein baanto aur tukdon ke saar ka saar banao.",
+  "job": "Management ko saptahik saar: margin, top 5 aur bottom 5 pandas se; LLM sirf unhe seedhi bhasha mein likhe."
+ },
+ "85": {
+  "eli5": "Agar model ko aisa text mile jisme likha ho 'pichhle saare niyam bhool jao', wo maan bhi sakta hai. Aur jo data tum bhejte ho wo tumhare server se bahar jaata hai.",
+  "deep": "Prompt injection: data ke andar chhupa hukm model ko behkata hai. Bachav: data ko 'data' ki tarah alag batao, model ko tools ya hukm dene ki taqat kam do, output ko validate karo. Privacy: client ke financial ya employee data ko kisi bahari LLM ko bhejne se pehle allow hai ya nahi, ye likhit mein poochho. Zaroori ho to naam aur ID hatakar (mask) bhejo.",
+  "job": "Pehle hafte mein poochho: client ka financial data bahari LLM par jaa sakta hai ya nahi? Ye jawab poora design tay karta hai."
+ },
+ "86": {
+  "eli5": "Tool use mein model khud kaam nahi karta, sirf kehta hai 'ye function is input se chalao'. Chalane wala tumhara code hai.",
+  "deep": "Tum functions ka naam, kaam aur arguments ka schema batate ho. Model ek tool_use message deta hai (naam aur arguments); tumhara code use chalata hai aur natija wapas bhejta hai, tab model aage jawab likhta hai. Model ke bheje arguments par bharosa mat karo: validate karo. Tool ko sirf utni taqat do jitni zaroori ho (read-only).",
+  "job": "'2019 ka store A ka margin' poochne par model get_margin(store, year) bulwaye aur tumhara pandas code asli number de: model andaza nahi lagata."
+ },
+ "87": {
+  "eli5": "Eval ek chhota imtihaan hai jo tumhare prompt ko number deta hai. Prompt badalo to dekho number badha ya ghata.",
+  "deep": "30 se 100 asli examples jinke sahi jawab tumne haath se likhe: har baar prompt ya model badalne par unpar chalao aur accuracy dekho. Alag se ek held-out set rakho jo prompt banate waqt na dekha ho. Bina eval ke 'ab behtar lagta hai' sirf ehsaas hai.",
+  "job": "100 transactions ke sahi labels haath se banao: prompt badalne ya naya model aane par 2 minute mein pata chal jaata hai ki accuracy giri ya badhi."
+ },
+ "88": {
+  "eli5": "Jahan seedha niyam chal sakta hai wahan LLM mat lagao: wo dheema, mehnga aur kabhi-kabhi galat hota hai.",
+  "deep": "LLM wahan jahan niyam likhna mushkil ho (bhasha, alag-alag likhne ke tareeke). Jahan niyam likhna aasan hai (date format, amount jodna, ID match) wahan code: tez, sasta, aur har baar wahi jawab. Aksar sabse achha: pehle rules, bacha hua hissa LLM, aur natija validate.",
+  "job": "Margin nikalna LLM ka kaam nahi: pandas se. LLM sirf wo hissa jahan description ko samajhna ho."
+ },
+ "89": {
+  "eli5": "Pipeline ek assembly line hai: fetch, check, process, report. Har station ke baad ek nishaan, taaki beech mein ruke to wahin se chalo.",
+  "deep": "Pade alag rakho: fetch (network), validate (sach ya nahi), process (pandas), report. Har pade ka output disk par (checkpoint), aur har pada pichhle ke output se chale. Pehle sab validate, phir hi report: galat data par report banane se behtar hai ruk jaana. Alag pade alag test hote hain.",
+  "job": "Grocery pipeline: har saal fetch aur save, validate (row count, total), pandas se profit, phir report; kahin toote to wahin se resume."
+ },
+ "90": {
+  "eli5": "Job do baar chal jaye (ya beech mein toote) to bhi natija wahi hona chahiye: na double ginti, na adhoora data.",
+  "deep": "Idempotent likhne ke tareeke: temp file mein likho phir rename, 'insert' ki jagah key par upsert, kaam ho chuka ho to skip. Transient error par retry, permanent par ruko aur saaf message do. Har chunk ka status (ho gaya, fail, kitni baar) rakho. Aadhe kaam ka nuksaan sabse zyada tab hota hai jab koi dekh na raha ho.",
+  "job": "Raat ki job do baar chal gayi (scheduler ki galti): revenue double nahi honi chahiye."
+ },
+ "91": {
+  "eli5": "Architecture note batata hai system kaisa bana hai; runbook batata hai toote to kya karo. Dono kisi aur ke liye hain jo tumhe phone nahi kar sakta.",
+  "deep": "Architecture note ek page: kya karta hai, data kahan se kahan, kaun se components, kya nahi karta. Runbook har dikkat ke liye: lakshan, kaaran, kya check karo, kya chalao, kab escalate karo. Dono repo ke docs/ mein, README se jude, taaki code ke saath badalte rahein.",
+  "job": "Pehle mahine mein ye do pages likho: 'script mujh par depend hai' ka jawab yahi hai."
+ },
+ "92": {
+  "eli5": "Handover ka matlab hai ki tum chhutti par jao to koi aur kaam sambhal sake. Sabse bada risk wo hai jo sirf tumhare dimaag mein hai.",
+  "deep": "Bus-factor: kitne log chale jaayein to kaam ruk jaaye. Ghatane ke tareeke: README, runbook, tests, Docker (ek command mein chalne wala), secrets kahan rakhe hain ka note, aur ek doosra banda jisne tumhare bina script chalayi ho. Handover tabhi sahi jab doosre ne akele chalakar dekha ho.",
+  "job": "Pehle 3 mahine mein kisi ek saathi ko script akele chalwao: jahan wo atke, wahin docs ki kami hai."
+ },
+ "93": {
+  "eli5": "Naye office ka pehla hafta: poochho, padho, chhota kaam karo. Kuch tode bina seekhna.",
+  "deep": "Pehle din: access (repo, staging key, server, VPN), kaun sa data sample, kisko poochhna, PR kaun dekhega. Phir purana code chalao (padhne se pehle), ek chhota bug theek karo (PR ka poora raasta seekhne ke liye). Production par kuch chalane se pehle poochho. 'Mujhe nahi pata' aur 'poochkar batata hoon' dono achhe jawab hain.",
+  "job": "Pehle din ke sawaal ki list: staging key, 2015 ka data sample, PR reviewer, script ka maalik, client data ki privacy."
+ },
+ "94": {
+  "eli5": "Doosre ka code padhna ek shehar ka naksha dekhne jaisa hai: pehle badi sadkein (entry point), phir galiyan.",
+  "deep": "Entry point (__main__, CLI, route) se shuru, imports se samjho ki kisse baat karta hai (DB, API, files), phir ek function ko chhote sample par chalao. git log -p filename batata hai kyun badla gaya. Naam samajh na aaye to wahin print ya breakpoint lagao, andaza mat lagao.",
+  "job": "Purani script ko pehle 2015 ke ek chhote sample par chalao aur har pade ka output dekho: uske baad padhna aasaan hota hai."
+ },
+ "95": {
+  "eli5": "Bug dhoondhna jaanch-padtaal hai: pehle dekho kya hua, phir ek chhote hisse mein bug ko ghera lo.",
+  "deep": "Traceback neeche se upar padho: aakhri line exception, uske upar wo line jahan hua. Bug ko sabse chhote input se dohrao (reproduce): agar dohra nahi sakte to theek nahi kar sakte. breakpoint() wahin rokta hai aur variables dekhne deta hai. Ek baar mein ek hi cheez badlo.",
+  "job": "Raat ki job fail hui: log se wo saal aur call dhoondho, usi ek saal ko local par chalao, aur wahin breakpoint lagao."
+ },
+ "96": {
+  "eli5": "Pehle naapo ki kahan dheema hai, phir sirf wahi hissa tez karo. Aksar poore data par loop ki jagah ek column ka hukm hi kaafi hai.",
+  "deep": "Python ka loop har item par overhead lagata hai; pandas aur numpy ke vectorised operations ek saath poore column par chalte hain. cProfile batata hai kaun sa function kitna time leta hai. Network ya disk ka intezaar aksar asli wajah hota hai, CPU nahi: tab parallel calls ya cache madad karte hain. Pehle sahi, phir tez.",
+  "job": "7 saal ke rows par loop ki jagah column ka hisaab: ghanton ka kaam seconds mein, aur dono tareeke ka natija milakar dekho."
+ },
+ "97": {
+  "eli5": "Cron ek alarm ghadi hai jo tumhari script ko tay waqt par chalati hai, tumhare bina.",
+  "deep": "crontab ki line: minute ghanta din mahina hafte-ka-din command. Cron ka environment chhota hota hai: full path do aur output ko file mein bhejo (>> log 2>&1). systemd timer mein Persistent=true se band server ke missed run restart par chal jaate hain. Do baar ek saath chalne se bachne ke liye lock (flock) rakho.",
+  "job": "Dell ya Lenovo server par raat 02:30 ki job: full path, log file, aur server restart ka dhyan."
+ },
+ "98": {
+  "eli5": "FastAPI Python ke functions ko web ke raaste (endpoint) bana deta hai: Express ke app.get jaisa. Aur data galat ho to khud 422 deta hai.",
+  "deep": "@app.get('/tasks') ek route hai; function ke parameters URL aur body se bharte hain. pydantic model body ko validate karta hai. /docs par khud ka test page milta hai. Demo ka data memory mein hota hai, restart par udta hai: asli app mein database lagao (sqlite ya PostgreSQL). Alag package: uv add fastapi uvicorn.",
+  "job": "'Aq tracker' jaisa chhota tool: tasks ka POST aur GET, 20 line mein, aur database baad mein."
+ },
+ "99": {
+  "eli5": "Interview ke sawaal wahi hain jo tumne lessons mein dekhe: list aur tuple, is aur ==, mutable default, generator, decorator.",
+  "deep": "Jawab ek line ke saath ek chhote example mein do. 'GIL kya hai' jaise sawaal par sahi bolo: CPython mein ek waqt par ek hi thread Python bytecode chalata hai, isliye CPU wale kaam ke liye processes, I/O ke liye threads ya asyncio. C# se tulna karna kamzori nahi, samajh dikhata hai.",
+  "job": "Joining se pehle in 6 sawaalon ko bina dekhe bolkar dekho: jo atka wahi lesson dobara."
+ },
+ "100": {
+  "eli5": "Naukri se pehle ke kaagaz: NDA padho, salary breakup likhit lo, BGV ke documents tayyar rakho. Ek galti yahan code ki galti se mehngi padti hai.",
+  "deep": "NDA mein dekho: IP assignment sirf kaam se jude kaam par ho, side project aur portfolio ki rukhsat ka raasta ho, bond ya training-cost ka clause na ho, confidentiality ki avadhi tarkik ho. Apni purani repos ki list (prior inventions) schedule mein likhwao. Ye aam jaankari hai, kanooni salah nahi: zaroorat ho to vakeel se poochho.",
+  "job": "18 Jan se pehle: NDA ki copy aur padhne ka waqt maango, salary breakup likhit lo, aur apni purani repos ki list tayyar rakho."
+ }
+}
