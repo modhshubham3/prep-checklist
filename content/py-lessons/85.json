@@ -5,7 +5,7 @@
  "minutes": 25,
  "why": "Tumhari job mein LLM transaction memos aur reports padhega, aur memo ka text bahar ke logon ne likha hota hai. Agar koi memo mein 'ignore rules' likh de to model galat answer de sakta hai. Plus account number aur PAN jaisa data LLM ko bhejna hi nahi chahiye.",
  "explain": [
-  "Prompt injection matlab: data ke andar chhupi instruction jo model ko bhatka de. JavaScript mein SQL injection jaisa socho: user input ko code samajh liya gaya. Yahan memo field 'data' hai, lekin LLM ko data aur instruction ka fark naturally nahi dikhta.",
+  "Prompt injection matlab: data ke andar chhupi instruction jo model ko bhatka de. C# mein SQL injection jaisa socho: user input ko code samajh liya gaya. Yahan memo field 'data' hai, lekin LLM ko data aur instruction ka fark naturally nahi dikhta.",
   "Koi ek trick pura fix nahi karti, isliye layers lagao. Layer 1: bhejne se pehle redact karo (PAN, account number mask). Layer 2: untrusted text ko tags ke andar rakho aur prompt mein bolo ki ye sirf data hai. Layer 3: output ko validate karo, yaani allow-list se match karo.",
   "Sabse mazboot layer teesri hai, kyunki wo model pe depend nahi karti. Upar ke code mein fake_llm jaanbujhkar bewakoof hai aur injection maan leta hai, phir bhi classify() 'APPROVED' ko allow-list se bahar dekh ke 'needs_review' bana deta hai. Real model zyada samajhdar hoga, par guarantee phir bhi nahi hai, isliye output check zaroori hai.",
   "Redaction ka rule: jo data model ko chahiye hi nahi, wo bhejo mat. Classification ke liye PAN ya poora account number nahi chahiye, last 4 digits kaafi hain. Real company data ko kisi external API pe bhejne se pehle apni company ki policy check karo, ye lesson legal advice nahi hai.",
@@ -54,5 +54,6 @@
    "why": "'approved' allow-list mein nahi tha, to classify() ne needs_review return kiya."
   }
  ],
- "takeaway": "Untrusted text ko data maano, sensitive cheezein redact karke bhejo, aur LLM ka output hamesha allow-list se validate karo."
+ "takeaway": "Untrusted text ko data maano, sensitive cheezein redact karke bhejo, aur LLM ka output hamesha allow-list se validate karo.",
+ "browser": true
 }

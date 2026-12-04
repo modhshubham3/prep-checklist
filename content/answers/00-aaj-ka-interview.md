@@ -6,15 +6,15 @@
 
 | Hissa | Kya bolna |
 | --- | --- |
-| Kaun | Full-stack .NET developer, Amnex, **2.7 saal** (har jagah yahi number) |
+| Kaun | Full-stack .NET developer, Amnex, **2.2 saal** (Sep 2024 se official joining; Feb–Aug 2024 internship alag bolo — har jagah yahi number) |
 | Kya banaya | AVLS — real-time bus tracking, Navi Mumbai + Assam + Odisha |
 | Scale | ~700 buses, har **10 second** packet, ~6 million/din |
 | Stack | TCP device parsing, Kafka, PostgreSQL, ASP.NET Core API, Angular |
 | Ek jeet | Production query 2.7s se 0.28s |
 
-> "I'm a full-stack .NET developer at Amnex, about 2.7 years. I'm the primary developer on AVLS — real-time bus tracking for Navi Mumbai, Assam and Odisha. About 700 buses send a GPS packet every 10 seconds, around 6 million a day. I work on the TCP service that parses device protocols, the Kafka pipeline, PostgreSQL, the APIs and the Angular console. Recently I brought a production query from 2.7 seconds to under 300 milliseconds."
+> "I'm a full-stack .NET developer at Amnex, about 2.2 years. I'm the primary developer on AVLS — real-time bus tracking for Navi Mumbai, Assam and Odisha. About 700 buses send a GPS packet every 10 seconds, around 6 million a day. I work on the TCP service that parses device protocols, the Kafka pipeline, PostgreSQL, the APIs and the Angular console. Recently I brought a production query from 2.7 seconds to under 300 milliseconds."
 
-! Interview mein "2.9 years" aur "har 5 second" bola — resume par 2.5+ aur ~10 second hai. Ek sach wala number, har jagah.
+! Interview mein "2.9 years" aur "har 5 second" bola — resume par ab 2.2+ (Sep 2024 se) aur ~10 second hai. Ek sach wala number, har jagah.
 
 ## virtual vs override vs new — kaunsa method chalega?
 ? Base class reference se call kiya to `override` aur `new` mein kya alag hoga?

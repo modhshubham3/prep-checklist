@@ -5,9 +5,9 @@
  "minutes": 25,
  "why": "Tumhare scripts API se 7 saal ka data khinchte hain. Tests mein real API ya real server call karna slow, risky aur unreliable hai. monkeypatch aur mock se tum fake API bana ke poora logic bina network ke test kar sakte ho, jisse 'script ek aadmi pe depend' wali problem kam hoti hai.",
  "explain": [
-  "Problem: daily_total() andar se fetch_sales() call karta hai, jo network jaata hai. Test mein hum real API nahi chahte. Solution: test ke dauran us function ko fake se badal do. JavaScript mein yeh jest.spyOn / jest.mock jaisa hai.",
+  "Problem: daily_total() andar se fetch_sales() call karta hai, jo network jaata hai. Test mein hum real API nahi chahte. Solution: test ke dauran us function ko fake se badal do. C# mein yeh Moq ke Setup / Verify jaisa hai.",
   "monkeypatch pytest ka fixture hai. monkeypatch.setattr(obj, 'name', fake) se attribute badalta hai, setenv se environment variable, setitem se dict. Test khatam hote hi sab apne aap purana ho jaata hai (undo). Code mein humne pytest.MonkeyPatch.context() use kiya taaki bina pytest test ke bhi chal sake.",
-  "unittest.mock (Python stdlib) mein Mock object hota hai jo yaad rakhta hai ki use kaise call kiya gaya. return_value se fixed jawab, side_effect se exception ya alag-alag jawab. assert_called_once_with(...) aur call_args_list se check karo ki sahi arguments se call hua. Yeh jest.fn() jaisa hai.",
+  "unittest.mock (Python stdlib) mein Mock object hota hai jo yaad rakhta hai ki use kaise call kiya gaya. return_value se fixed jawab, side_effect se exception ya alag-alag jawab. assert_called_once_with(...) aur call_args_list se check karo ki sahi arguments se call hua. Yeh Moq ke Mock<T> jaisa hai.",
   "patch ya patch.object ek context manager hai jo with block ke andar naam ko Mock se replace karta hai. Sabse badi galti: patch wahan karo jahan naam LOOKUP hota hai, jahan define hua wahan nahi. Agar module B ne 'from A import fetch' kiya, to B.fetch patch karo, A.fetch nahi.",
   "Paise ka dhyan: fake data mein amount string ('10.50') rakho aur Decimal se jodo, float nahi. Warning: zyada mocking se test sirf mock ko test karne lagta hai, asli behaviour nahi. Sirf boundary (network, time, env) ko fake karo, apna business logic nahi."
  ],
@@ -54,5 +54,6 @@
    "why": "Patch wahan karo jahan naam lookup hota hai, yaani B ke namespace mein."
   }
  ],
- "takeaway": "Network, time aur env ko fake karo (monkeypatch/Mock), apna business logic nahi; aur patch wahan karo jahan naam use hota hai."
+ "takeaway": "Network, time aur env ko fake karo (monkeypatch/Mock), apna business logic nahi; aur patch wahan karo jahan naam use hota hai.",
+ "browser": false
 }

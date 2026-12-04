@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Python Academy</title>
 <style>
-:root{--bg:#f6f7f9;--card:#fff;--text:#14171c;--muted:#5d6673;--line:#e1e5ea;--accent:#2f6df6;--ok:#1a9d5a;--bad:#d03b3b;--code:#0f1216;--codet:#e8ebf0}
-@media (prefers-color-scheme:dark){:root{--bg:#0f1216;--card:#181c22;--text:#e8ebf0;--muted:#98a2b0;--line:#2a3039;--accent:#6f9bff;--ok:#3fcf8e;--bad:#ff7070;--code:#0a0c0f}}
+:root{--bg:#f6f7f9;--card:#fff;--text:#14171c;--muted:#5d6673;--line:#e1e5ea;--accent:#2f6df6;--ok:#1a9d5a;--bad:#d03b3b;--warn:#c77a00;--code:#0f1216;--codet:#e8ebf0}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1216;--card:#181c22;--text:#e8ebf0;--muted:#98a2b0;--line:#2a3039;--accent:#6f9bff;--ok:#3fcf8e;--bad:#ff7070;--warn:#f0a63a;--code:#0a0c0f}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 header{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;gap:10px;align-items:center;z-index:5;flex-wrap:wrap}
@@ -49,16 +49,51 @@ textarea.n{width:100%;min-height:120px}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px;border-top:1px solid var(--line);text-align:left}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 .tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:10px;border:1px solid var(--line);color:var(--muted)}
+.br-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+@media(max-width:700px){.br-grid{grid-template-columns:1fr}}
+.po-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:8px}
+.po-grid img{width:100%;height:auto;border-radius:8px;border:1px solid var(--line);display:block}
+.br-note{font-size:13px;color:var(--muted);margin:6px 0 4px}
+@media(max-width:800px){body:not([data-view="lessons"]) aside{display:none}}
+.vf{margin:10px 0 0;padding:10px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.vf svg{display:block;width:100%;height:auto;max-width:100%}
+.vi{transition:transform .7s cubic-bezier(.4,.1,.2,1),opacity .5s ease,color .4s ease}
+.vi rect{fill:color-mix(in srgb,currentColor 14%,var(--card));stroke:currentColor;stroke-width:1.5;transition:fill .4s,stroke .4s}
+.vi text{fill:var(--text);font:13px system-ui,sans-serif}
+.vi .vs{fill:var(--muted);font-size:11px}
+.vi line{stroke:currentColor;stroke-width:2;transition:opacity .4s}
+.vtx text{fill:currentColor}
+.v-mute{color:var(--muted)}.v-a{color:var(--accent)}.v-b{color:var(--warn)}.v-c{color:var(--ok)}.v-bad{color:var(--bad)}.v-text{color:var(--text)}
+.vcap{min-height:3.4em;margin:8px 2px 6px;font-size:14px}
+.vctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.vctl .vn{margin-left:auto;font-size:12px;color:var(--muted)}
+.vdl{font-size:12px}
+@media(prefers-reduced-motion:reduce){.vi,.vi rect{transition:none!important}}
+.en-grid{display:grid;gap:10px;margin:14px 0}
+.en{border-left:4px solid var(--accent);background:var(--bg);padding:8px 12px;border-radius:0 10px 10px 0}
+.en b{display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.en.deep{border-left-color:var(--warn)}.en.job{border-left-color:var(--ok)}
+body[data-view="video"] .vctl{display:none}
+body[data-view="video"]{background:var(--card)}
+#vrec{max-width:760px;margin:0 auto;padding:18px}
+#vrec h1{font-size:27px;margin:0 0 10px}
+body[data-view="video"] .vcap{font-size:20px;min-height:3.2em;line-height:1.4}
+body[data-view="video"] .vf{padding:14px}
 </style>
 </head>
 <body>
 <header><b>Python Academy</b><nav id="nav"></nav><span style="flex:1"></span><span class="meta" id="top"></span></header>
 <div class="layout"><aside id="side"></aside><main id="main"></main></div>
 <script id="data" type="application/json">__DATA__</script>
+<script id="bridge" type="application/json">__BRIDGE__</script>
+<script id="visuals" type="application/json">__VISUALS__</script>
+<script id="enrich" type="application/json">__ENRICH__</script>
 <script>
 var L=JSON.parse(document.getElementById("data").textContent);
+var BR=JSON.parse(document.getElementById("bridge").textContent),BRROWS=[];
+var VZ=JSON.parse(document.getElementById("visuals").textContent),EN=JSON.parse(document.getElementById("enrich").textContent);
 var KEY="python-academy-v1";
-var DEF={done:{},quiz:{},code:{},log:[],notes:"",chk:{},jd:"2027-01-18"};
+var DEF={done:{},quiz:{},code:{},log:[],notes:"",chk:{},jd:"2027-01-18",place:{hist:[],gaps:[]}};
 var S=JSON.parse(JSON.stringify(DEF));
 try{var r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -89,7 +124,7 @@ function stats(){
   return {d:d,qc:qc,qt:qt,hrs:hrs,days:days};
 }
 function nav(){
-  var t=[["home","Home"],["lessons","Lessons"],["check","Checklist"],["notes","Notes"]];
+  var t=[["home","Home"],["bridge","C# se Python"],["lessons","Lessons"],["place","Level check"],["check","Checklist"],["notes","Notes"]];
   $("nav").innerHTML=t.map(function(x){return '<button class="'+(view===x[0]?"on":"")+'" data-v="'+x[0]+'">'+x[1]+'</button>'}).join("");
   var s=stats();$("top").textContent=s.days+" din bache | "+s.d+"/"+L.length+" lessons";
 }
@@ -97,7 +132,7 @@ function side(){
   var h="",wk=0;
   L.forEach(function(l){
     if(l.week!==wk){wk=l.week;h+="<h3>"+esc(WEEKS[wk]||("Week "+wk))+"</h3>"}
-    h+='<a data-n="'+l.n+'" class="'+(cur===l.n&&view==="lessons"?"cur":"")+'"><span class="n">'+(S.done[l.n]?"✓":l.n)+'</span><span>'+esc(l.title)+'</span></a>';
+    h+='<a data-n="'+l.n+'" class="'+(cur===l.n&&view==="lessons"?"cur":"")+'"><span class="n">'+(S.done[l.n]?"✓":(inGap(l.n)?"!":l.n))+'</span><span>'+esc(l.title)+'</span></a>';
   });
   $("side").innerHTML=h;
 }
@@ -108,8 +143,14 @@ function home(){
   '<div class="card stat"><b>'+s.d+'/'+L.length+'</b><span>lessons complete</span><div class="bar"><i style="width:'+pct+'%"></i></div></div>'+
   '<div class="card stat"><b>'+s.qc+'/'+s.qt+'</b><span>quiz sahi</span></div>'+
   '<div class="card stat"><b>'+(Math.round(s.hrs*10)/10)+'</b><span>ghante logged</span></div></div>';
+    h+='<div class="card"><h1>Tumhare liye order</h1><div class="meta">.NET + Angular se aa rahe ho, Python zero: programming tumhe aati hai, bas Python ka tareeka seekhna hai.</div><ol><li><b>C# se Python</b> (30 min): C#/LINQ/xUnit/NuGet ke saamne Python, side by side.</li><li><b>Week 1 tez</b>: sirf code chalao aur exercise karo, explain skim karo.</li><li><b>Week 2 se 7</b> normal: APIs, pandas, pytest, Docker, LLM.</li><li><b>Level check</b> tab, jab Week 1-2 ho jaaye (abhi nahi).</li></ol><button class="b" data-v="bridge">C# se Python kholo</button></div>';
+  h+='<div class="card"><h1>Project walkthrough (asli run)</h1><div class="meta">7 saal ki grocery pipeline: code aur terminal output, jo is repo ke py/project/ se asli chalaya gaya. ~80 second.</div><video controls preload="none" playsinline poster="posters/pipeline.png" style="width:100%;border-radius:8px;margin-top:8px"><source src="videos/walkthrough.mp4" type="video/mp4"></video><div class="meta" style="margin-top:8px"><a href="walkthrough.html" target="_blank">Interactive version kholo (Pause, Aage, Peeche)</a> &middot; code: py/project/</div></div>';
+  h+='<div class="card"><h1>Posters</h1><div class="meta">Dekho, save karo ya share karo (tap karke bada).</div><div class="po-grid"><a href="posters/csharp-to-python.png" target="_blank"><img src="posters/csharp-to-python.png" alt="C# se Python ek page mein" loading="lazy"></a><a href="posters/roadmap.png" target="_blank"><img src="posters/roadmap.png" alt="7 hafte ka roadmap" loading="lazy"></a><a href="posters/pipeline.png" target="_blank"><img src="posters/pipeline.png" alt="Grocery pipeline ka naksha" loading="lazy"></a></div></div>';
   if(next)h+='<div class="card"><h1>Agla lesson</h1><div>'+next.n+'. '+esc(next.title)+' <span class="tag">'+next.minutes+' min</span></div><button class="b" data-open="'+next.n+'">Shuru karo</button></div>';
   else h+='<div class="card"><h1>Saare lessons complete.</h1></div>';
+  var gp=S.place.gaps.filter(function(n){return !S.done[n]});
+  if(gp.length)h+='<div class="card"><h1>Tumhare gaps</h1><div>Level check ke hisaab se '+gp.length+' lessons kamzor hain (sidebar mein <b>!</b>).</div><button class="b" data-open="'+gp[0]+'">Agla gap: lesson '+gp[0]+'</button> <button class="b g" data-v="place">Level check</button></div>';
+  else if(!S.place.hist.length)h+='<div class="card"><h1>Level check</h1><div>Pata nahi kahan gap hai? 35 sawaal ka test, ~15 min.</div><button class="b" data-v="place">Test shuru karo</button></div>';
   h+='<div class="card"><h2 style="margin-top:0">Aaj ke ghante log karo</h2><div class="row"><input type="date" id="ld" value="'+today()+'"><input type="number" id="lh" step="0.25" min="0" placeholder="ghante"><input type="text" id="ln" placeholder="kya kiya" style="flex:1;min-width:140px"><button class="b" id="ladd">Add</button></div><table>'+
   S.log.slice().sort(function(a,b){return a.d<b.d?1:-1}).slice(0,15).map(function(l){return '<tr><td>'+esc(l.d)+'</td><td>'+esc(l.h)+'</td><td>'+esc(l.n)+'</td><td><button class="b g" data-del="'+l.id+'">x</button></td></tr>'}).join("")+'</table></div>';
   h+='<div class="card"><div class="row"><label>Joining date <input type="date" id="jd" value="'+S.jd+'"></label><button class="b g" id="exp">Export backup</button><button class="b g" id="imp">Import backup</button><button class="b g" id="rst">Reset</button><input type="file" id="file" accept=".json" hidden></div><div class="meta">Data sirf is browser mein save hota hai. Browser data clear karne se pehle Export backup karo.</div></div>';
@@ -119,13 +160,14 @@ function lesson(n){
   var l=L.filter(function(x){return x.n===n})[0];
   if(!l){$("main").innerHTML='<div class="card">Ye lesson abhi bana nahi hai.</div>';return}
   var q=S.quiz[n]||{};
-  var h='<div class="card"><h1>'+l.n+'. '+esc(l.title)+'</h1><div class="meta">'+esc(WEEKS[l.week]||"")+' | '+l.minutes+' min '+(l.runnable?'<span class="tag">code chala sakte ho</span>':'<span class="tag">sirf padho (yahan chalega nahi)</span>')+'</div>';
+  var h='<div class="card"><h1>'+l.n+'. '+esc(l.title)+'</h1><div class="meta">'+esc(WEEKS[l.week]||"")+' | '+l.minutes+' min '+(l.runnable&&l.browser!==false?'<span class="tag">code browser mein chala sakte ho</span>':l.runnable?'<span class="tag">apne computer par chalao (asli output niche)</span>':'<span class="tag">sirf padho (yahan chalega nahi)</span>')+'</div>';
   h+='<div class="tk" style="margin-top:0"><b>Kyun zaroori:</b> '+esc(l.why)+'</div>';
   h+='<h2>Samjho</h2>'+l.explain.map(function(p){return '<p>'+esc(p)+'</p>'}).join("");
+  h+=viz(n)+enrich(n);
   h+='<h2>Code</h2><textarea class="code" id="c1" spellcheck="false"></textarea>';
-  if(l.runnable)h+='<button class="b" data-run="c1" data-out="o1">Run</button>';
+  if(l.runnable&&l.browser!==false)h+='<button class="b" data-run="c1" data-out="o1">Run</button>';
   h+='<button class="b g" data-reset="c1">Original code</button>';
-  h+='<div class="lbl">'+(l.runnable?'Expected output:':'Output:')+'</div><pre class="out" id="o1">'+esc(l.runnable?l.output:"(ye code real-world snippet hai, yahan chalega nahi)")+'</pre>';
+  h+='<div class="lbl">'+(l.runnable?'Expected output (asli run se):':'Output:')+'</div><pre class="out" id="o1">'+esc(l.runnable?l.output:"(ye code real-world snippet hai, yahan chalega nahi)")+'</pre>';
   h+='<h2>Exercise</h2><p>'+esc(l.exercise.task)+'</p><details><summary>Hint</summary><p>'+esc(l.exercise.hint)+'</p></details>';
   h+='<textarea class="code" id="c2" spellcheck="false" placeholder="# apna code yahan likho"></textarea><button class="b" data-run="c2" data-out="o2">Run</button><pre class="out" id="o2"></pre>';
   h+='<details><summary>Solution dekho (pehle khud try karo)</summary><pre class="out">'+esc(l.exercise.solution)+'</pre></details>';
@@ -146,6 +188,7 @@ function lesson(n){
   h+='</div>';
   $("main").innerHTML=h;
   $("c1").value=S.code[n+"a"]!=null?S.code[n+"a"]:l.code;
+  mountVisuals();
   $("c2").value=S.code[n+"b"]!=null?S.code[n+"b"]:"";
   $("c1").oninput=function(){S.code[n+"a"]=this.value;save()};
   $("c2").oninput=function(){S.code[n+"b"]=this.value;save()};
@@ -161,8 +204,8 @@ function notes(){
   $("nt").value=S.notes||"";$("nt").oninput=function(){S.notes=this.value;save()};
 }
 function show(){
-  nav();side();
-  if(view==="home")home();else if(view==="lessons"){if(cur==null&&L.length)cur=L[0].n;lesson(cur)}else if(view==="check")check();else notes();
+  nav();side();document.body.dataset.view=view;
+  if(view==="home")home();else if(view==="lessons"){if(cur==null&&L.length)cur=L[0].n;lesson(cur)}else if(view==="bridge")bridge();else if(view==="place")place();else if(view==="check")check();else notes();
 }
 var pyP=null;
 function getPy(){
@@ -184,6 +227,12 @@ function runPy(code,out){
 document.addEventListener("click",function(e){
   var t=e.target,g=function(a){return t.getAttribute&&t.getAttribute(a)};
   if(g("data-v")){view=g("data-v");show();return}
+  if(g("data-brun")!=null){var bi=+g("data-brun");runPy(BRROWS[bi].py,document.getElementById("bo"+bi));return}
+  if(g("data-pstart")){placeStart(g("data-pstart"),+g("data-w")||0);return}
+  if(g("data-pans")!=null){placeAnswer(+g("data-pans"));return}
+  if(g("data-pquit")){P_ST=null;show();return}
+  if(g("data-pshow")){P_VIEW=S.place.hist[S.place.hist.length-1];show();return}
+  if(g("data-pmark")){placeMark();return}
   var a=t.closest&&t.closest("aside a[data-n]");
   if(a){view="lessons";cur=+a.getAttribute("data-n");show();window.scrollTo(0,0);return}
   if(g("data-open")){view="lessons";cur=+g("data-open");show();window.scrollTo(0,0);return}
@@ -203,7 +252,98 @@ document.addEventListener("change",function(e){
   if(t.getAttribute&&t.getAttribute("data-c")!=null){var i=t.getAttribute("data-c");if(t.checked)S.chk[i]=1;else delete S.chk[i];save();return}
   if(t.id==="file"){var f=t.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{S=Object.assign(JSON.parse(JSON.stringify(DEF)),JSON.parse(r.result));save();show()}catch(x){alert("File sahi nahi hai")}};r.readAsText(f)}
 });
-show();
+/* ---- Level check: finds the gaps. Quick = 5 questions from every week (35); Deep = one question from every lesson of a
+   weak week. No feedback until the end; "Pata nahi" counts as wrong. Uses the lessons' own quiz questions. ---- */
+var P_ST=null,P_VIEW=null;
+function inGap(n){return S.place.gaps.indexOf(n)>-1}
+function lessonOf(n){return L.filter(function(x){return x.n===n})[0]}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function pickQuick(){var out=[];for(var w=1;w<=7;w++)shuffle(L.filter(function(l){return l.week===w})).slice(0,5).forEach(function(l){out.push({n:l.n,qi:Math.floor(Math.random()*3)})});return out}
+function pickDeep(w){var h=S.place.hist,seen={};if(h.length)h[h.length-1].asked.forEach(function(k){seen[k]=1});
+  return L.filter(function(l){return l.week===w}).map(function(l){var qs=[0,1,2].filter(function(q){return !seen[l.n+":"+q]});if(!qs.length)qs=[0,1,2];return {n:l.n,qi:qs[Math.floor(Math.random()*qs.length)]}})}
+function placeStart(kind,w){var items=kind==="deep"?pickDeep(w):pickQuick();
+  if(!items.length){alert("Is week ke lessons nahi mile");return}
+  items.forEach(function(it){it.perm=shuffle([0,1,2,3])});P_ST={kind:kind,week:w,items:items,i:0,ans:[]};P_VIEW=null;show();window.scrollTo(0,0)}
+function placeAnswer(pick){P_ST.ans.push(pick);P_ST.i++;if(P_ST.i>=P_ST.items.length)placeFinish();else show()}
+function placeFinish(){var st=P_ST,ok=0,wrong=[],right=[],by={},asked=[];
+  st.items.forEach(function(it,i){var l=lessonOf(it.n),q=l.quiz[it.qi],good=st.ans[i]===q.answer,b=by[l.week]=by[l.week]||[0,0];
+    asked.push(it.n+":"+it.qi);b[1]++;if(good){ok++;b[0]++;right.push(it.n)}else wrong.push(it.n)});
+  var e={d:today(),kind:st.kind,week:st.week,total:st.items.length,ok:ok,by:by,wrong:wrong,right:right,asked:asked};
+  S.place.hist.push(e);S.place.hist=S.place.hist.slice(-10);
+  var g=S.place.gaps.filter(function(n){return right.indexOf(n)<0});wrong.forEach(function(n){if(g.indexOf(n)<0)g.push(n)});S.place.gaps=g.sort(function(a,b){return a-b});
+  save();P_ST=null;P_VIEW=e;show();window.scrollTo(0,0)}
+function placeMark(){var e=P_VIEW;if(!e||!confirm(e.right.length+" lessons (jin ka sawaal sahi tha) complete mark kar dun?"))return;
+  e.right.forEach(function(n){S.done[n]=1});save();show()}
+function placeQ(){var st=P_ST,it=st.items[st.i],l=lessonOf(it.n),q=l.quiz[it.qi];
+  var h='<div class="card"><div class="meta">Sawaal '+(st.i+1)+' / '+st.items.length+' · '+esc(WEEKS[l.week]||"")+(st.kind==="deep"?' · deep check':'')+'</div><div class="bar"><i style="width:'+Math.round(st.i*100/st.items.length)+'%"></i></div><h2>'+esc(q.q)+'</h2>';
+  it.perm.forEach(function(o){h+='<button class="opt" data-pans="'+o+'">'+esc(q.options[o])+'</button>'});
+  h+='<button class="opt" data-pans="-1">Pata nahi</button><button class="b g" data-pquit="1">Test chhodo</button></div>';return h}
+function placeResult(e){var tot=Math.round(e.ok*100/e.total),h='<div class="card"><h1>Result: '+e.ok+' / '+e.total+' ('+tot+'%)</h1><div class="meta">'+esc(e.d)+' · '+(e.kind==="deep"?'deep check: '+esc(WEEKS[e.week]||""):'quick check')+'</div>';
+  Object.keys(e.by).sort().forEach(function(w){var b=e.by[w],p=Math.round(b[0]*100/b[1]),adv=p>=80?"Aata hai: skip karo, bas neeche ke gap padho":p>=50?"Kamzor lessons padho (sidebar mein !)":"Ye week pura karo";
+    h+='<h2>'+esc(WEEKS[w]||("Week "+w))+' <span class="tag">'+b[0]+'/'+b[1]+'</span></h2><div class="bar"><i style="width:'+p+'%"></i></div><div class="meta">'+adv+'</div>';
+    if(p<100)h+='<button class="b g" data-pstart="deep" data-w="'+w+'">Is week ka deep check</button>'});
+  h+='</div>';
+  if(e.wrong.length){h+='<div class="card"><h2 style="margin-top:0">Gap wale lessons ('+e.wrong.length+')</h2>';
+    e.wrong.forEach(function(n){var l=lessonOf(n);h+='<div class="row"><button class="b g" data-open="'+n+'">'+n+'. '+esc(l.title)+'</button></div>'});h+='</div>'}
+  if(e.right.length)h+='<div class="card"><div>'+e.right.length+' lessons ke sawaal sahi the.</div><button class="b g" data-pmark="1">Inhe complete mark karo</button></div>';
+  h+='<div class="card"><button class="b" data-pstart="quick">Quick check dobara</button></div>';return h}
+function place(){var h;
+  if(P_ST)h=placeQ();else if(P_VIEW)h=placeResult(P_VIEW);
+  else{var last=S.place.hist[S.place.hist.length-1];
+    h='<div class="card"><h1>Level check</h1><p class="meta"><b>Python bilkul nahi aata?</b> Abhi ye test mat do: pehle "C# se Python" aur Week 1. Ye test baad mein gap dikhane ke liye hai, shuru mein sab gap aayenge.</p><p>Ye test 100 lessons ke sawaalon se tumhare gap nikaalta hai. Quick check: 35 sawaal (har week ke 5), ~15 minute. Beech mein jawab nahi dikhega. Google mat karo, aur jo nahi pata uske liye <b>Pata nahi</b> dabao: guess se result bigadta hai.</p><button class="b" data-pstart="quick">Quick check shuru karo</button>'+(last?' <button class="b g" data-pshow="1">Pichhla result dekho</button>':'')+'</div>'}
+  $("main").innerHTML=h}
+/* ---- "C# se Python": side-by-side reference from content/py-bridge.json (C# / TypeScript snippets are text only; Python snippets
+   marked run were executed when the file was written, and the Run button runs them again in the browser) ---- */
+function bridgeList(q){q=(q||"").toLowerCase().trim();BRROWS=[];var h="",shown=0;
+  BR.forEach(function(sec){var rows=sec.rows.filter(function(r){return !q||(sec.title+" "+r.cs+" "+r.py+" "+r.note).toLowerCase().indexOf(q)>-1});
+    if(!rows.length)return;
+    h+='<div class="card"><h2 style="margin-top:0">'+esc(sec.title)+'</h2>'+(sec.intro?'<div class="meta">'+esc(sec.intro)+'</div>':'');
+    rows.forEach(function(r){var i=BRROWS.length;BRROWS.push(r);shown++;
+      h+='<div class="br-grid"><div><div class="lbl">C# / TypeScript</div><pre class="out">'+esc(r.cs)+'</pre></div><div><div class="lbl">Python</div><pre class="out">'+esc(r.py)+'</pre>'+
+        (r.run?'<button class="b g" data-brun="'+i+'">Run</button><pre class="out" id="bo'+i+'">'+esc(r.out)+'</pre>':'')+'</div></div><div class="br-note">'+esc(r.note)+'</div>'});
+    h+='</div>'});
+  $("brl").innerHTML=h||'<div class="card">Kuch nahi mila.</div>';return shown}
+function bridge(){$("main").innerHTML='<div class="card"><h1>C# se Python</h1><div class="meta">Tumhare .NET aur Angular ke tareeke ke saamne Python. Search karo (jaise LINQ, async, xUnit). C# snippets compile nahi kiye gaye, bas jaankari ke liye hain; Python snippets chalaye gaye hain.</div><input type="text" id="bq" placeholder="Search: linq, async, nuget, pytest..." style="width:100%;margin-top:8px"></div><div id="brl"></div>';
+  bridgeList("");$("bq").oninput=function(){bridgeList(this.value)}}
+/* ---- animated explainers: data-driven SVG player (content/py-visuals.json). Items: box / text / arrow; each step sets a few
+   properties (x, y, c = colour class, op = opacity, label, sub, ...) and the CSS transitions animate the change. ---- */
+var VUID=0;
+function svgEl(tag,attrs){var e=document.createElementNS("http://www.w3.org/2000/svg",tag);for(var k in attrs)e.setAttribute(k,attrs[k]);return e}
+function setLines(t,s,x,y){t.textContent="";t.setAttribute("y",y);String(s==null?"":s).split("\n").forEach(function(p,i){var ts=svgEl("tspan",{x:x,dy:i?14:0});ts.textContent=p;t.appendChild(ts)})}
+function mountVisual(host,V){
+  host.innerHTML='<figure class="vf"><svg role="img" aria-label="'+esc(V.title)+'" viewBox="0 0 '+V.w+' '+V.h+'"></svg><figcaption class="vcap" aria-live="polite"></figcaption><div class="vctl"><button class="b g" data-vc="prev">Peeche</button><button class="b" data-vc="play">Chalao</button><button class="b g" data-vc="next">Aage</button><button class="b g" data-vc="rst">Shuru se</button><span class="vn"></span>'+(V.video?'<a class="vdl" href="'+esc(V.video)+'" download>Video download</a>':'')+'</div></figure>';
+  var svg=host.querySelector("svg"),cap=host.querySelector(".vcap"),vn=host.querySelector(".vn"),playBtn=host.querySelector('[data-vc="play"]'),els={},st={},cur=0,timer=null,last=V.steps.length-1;
+  V.items.forEach(function(it){var g=svgEl("g",{});els[it.id]=g;
+    if(it.t==="box"){g._r=svgEl("rect",{rx:8,ry:8});g._l=svgEl("text",{"text-anchor":"middle"});g._s=svgEl("text",{"text-anchor":"middle","class":"vs"});g.append(g._r,g._l,g._s)}
+    else if(it.t==="text"){g._l=svgEl("text",{x:0,y:0});g.append(g._l)}
+    else{g._ln=svgEl("line",{"stroke-linecap":"round"});g._hd=svgEl("polygon",{fill:"currentColor"});g._l=svgEl("text",{"text-anchor":"middle","class":"vs"});g.append(g._ln,g._hd,g._l)}
+    svg.appendChild(g)});
+  function paint(it){var s=st[it.id],g=els[it.id];g.setAttribute("class","vi"+(it.t==="text"?" vtx":"")+" v-"+s.c);g.style.opacity=s.op;
+    if(it.t==="box"){g.style.transform="translate("+s.x+"px,"+s.y+"px)";g._r.setAttribute("width",s.w);g._r.setAttribute("height",s.h);
+      var n=String(s.label||"").split("\n").length,y0=(s.h-(14*n+(s.sub?14:0)))/2+11;
+      g._l.setAttribute("x",s.w/2);setLines(g._l,s.label,s.w/2,y0);g._s.setAttribute("x",s.w/2);g._s.setAttribute("y",y0+14*(n-1)+14);g._s.textContent=s.sub||""}
+    else if(it.t==="text"){g.style.transform="translate("+s.x+"px,"+s.y+"px)";g._l.setAttribute("text-anchor",s.anchor);g._l.style.fontSize=s.size+"px";g._l.textContent=s.label}
+    else{var dx=s.x2-s.x1,dy=s.y2-s.y1,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,bx=s.x2-ux*9,by=s.y2-uy*9;
+      g._ln.setAttribute("x1",s.x1);g._ln.setAttribute("y1",s.y1);g._ln.setAttribute("x2",bx);g._ln.setAttribute("y2",by);
+      g._hd.setAttribute("points",s.x2+","+s.y2+" "+(bx-uy*4.5)+","+(by+ux*4.5)+" "+(bx+uy*4.5)+","+(by-ux*4.5));
+      g._l.setAttribute("x",(s.x1+s.x2)/2+(s.lx||0));g._l.setAttribute("y",(s.y1+s.y2)/2-7+(s.ly||0));g._l.textContent=s.label||""}}
+  function show(k){V.items.forEach(function(it){st[it.id]=Object.assign({},it)});
+    for(var i=0;i<=k;i++){var set=V.steps[i].set||{};for(var id in set)Object.assign(st[id],set[id])}
+    V.items.forEach(paint);cap.textContent=V.steps[k].cap;vn.textContent=(k+1)+" / "+V.steps.length;cur=k}
+  function stop(){if(timer){clearInterval(timer);timer=null}playBtn.textContent=cur>=last?"Dobara chalao":"Chalao"}
+  function play(){if(timer){stop();return}if(cur>=last)show(0);playBtn.textContent="Roko";
+    timer=setInterval(function(){if(!host.isConnected||cur>=last){stop();return}show(cur+1);if(cur>=last)stop()},V.ms||2600)}
+  host.querySelector('[data-vc="prev"]').onclick=function(){stop();show(Math.max(0,cur-1))};
+  host.querySelector('[data-vc="next"]').onclick=function(){stop();show(Math.min(last,cur+1))};
+  host.querySelector('[data-vc="rst"]').onclick=function(){stop();show(0)};
+  playBtn.onclick=play;show(0);host._play=play}
+function viz(n){var h="";VZ.forEach(function(v){if(v.lesson===n)h+='<h2>Dekho: '+esc(v.title)+'</h2><div class="vz" data-v="'+v.id+'"></div>'});return h}
+function enrich(n){var e=EN[n];if(!e)return"";return '<div class="en-grid"><div class="en"><b>Aasaan bhasha mein</b>'+esc(e.eli5)+'</div><div class="en deep"><b>Andar kya hota hai</b>'+esc(e.deep)+'</div><div class="en job"><b>Tumhare job mein</b>'+esc(e.job)+'</div></div>'}
+function mountVisuals(){document.querySelectorAll(".vz[data-v]").forEach(function(h){var v=VZ.filter(function(x){return x.id===h.getAttribute("data-v")})[0];if(v)mountVisual(h,v)})}
+/* #v=<id>: the explainer alone, autoplaying (used by tools/record-py-videos.js to make the mp4 files) */
+var vm=/^#v=([a-z0-9]+)$/.exec(location.hash),VV=vm&&VZ.filter(function(v){return v.id===vm[1]})[0];
+if(VV){document.body.dataset.view="video";document.body.innerHTML='<div id="vrec"><h1>'+esc(VV.title)+'</h1><div id="vhost"></div></div>';var vh=document.getElementById("vhost");mountVisual(vh,Object.assign({},VV,{video:null}));setTimeout(function(){vh._play()},800)}
+else show();
 </script>
 </body>
 </html>

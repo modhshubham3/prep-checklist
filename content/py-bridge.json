@@ -1,0 +1,377 @@
+[
+ {
+  "title": "Basics: types aur syntax",
+  "intro": "Python mein braces aur semicolon nahi hote. Block indentation (4 spaces) se bante hain.",
+  "rows": [
+   {
+    "cs": "var count = 5;\nstring name = \"Asha\";",
+    "py": "count = 5\nname = \"Asha\"\nprint(count, name)",
+    "note": "Type likhna zaroori nahi, type value ke saath chalta hai. Hint likhna ho to `count: int = 5` (TypeScript jaisa)",
+    "run": true,
+    "out": "5 Asha"
+   },
+   {
+    "cs": "if (user == null) { ... }",
+    "py": "user = None\nif user is None:\n    print(\"koi user nahi\")",
+    "note": "null ki jagah None. None ke liye `is None` likhte hain, `==` nahi.",
+    "run": true,
+    "out": "koi user nahi"
+   },
+   {
+    "cs": "var msg = $\"Hi {name}, you are {age}\";",
+    "py": "name, age = \"Asha\", 30\nmsg = f\"Hi {name}, you are {age}\"\nprint(msg)",
+    "note": "$\"...\" ki jagah f\"...\".",
+    "run": true,
+    "out": "Hi Asha, you are 30"
+   },
+   {
+    "cs": "var label = age >= 18 ? \"adult\" : \"minor\";\nif (a && !b || c) { }",
+    "py": "age = 20\nlabel = \"adult\" if age >= 18 else \"minor\"\nprint(label, True and not False or False)",
+    "note": "?: ki jagah `a if cond else b`. && || ! ki jagah and, or, not.",
+    "run": true,
+    "out": "adult True"
+   },
+   {
+    "cs": "int x = 7 / 2;      // 3\ndouble y = 7 / 2.0; // 3.5",
+    "py": "print(7 // 2, 7 / 2)",
+    "note": "Python mein `/` hamesha float deta hai. Integer division ke liye `//`. Python ke int ki koi limit nahi.",
+    "run": true,
+    "out": "3 3.5"
+   },
+   {
+    "cs": "decimal price = 10.5m;\nprice * 3",
+    "py": "from decimal import Decimal\nprice = Decimal(\"10.5\")\nprint(price * 3)\nprint(0.1 + 0.2)",
+    "note": "Paise ke liye C# ke decimal jaisa `Decimal` use karo, float nahi (0.1 + 0.2 ka jawab 0.3 nahi aata). Decimal ko hamesha string se banao.",
+    "run": true,
+    "out": "31.5\n0.30000000000000004"
+   },
+   {
+    "cs": "Console.WriteLine(x);\nvar args = Environment.GetCommandLineArgs();",
+    "py": "import sys\nprint(\"hello\")\nprint(len(sys.argv) >= 1)",
+    "note": "WriteLine ki jagah print. Command-line args `sys.argv` mein.",
+    "run": true,
+    "out": "hello\nTrue"
+   }
+  ]
+ },
+ {
+  "title": "Collections",
+  "intro": "List, Dictionary aur HashSet ke seedhe jodi hain, bas syntax chhota hai.",
+  "rows": [
+   {
+    "cs": "var nums = new List<int> { 1, 2, 3 };\nnums.Add(4);\nvar n = nums.Count;",
+    "py": "nums = [1, 2, 3]\nnums.append(4)\nprint(len(nums), nums[-1], nums[1:3])",
+    "note": "List<T> = list. `.Count` ki jagah `len()`. Negative index (-1 = aakhri) aur slicing `[1:3]` bhi hoti hai.",
+    "run": true,
+    "out": "4 4 [2, 3]"
+   },
+   {
+    "cs": "var d = new Dictionary<string,int> { [\"a\"] = 1 };\nif (d.TryGetValue(\"b\", out var v)) { }\nd[\"zzz\"]; // KeyNotFoundException",
+    "py": "d = {\"a\": 1}\nprint(d.get(\"b\", 0))\ntry:\n    d[\"zzz\"]\nexcept KeyError:\n    print(\"KeyError\")",
+    "note": "TryGetValue ki jagah `.get(key, default)`. Missing key par `d[key]` KeyError deta hai (KeyNotFoundException jaisa).",
+    "run": true,
+    "out": "0\nKeyError"
+   },
+   {
+    "cs": "foreach (var kv in d) { Console.WriteLine($\"{kv.Key}={kv.Value}\"); }",
+    "py": "d = {\"a\": 1, \"b\": 2}\nfor k, v in d.items():\n    print(k, v)",
+    "note": "`.items()` se key aur value dono.",
+    "run": true,
+    "out": "a 1\nb 2"
+   },
+   {
+    "cs": "var set = new HashSet<int> { 1, 2, 2 };\nvar t = (1, \"a\");\nvar (id, tag) = t;",
+    "py": "s = {1, 2, 2}\nt = (1, \"a\")\nid_, tag = t\nprint(s, id_, tag)",
+    "note": "HashSet = set. Tuple aur deconstruction (unpacking) bilkul C# jaisa.",
+    "run": true,
+    "out": "{1, 2} 1 a"
+   },
+   {
+    "cs": "for (int i = 0; i < n; i++) { }\nforeach (var x in xs) { }",
+    "py": "xs = [\"a\", \"b\"]\nfor i in range(3):\n    print(i)\nfor i, x in enumerate(xs):\n    print(i, x)",
+    "note": "C-style for loop nahi hota. `range(n)` aur `enumerate(xs)` (index + value) use hote hain.",
+    "run": true,
+    "out": "0\n1\n2\n0 a\n1 b"
+   },
+   {
+    "cs": "string.Join(\", \", xs);\ns.Split(',');",
+    "py": "xs = [\"a\", \"b\"]\nprint(\", \".join(xs))\nprint(\"a,b\".split(\",\"))",
+    "note": "Join string par chalta hai: `\", \".join(xs)`. Elements str hone chahiye.",
+    "run": true,
+    "out": "a, b\n['a', 'b']"
+   }
+  ]
+ },
+ {
+  "title": "LINQ se comprehensions",
+  "intro": "LINQ ka kaam Python mein list comprehension aur built-ins se hota hai. Bade data par pandas (neeche).",
+  "rows": [
+   {
+    "cs": "xs.Where(x => x > 1).Select(x => x * 2).ToList()",
+    "py": "xs = [1, 2, 3]\nprint([x * 2 for x in xs if x > 1])",
+    "note": "`[kya for x in xs if shart]` ek line mein Where + Select.",
+    "run": true,
+    "out": "[4, 6]"
+   },
+   {
+    "cs": "xs.Sum(); xs.Max(); xs.Any(x => x > 2); xs.All(x => x > 0);",
+    "py": "xs = [1, 2, 3]\nprint(sum(xs), max(xs), any(x > 2 for x in xs), all(x > 0 for x in xs))",
+    "note": "Sum, Max, Any, All built-in functions hain.",
+    "run": true,
+    "out": "6 3 True True"
+   },
+   {
+    "cs": "people.OrderBy(p => p.Age).ToList()",
+    "py": "people = [{\"n\": \"a\", \"age\": 30}, {\"n\": \"b\", \"age\": 20}]\nprint(sorted(people, key=lambda p: p[\"age\"]))",
+    "note": "OrderBy ki jagah `sorted(xs, key=lambda ...)`. Lambda: `x => x.Age` ki jagah `lambda x: x.age`.",
+    "run": true,
+    "out": "[{'n': 'b', 'age': 20}, {'n': 'a', 'age': 30}]"
+   },
+   {
+    "cs": "xs.FirstOrDefault(x => x > 5)",
+    "py": "xs = [1, 2, 3]\nprint(next((x for x in xs if x > 5), None))",
+    "note": "FirstOrDefault = `next(generator, None)`.",
+    "run": true,
+    "out": "None"
+   },
+   {
+    "cs": "rows.GroupBy(r => r.Store)\n    .Select(g => new { g.Key, Total = g.Sum(r => r.Revenue) })",
+    "py": "import pandas as pd\ndf = pd.DataFrame({\"store\": [\"A\", \"A\", \"B\"], \"revenue\": [10, 20, 5]})\nprint(df.groupby(\"store\")[\"revenue\"].sum())",
+    "note": "Bade data par GroupBy ka kaam pandas ka `groupby` karta hai. Tumhare grocery job ka sabse zaroori tool yahi hoga.",
+    "run": true,
+    "out": "store\nA    30\nB     5\nName: revenue, dtype: int64"
+   }
+  ]
+ },
+ {
+  "title": "Classes aur types",
+  "intro": "C# ka OOP Python mein bhi hai, bas kam rasm-o-riwaaj ke saath.",
+  "rows": [
+   {
+    "cs": "public class Person {\n  public string Name { get; set; }\n  public Person(string name) { Name = name; }\n}",
+    "py": "class Person:\n    def __init__(self, name):\n        self.name = name\n\np = Person(\"Asha\")\nprint(p.name)",
+    "note": "Constructor = `__init__`. `this` ki jagah `self` likhna padta hai (har method ke pehle argument mein). `new` nahi lagta.",
+    "run": true,
+    "out": "Asha"
+   },
+   {
+    "cs": "public record Person(string Name, int Age);",
+    "py": "from dataclasses import dataclass\n\n@dataclass\nclass Person:\n    name: str\n    age: int\n\nprint(Person(\"Asha\", 30))",
+    "note": "record ki jagah `@dataclass`. `__repr__` aur `==` apne aap mil jaate hain.",
+    "run": true,
+    "out": "Person(name='Asha', age=30)"
+   },
+   {
+    "cs": "public interface IRepo { Item Get(int id); }",
+    "py": "from typing import Protocol\n\nclass Repo(Protocol):\n    def get(self, id: int): ...\n\nprint(Repo.__name__)",
+    "note": "interface ki jagah `Protocol` (ya `abc.ABC`). Python mein duck typing hai: method ho to kaafi hai.",
+    "run": true,
+    "out": "Repo"
+   },
+   {
+    "cs": "int? n = null;\npublic string Describe() => ...;\nprivate string _x;",
+    "py": "def find(n: int | None = None) -> str:\n    return \"koi nahi\" if n is None else str(n)\n\nprint(find(), find(3))",
+    "note": "`int?` ki jagah `int | None`. Type hints sirf hint hain, Python unhe chalate waqt check nahi karta (pyright ya mypy alag chalte hain). `private` keyword nahi: `_naam` likhna ek rasm hai, rok nahi.",
+    "run": true,
+    "out": "koi nahi 3"
+   },
+   {
+    "cs": "override string ToString() => $\"{Name}\";\nstatic int Add(int a, int b) => a + b;",
+    "py": "class P:\n    def __init__(self, n): self.n = n\n    def __str__(self): return f\"P({self.n})\"\n    @staticmethod\n    def add(a, b): return a + b\n\nprint(P(\"x\"), P.add(1, 2))",
+    "note": "ToString = `__str__`. static = `@staticmethod`.",
+    "run": true,
+    "out": "P(x) 3"
+   },
+   {
+    "cs": "void F(int a, int b = 2) { }\nF(1, b: 3);",
+    "py": "def f(a, b=2):\n    return a + b\n\nprint(f(1), f(1, b=3))\n# overloads nahi hote: default arguments ya *args use karo",
+    "note": "Optional arguments aur named arguments waise hi chalte hain. Method overloading nahi hoti.",
+    "run": true,
+    "out": "3 4"
+   }
+  ]
+ },
+ {
+  "title": "Errors aur resources",
+  "intro": "",
+  "rows": [
+   {
+    "cs": "try { ... }\ncatch (KeyNotFoundException e) { ... }\nfinally { ... }\nthrow new ArgumentException(\"bad\");",
+    "py": "try:\n    raise ValueError(\"bad\")\nexcept ValueError as e:\n    print(\"pakda:\", e)\nfinally:\n    print(\"hamesha\")",
+    "note": "catch ki jagah except. `throw new` ki jagah `raise`. ArgumentException ke liye aam taur par ValueError.",
+    "run": true,
+    "out": "pakda: bad\nhamesha"
+   },
+   {
+    "cs": "using var r = new StreamReader(path);\nFile.ReadAllText(path);",
+    "py": "from pathlib import Path\nPath(\"/tmp/_bridge_demo.txt\").write_text(\"hi\")\nwith open(\"/tmp/_bridge_demo.txt\") as f:\n    print(f.read())\nprint(Path(\"/tmp/_bridge_demo.txt\").read_text())",
+    "note": "`using` ki jagah `with`. File ka chhota kaam `Path(...).read_text()`.",
+    "run": true,
+    "out": "hi\nhi"
+   },
+   {
+    "cs": "var sw = Stopwatch.StartNew();\n...\nsw.ElapsedMilliseconds",
+    "py": "import time\nt = time.perf_counter()\nsum(range(100000))\nprint(time.perf_counter() - t > 0)",
+    "note": "Stopwatch ki jagah `time.perf_counter()`.",
+    "run": true,
+    "out": "True"
+   }
+  ]
+ },
+ {
+  "title": "Async aur HTTP",
+  "intro": "Scripts ke liye zyada tar sync code kaafi hota hai. async tab jab kayi calls ek saath chalani ho.",
+  "rows": [
+   {
+    "cs": "var results = await Task.WhenAll(tasks);",
+    "py": "import asyncio\n\nasync def job(n):\n    await asyncio.sleep(0)\n    return n * 2\n\nasync def main():\n    return await asyncio.gather(job(1), job(2))\n\nprint(asyncio.run(main()))",
+    "note": "`async def` aur `await` waise hi hain. Task.WhenAll = `asyncio.gather`. Chalane ke liye `asyncio.run(main())`.",
+    "run": true,
+    "out": "[2, 4]"
+   },
+   {
+    "cs": "var json = await client.GetStringAsync(url);\nvar obj = JsonSerializer.Deserialize<Item>(json);",
+    "py": "import httpx\n\nr = httpx.get(\"https://api.example.com/items/1\", timeout=10)\nr.raise_for_status()\nitem = r.json()",
+    "note": "HttpClient ki jagah httpx ya requests. Timeout hamesha do. `.json()` seedha dict deta hai. (Yeh snippet yahan nahi chalaya: network chahiye.)",
+    "run": false
+   }
+  ]
+ },
+ {
+  "title": "Project aur tooling",
+  "intro": "",
+  "rows": [
+   {
+    "cs": "dotnet new console\ndotnet add package Newtonsoft.Json\ndotnet run",
+    "py": "uv init demo\nuv add httpx\nuv run main.py\n# ya: python -m venv .venv ; pip install httpx ; python main.py",
+    "note": "NuGet ki jagah pip (ya uv). `.csproj` ki jagah `pyproject.toml`. Har project ka apna `.venv` hota hai.",
+    "run": false
+   },
+   {
+    "cs": "using System.Text;\nstatic void Main(string[] args) { }",
+    "py": "import json\n\ndef main():\n    print(json.dumps({\"a\": 1}))\n\nif __name__ == \"__main__\":\n    main()",
+    "note": "`using` ki jagah `import`. Ek file = ek module. `if __name__ == \"__main__\"` Main method jaisa hai.",
+    "run": true,
+    "out": "{\"a\": 1}"
+   },
+   {
+    "cs": "var key = Configuration[\"Api:Key\"];\nEnvironment.GetEnvironmentVariable(\"KEY\")",
+    "py": "import os\nprint(os.environ.get(\"API_KEY\", \"set nahi\"))",
+    "note": "appsettings / User Secrets ki jagah environment variables (`os.environ`), aur `.env` file jo git mein na jaye. Bade projects mein `pydantic-settings`.",
+    "run": true,
+    "out": "set nahi"
+   },
+   {
+    "cs": "private readonly ILogger<Job> _log;\n_log.LogInformation(\"done {Count}\", n);",
+    "py": "import logging\nlogging.basicConfig(level=logging.INFO, format=\"%(levelname)s %(message)s\")\nlog = logging.getLogger(__name__)\nlog.info(\"done %d\", 3)",
+    "note": "ILogger ki jagah stdlib `logging`.",
+    "run": true,
+    "out": ""
+   },
+   {
+    "cs": "[Fact]\npublic void Add_Works() => Assert.Equal(4, Add(2, 2));\n[Theory][InlineData(1, 2)]",
+    "py": "def add(a, b): return a + b\n\ndef test_add_works():\n    assert add(2, 2) == 4\n\n# parametrize:\n# @pytest.mark.parametrize(\"a,b,out\", [(1, 2, 3), (2, 2, 4)])\n# chalane ke liye terminal mein: pytest",
+    "note": "xUnit ki jagah pytest: plain function aur `assert`. [Theory] = `@pytest.mark.parametrize`. Moq ki jagah `unittest.mock`.",
+    "run": false
+   },
+   {
+    "cs": "FROM mcr.microsoft.com/dotnet/aspnet:9.0\nCOPY publish/ .\nENTRYPOINT [\"dotnet\", \"App.dll\"]",
+    "py": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nCMD [\"python\", \"main.py\"]",
+    "note": "Dockerfile ka dhaancha wahi: base image, dependencies pehle (cache ke liye), phir code. Yahan build nahi chalaya.",
+    "run": false
+   }
+  ]
+ },
+ {
+  "title": "Web, database aur data",
+  "intro": "",
+  "rows": [
+   {
+    "cs": "[HttpGet(\"/tasks\")]\npublic IEnumerable<TaskDto> List() => ...;\n[HttpPost(\"/tasks\")]\npublic IActionResult Add(TaskDto dto)",
+    "py": "from fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\nclass Task(BaseModel):\n    title: str\n\n@app.get(\"/tasks\")\ndef list_tasks(): ...\n\n@app.post(\"/tasks\")\ndef add(task: Task): ...",
+    "note": "ASP.NET Core controller / minimal API ki jagah FastAPI. DTO ki jagah pydantic `BaseModel` (galat data par 422 khud). DI ke liye `Depends()`. (Yahan nahi chalaya: fastapi install nahi hai.)",
+    "run": false
+   },
+   {
+    "cs": "db.Users.Where(u => u.Age > 18).ToList();",
+    "py": "from sqlalchemy import select\nrows = session.scalars(select(User).where(User.age > 18)).all()",
+    "note": "EF Core ki jagah SQLAlchemy (ORM). Chhote scripts mein seedha `sqlite3` ya `psycopg` ke saath SQL bhi chalta hai. (Yahan nahi chalaya.)",
+    "run": false
+   },
+   {
+    "cs": "public class User { public string Name { get; set; } public int? Age { get; set; } }",
+    "py": "from pydantic import BaseModel\n\nclass User(BaseModel):\n    name: str\n    age: int | None = None\n\nprint(User(name=\"Asha\"))",
+    "note": "C# DTO / TypeScript interface ki jagah pydantic model, jo data ko runtime par validate bhi karta hai. (Yahan nahi chalaya: pydantic install nahi hai.)",
+    "run": false
+   }
+  ]
+ },
+ {
+  "title": "Angular / TypeScript se",
+  "intro": "Tumhe TypeScript ke type hints already aate hain: Python ka syntax kaafi milta hai (`name: str`).",
+  "rows": [
+   {
+    "cs": "const names = users.filter(u => u.age > 18).map(u => u.name);",
+    "py": "users = [{\"name\": \"a\", \"age\": 20}, {\"name\": \"b\", \"age\": 10}]\nprint([u[\"name\"] for u in users if u[\"age\"] > 18])",
+    "note": "map/filter ki jagah list comprehension.",
+    "run": true,
+    "out": "['a']"
+   },
+   {
+    "cs": "const x = user?.profile?.name ?? \"guest\";",
+    "py": "user = {\"profile\": None}\nname = (user.get(\"profile\") or {}).get(\"name\") or \"guest\"\nprint(name)",
+    "note": "`?.` aur `??` Python mein nahi hain. `.get()` aur `or` use hote hain, par `or` 0 aur \"\" ko bhi khaali maanta hai: dhyan se.",
+    "run": true,
+    "out": "guest"
+   },
+   {
+    "cs": "const [a, b] = await Promise.all([f(), g()]);",
+    "py": "import asyncio\n\nasync def f(): return 1\nasync def g(): return 2\n\nasync def main():\n    a, b = await asyncio.gather(f(), g())\n    return a, b\n\nprint(asyncio.run(main()))",
+    "note": "Promise.all = `asyncio.gather`. RxJS Observable ka seedha jodi nahi hai: generators (`yield`) aur async iterators kaam aate hain.",
+    "run": true,
+    "out": "(1, 2)"
+   }
+  ]
+ },
+ {
+  "title": "Pehle hafte mein pakde jaane wale jaal",
+  "intro": "",
+  "rows": [
+   {
+    "cs": "// C#: block { } se, aur ; lagta hai",
+    "py": "# Python mein indentation hi block hai\nfor i in range(2):\n    print(i)   # yeh andar hai\nprint(\"bahar\")  # yeh bahar hai",
+    "note": "Indentation galat to code ka matlab badal jaata hai (ya IndentationError). Tabs aur spaces mat milao: 4 spaces.",
+    "run": true,
+    "out": "0\n1\nbahar"
+   },
+   {
+    "cs": "var list = new List<int>();   // har method call par naya",
+    "py": "def bad(x, items=[]):\n    items.append(x)\n    return items\n\nprint(bad(1), bad(2))",
+    "note": "Default argument ek hi baar banta hai, to wahi list sab calls mein share hoti hai. Sahi tareeka `items=None` rakhkar andar list banana.",
+    "run": true,
+    "out": "[1, 2] [1, 2]"
+   },
+   {
+    "cs": "if (list.Count == 0 || s == \"\") ...",
+    "py": "print(bool([]), bool(\"\"), bool(0), bool(None), bool(\"0\"))",
+    "note": "Khaali list, string, 0 aur None sab `False` maane jaate hain. `if not xs:` aam hai, par 0 aur None ko alag karna ho to `is None` likho.",
+    "run": true,
+    "out": "False False False False True"
+   },
+   {
+    "cs": "var a = x; // reference types: dono ek object",
+    "py": "a = [1, 2]\nb = a\nb.append(3)\nprint(a)",
+    "note": "Variable ek naam hai jo object ko point karta hai (C# reference type jaisa): `b = a` copy nahi karta. Copy ke liye `a.copy()` ya `a[:]`.",
+    "run": true,
+    "out": "[1, 2, 3]"
+   },
+   {
+    "cs": "NullReferenceException",
+    "py": "x = None\ntry:\n    x.name\nexcept AttributeError as e:\n    print(type(e).__name__)",
+    "note": "NullReferenceException ki jagah `AttributeError` (ya TypeError) milti hai, aur wo chalate waqt aati hai, compile ke waqt nahi. Isiliye type hints + pyright/mypy aur tests zaroori hain.",
+    "run": true,
+    "out": "AttributeError"
+   }
+  ]
+ }
+]

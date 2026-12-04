@@ -7,7 +7,7 @@
  "explain": [
   "Day 1-2: Access ki list banao aur ek-ek karke maango: GitHub repo (read pehle, write baad mein), finance API ka sandbox key, server/VPN access, Docker registry, aur docs ya wiki. Secrets kabhi chat ya email mein mat lo; company ka secret manager ya .env process poocho. Jo access mila aur jo pending hai, uski ek chhoti tracking list rakho.",
   "Questions pehle se tayyar rakho: Script kab aur kahan chalti hai (cron, server)? Output kaun use karta hai? Kaun si cheez kabhi toh toot chuki hai? Original author kaun hai aur kya woh abhi available hai? Kya 7 saal ka data kahin backup hai? Jawab seedha likh lo, yaad ke bharose mat raho.",
-  "Legacy code padhne ka tareeka: pehle chalane ki koshish mat karo, pehle map banao. Entry point (JS mein package.json ke scripts jaisa, yahan main() ya `if __name__ == '__main__'`), functions ki list, imports, environment variables, aur hard-coded paths dekho. Python ka ast module code ko tree mein todta hai, bilkul jaise JS mein Babel ya ESLint parser karta hai.",
+  "Legacy code padhne ka tareeka: pehle chalane ki koshish mat karo, pehle map banao. Entry point (C# mein Program.Main jaisa, yahan main() ya `if __name__ == '__main__'`), functions ki list, imports, environment variables, aur hard-coded paths dekho. Python ka ast module code ko tree mein todta hai, bilkul jaise C# mein Roslyn syntax tree banata hai.",
   "Risk signals dhoondo jo 'ek insaan pe depend' wali problem dikhate hain: kisi ka personal path (C:/Users/ravi), hard-coded URL, secrets code mein, TODO/FIXME, aur money ke liye float. Finance mein float galat hota hai; Decimal ya integer paise use hota hai. Abhi inhe fix mat karo, bas list banao.",
   "Hafte ke end tak ek chhoti summary likho: kya samajh aaya, kya risky hai, aur 2-3 safe pehle improvements (jaise README, .env.example, ek test). Chhota PR sabse acha first impression hota hai. Poocha hua sawal kamzori nahi, pehle hafte mein expected hai."
  ],
@@ -40,7 +40,7 @@
     "json"
    ],
    "answer": 2,
-   "why": "ast.parse source ko syntax tree banata hai, JS ke Babel parser jaisa."
+   "why": "ast.parse source ko syntax tree banata hai, C# ke Roslyn parser jaisa."
   },
   {
    "q": "'C:/Users/ravi/out.csv' jaisa path legacy code mein kya darshata hai?",
@@ -54,5 +54,6 @@
    "why": "Personal path matlab script sirf us bande ki machine pe chalti hai."
   }
  ],
- "takeaway": "Pehle hafte mein access maango, sawal likho, legacy code ka map banao, aur risks ki list ke saath ek chhota safe PR do."
+ "takeaway": "Pehle hafte mein access maango, sawal likho, legacy code ka map banao, aur risks ki list ke saath ek chhota safe PR do.",
+ "browser": false
 }

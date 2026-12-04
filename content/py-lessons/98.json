@@ -5,8 +5,8 @@
  "minutes": 30,
  "why": "Job description mein 'Aq tracker' tha. Chhota web API banana jaanna ek bada plus hai, aur FastAPI Python mein sabse aasan raaston mein se ek hai.",
  "explain": [
-  "FastAPI ek framework hai jo Python functions ko web endpoints bana deta hai. `@app.get(\"/tasks\")` ek GET route hai, bilkul Express ke `app.get` jaisa.",
-  "Request body ke liye `pydantic.BaseModel` use hota hai. Ye automatic validation karta hai: galat type bheja to 422 error khud aata hai. TypeScript ke interface jaisa hai, par runtime par bhi check karta hai.",
+  "FastAPI ek framework hai jo Python functions ko web endpoints bana deta hai. `@app.get(\"/tasks\")` ek GET route hai, bilkul ASP.NET Minimal API ke `app.MapGet` jaisa.",
+  "Request body ke liye `pydantic.BaseModel` use hota hai. Ye automatic validation karta hai: galat type bheja to 422 error khud aata hai. C# ke DTO / record jaisa hai, par runtime par bhi check karta hai.",
   "Neeche code mein data memory ki list mein hai, isliye server restart par ud jaayega. Asli app mein SQLite ya PostgreSQL lagana padega (lesson 50 dekho).",
   "Chalane ke liye: `pip install fastapi uvicorn`, phir `uvicorn main:app --reload`, aur browser mein `/docs` kholo. Wahan khud ka test page milta hai. Ye lesson yahan chalaya nahi gaya, kyunki fastapi is environment mein install nahi hai."
  ],
@@ -53,5 +53,6 @@
    "why": "List memory mein hai, database nahi."
   }
  ],
- "takeaway": "FastAPI + pydantic se 20 line mein validated API bante hain. Asli app mein database lagao."
+ "takeaway": "FastAPI + pydantic se 20 line mein validated API bante hain. Asli app mein database lagao.",
+ "browser": false
 }

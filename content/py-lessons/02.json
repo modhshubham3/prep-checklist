@@ -3,17 +3,17 @@
  "week": 1,
  "title": "Variables, types, None aur truthiness",
  "minutes": 25,
- "why": "API se aane wale records mein fields aksar missing ya zero hote hain. Python mein None aur falsy values JS se alag chalte hain, aur galat check se profitability numbers chupke se galat ho sakte hain. Ye lesson tumhe wo galtiyan pehle se pakadna sikhayega.",
+ "why": "API se aane wale records mein fields aksar missing ya zero hote hain. Python mein None aur falsy values C# se alag chalte hain (C# mein if (x) bool ke alawa chalta hi nahi), aur galat check se profitability numbers chupke se galat ho sakte hain. Ye lesson tumhe wo galtiyan pehle se pakadna sikhayega.",
  "explain": [
-  "Python dynamically typed hai, bilkul JS jaisa. Variable ke saath let/const/var nahi likhte, seedha x = 5. type(x) se type dekh sakte ho (typeof ka equivalent). Constants ke liye convention hai UPPER_CASE naam, par language enforce nahi karti.",
-  "JS mein null aur undefined dono hote hain. Python mein sirf ek hai: None. Check karne ke liye `x is None` likho (=== ki jagah `is`). Dict mein missing key pe rec[\"k\"] KeyError deta hai, aur rec.get(\"k\") None deta hai (JS ka undefined jaisa), ya rec.get(\"k\", 0) se default mil jata hai.",
-  "Truthiness: Python mein falsy hain None, False, 0, 0.0, \"\", [], {}, set() aur Decimal(\"0\"). Bada farq: JS mein [] aur {} truthy hain, Python mein falsy. String \"0\" dono mein truthy hai. Python mein True/False capital se likhte hain, aur &&, ||, ! ki jagah and, or, not use hota hai.",
+  "Python dynamically typed hai: C# ke var se alag, yahan type chalate waqt value ke saath tay hota hai. Variable ke saath let/const/var nahi likhte, seedha x = 5. type(x) se type dekh sakte ho (C# ke x.GetType() jaisa). Constants ke liye convention hai UPPER_CASE naam, par language enforce nahi karti.",
+  "C# mein null hota hai; Python mein uski jagah None hai. Python mein sirf ek hai: None. Check karne ke liye `x is None` likho (=== ki jagah `is`). Dict mein missing key pe rec[\"k\"] KeyError deta hai (C# ke KeyNotFoundException jaisa), aur rec.get(\"k\") None deta hai (TryGetValue jaisa), ya rec.get(\"k\", 0) se default mil jata hai.",
+  "Truthiness: Python mein falsy hain None, False, 0, 0.0, \"\", [], {}, set() aur Decimal(\"0\"). Bada farq: Python mein khaali [] aur {} falsy hain, to `if rows:` ka matlab 'rows khaali nahi' (C# mein rows.Any() likhte ho). String \"0\" dono mein truthy hai. Python mein True/False capital se likhte hain, aur &&, ||, ! ki jagah and, or, not use hota hai.",
   "Gotcha jo finance code mein kaatega: `amount or default` likhoge to amount = 0 bhi default se replace ho jayega, kyunki 0 falsy hai. Jab 'missing' aur 'zero' mein farq chahiye, hamesha `is None` se check karo, plain if amount: se nahi.",
   "Paisa: float kabhi mat use karo, 0.1 + 0.2 = 0.30000000000000004 aata hai. Ya to decimal.Decimal(\"0.1\") (string se banao, float se nahi) ya integer paise use karo. Python ke integers ki koi size limit nahi hoti, aur 1_000_000 jaisa underscore readability ke liye allowed hai."
  ],
- "code": "import csv\nimport io\nfrom decimal import Decimal\n\n# Fake \"export\" jaisa file (real me open(\"sales.csv\", newline=\"\", encoding=\"utf-8\"))\nraw = \"\"\"store,item,qty,price\nAndheri,Atta 5kg,3,245.50\nAndheri,Milk 1L,10,56.00\nBandra,Atta 5kg,2,249.00\n\"\"\"\n\n# 1) csv.reader: har row ek list, sab values str\nrows = list(csv.reader(io.StringIO(raw, newline=\"\")))\nprint(rows[0])        # header row\nprint(rows[1])        # ['Andheri', 'Atta 5kg', '3', '245.50']\n\n# 2) DictReader: header se keys, row = dict (JS ke object jaisa)\ntotals = {}\nfor rec in csv.DictReader(io.StringIO(raw, newline=\"\")):\n    qty = int(rec[\"qty\"])              # CSV me sab string hai, convert karo\n    price = Decimal(rec[\"price\"])      # money: Decimal, float nahi\n    totals[rec[\"store\"]] = totals.get(rec[\"store\"], Decimal(\"0\")) + qty * price\nprint(totals)\n\n# 3) DictWriter: dicts se CSV likhna (newline=\"\" file open karte waqt zaroori)\nout = io.StringIO(newline=\"\")\nw = csv.DictWriter(out, fieldnames=[\"store\", \"total\"])\nw.writeheader()\nfor store, total in totals.items():\n    w.writerow({\"store\": store, \"total\": str(total)})\nprint(out.getvalue().splitlines())\n\n# 4) Quoting: comma wali value ko csv module khud quote karta hai\ntricky = io.StringIO(newline=\"\")\ncsv.writer(tricky).writerow([\"Bandra\", \"Oil, 1L\", \"180.00\"])\nprint(repr(tricky.getvalue()))",
+ "code": "from decimal import Decimal\n\n# Dynamic typing: type variable ki nahi, value ki hoti hai\nx = 5\nprint(type(x).__name__, x)\nx = \"paanch\"                      # same naam, ab str (C# mein var x = 5 ke baad ye compile error hota)\nprint(type(x).__name__, x)\n\n# Paise integer mein, rupees Decimal mein (float se paisa kabhi nahi)\nprice_paise = 24550\nprice = Decimal(\"245.50\")\nprint(type(price_paise).__name__, type(price).__name__, price_paise / 100 == float(price))\nprint(\"float galti:\", 0.1 + 0.2, \"| Decimal sahi:\", Decimal(\"0.1\") + Decimal(\"0.2\"))\n\n# None = C# ka null. Check hamesha `is None` se\ndiscount = None\nprint(\"discount None hai?\", discount is None)\n\n# Truthiness: in sab ka bool False hai\nfor v in [0, 0.0, \"\", [], {}, None, Decimal(\"0\")]:\n    print(repr(v).ljust(12), \"->\", bool(v))\n\n# Classic bug: `if amount:` 0 ko bhi \"missing\" maan leta hai\nfor amount in [None, 0, 500]:\n    print(amount, \"| if amount:\", bool(amount), \"| is not None:\", amount is not None)",
  "runnable": true,
- "output": "['store', 'item', 'qty', 'price']\n['Andheri', 'Atta 5kg', '3', '245.50']\n{'Andheri': Decimal('1296.50'), 'Bandra': Decimal('498.00')}\n['store,total', 'Andheri,1296.50', 'Bandra,498.00']\n'Bandra,\"Oil, 1L\",180.00\\r\\n'",
+ "output": "int 5\nstr paanch\nint Decimal True\nfloat galti: 0.30000000000000004 | Decimal sahi: 0.3\ndiscount None hai? True\n0            -> False\n0.0          -> False\n''           -> False\n[]           -> False\n{}           -> False\nNone         -> False\nDecimal('0') -> False\nNone | if amount: False | is not None: False\n0 | if amount: False | is not None: True\n500 | if amount: True | is not None: True",
  "exercise": {
   "task": "safe_total(records) likho: records dicts ki list hai jinmein \"amount\" key ho sakti hai, missing ho sakti hai ya None ho sakti hai. None/missing skip karo, lekin 0 ko count karo. Test: [{\"amount\":100},{\"amount\":0},{},{\"amount\":None},{\"amount\":250}] ka answer 350 aana chahiye.",
   "hint": "rec.get(\"amount\") use karo aur `is None` se check karo, `if not v` se nahi.",
@@ -29,7 +29,7 @@
     "None"
    ],
    "answer": 1,
-   "why": "Empty list falsy hai, JS ke ulat jahan [] truthy hota hai."
+   "why": "Empty list falsy hai, isliye `if rows:` khaali list par False deta hai."
   },
   {
    "q": "amount = 0 ho to `amount or \"missing\"` kya return karega?",
@@ -54,5 +54,6 @@
    "why": "float mein 0.1 + 0.2 = 0.30000000000000004 jaisi rounding errors aati hain."
   }
  ],
- "takeaway": "Python mein sirf None hai, [] aur 0 falsy hain, missing check ke liye `is None` use karo, aur paisa Decimal ya integer paise mein rakho."
+ "takeaway": "Python mein sirf None hai, [] aur 0 falsy hain, missing check ke liye `is None` use karo, aur paisa Decimal ya integer paise mein rakho.",
+ "browser": true
 }

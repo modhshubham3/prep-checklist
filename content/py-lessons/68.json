@@ -5,9 +5,9 @@
  "minutes": 25,
  "why": "Job mein sabse bada darr hai ki 'script sirf ek bande pe depend karti hai'. Agar project ka structure, README aur tests clear hon, toh koi bhi naya banda tumhara kaam utha sakta hai, aur tum bhi doosron ka. Yeh lesson wahi habit sikhata hai.",
  "explain": [
-  "Handover ka matlab hai: ek naya developer repo clone kare aur bina tumse poochhe 5 minute mein app chala sake. JavaScript mein tum package.json, README aur .env.example already use karte ho. Python mein same idea hai, bas files ke naam thode alag hain.",
-  "Python project mein pyproject.toml woh file hai jo package.json jaisi kaam karti hai: project ka naam, version aur dependencies yahin likhe jaate hain. Virtual environment (.venv) node_modules jaisa hai: har project ki apni alag libraries. .venv ko git mein commit mat karo, .gitignore mein daalo.",
-  "Code ko chhote modules mein todo, jaise Next.js mein components aur lib folders hote hain. Example: config.py (env vars padhna), api_client.py (sirf API call), profit.py (pure functions jo paise mein hisaab karein), cli.py (entry point). Logic aur I/O alag rakhoge toh tests likhna aasan hoga, bina network ke.",
+  "Handover ka matlab hai: ek naya developer repo clone kare aur bina tumse poochhe 5 minute mein app chala sake. C# mein tum .csproj, README aur appsettings.example.json already use karte ho. Python mein same idea hai, bas files ke naam thode alag hain.",
+  "Python project mein pyproject.toml woh file hai jo .csproj jaisi kaam karti hai: project ka naam, version aur dependencies yahin likhe jaate hain. Virtual environment (.venv) project-wise NuGet packages jaisa hai: har project ki apni alag libraries. .venv ko git mein commit mat karo, .gitignore mein daalo.",
+  "Code ko chhote modules mein todo, jaise .NET mein alag class libraries / folders hote hain. Example: config.py (env vars padhna), api_client.py (sirf API call), profit.py (pure functions jo paise mein hisaab karein), cli.py (entry point). Logic aur I/O alag rakhoge toh tests likhna aasan hoga, bina network ke.",
   "Secrets kabhi code ya git mein nahi. Asli values .env mein rakho (jo .gitignore mein hai) aur repo mein .env.example commit karo jisme sirf variable ke naam hon. Isse naye banda ko pata chal jata hai ki kaunse settings chahiye, bina kisi password ke leak hue.",
   "README mein kam se kam teen cheezein: setup kaise karna hai, run kaise karna hai, aur test kaise chalana hai. Saath mein docs/RUNBOOK.md: jab job fail ho toh pehle kya dekhna hai. Tests (pytest) ek tarah ka zinda documentation hain: woh batate hain ki code se kya expect karna hai.",
   "Code mein ek chhota handover_check function hai jo check karta hai ki zaroori files maujood hain. Yeh sirf ek idea hai; real projects mein yahi kaam CI (jaise GitHub Actions) bhi kar sakta hai. Exact folder naam (src layout waghera) team ke hisaab se badal sakte hain, pehle apni team ki convention poochho."
@@ -22,7 +22,7 @@
  },
  "quiz": [
   {
-   "q": "Python project mein package.json ka sabse close equivalent kaunsa hai?",
+   "q": "Python project mein .csproj ka sabse close equivalent kaunsa hai?",
    "options": [
     "pyproject.toml",
     ".gitignore",
@@ -55,5 +55,6 @@
    "why": "Logic ko I/O se alag rakhne se tests simple aur network-free ho jaate hain."
   }
  ],
- "takeaway": "Naya banda README + .env.example + tests + runbook se 5 minute mein kaam shuru kar sake, yahi handover-proof project hai."
+ "takeaway": "Naya banda README + .env.example + tests + runbook se 5 minute mein kaam shuru kar sake, yahi handover-proof project hai.",
+ "browser": true
 }

@@ -53,5 +53,6 @@
    "why": "Logging levels aur handlers deti hai."
   }
  ],
- "takeaway": "Traceback neeche se padho, bug ko chhote sample se reproduce karo, aur print ki jagah logging use karo."
+ "takeaway": "Traceback neeche se padho, bug ko chhote sample se reproduce karo, aur print ki jagah logging use karo.",
+ "browser": true
 }

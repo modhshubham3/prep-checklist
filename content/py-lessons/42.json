@@ -5,13 +5,13 @@
  "minutes": 25,
  "why": "Tumhara kaam finance data ka hai: 7 saal ke grocery records ka profit nikalna. Float me chhoti rounding errors jud kar galat profit dikha deti hain, aur finance me ek paisa bhi galat hona bug hai. Isliye Decimal ya integer paise ka rule shuru se pakka karo.",
  "explain": [
-  "JavaScript me saare numbers float64 hote hain, isliye 0.1 + 0.2 === 0.3 false hota hai. Python ka float bhi bilkul same IEEE-754 float hai, to yeh bug yahan bhi aata hai. Finance me float kabhi use mat karo.",
-  "Python me do safe raste hain. Pehla: integer paise (Rs 199.99 ko 19999 store karo). Integer exact hota hai, JS ke BigInt jaisa socho. Database aur API me yeh sabse simple hai; sirf dikhate waqt //100 aur %100 karo.",
-  "Doosra: decimal.Decimal, jo exact decimal arithmetic karta hai. Hamesha string se banao: Decimal('0.1'). Decimal(0.1) likhoge to float ki galti andar aa jati hai (output me dekho). JS me iska seedha built-in equivalent nahi hai, wahan log libraries use karte hain.",
+  "C# mein double float64 hota hai, isliye 0.1 + 0.2 == 0.3 false hota hai (isiliye paise ke liye decimal use karte ho). Python ka float bhi bilkul same IEEE-754 float hai, to yeh bug yahan bhi aata hai. Finance me float kabhi use mat karo.",
+  "Python me do safe raste hain. Pehla: integer paise (Rs 199.99 ko 19999 store karo). Integer exact hota hai, C# ke long jaisa socho. Database aur API me yeh sabse simple hai; sirf dikhate waqt //100 aur %100 karo.",
+  "Doosra: decimal.Decimal, jo exact decimal arithmetic karta hai. Hamesha string se banao: Decimal('0.1'). Decimal(0.1) likhoge to float ki galti andar aa jati hai (output me dekho). C# ka `decimal` type Python mein `decimal.Decimal` hai.",
   "Rounding ka rule explicitly likho: quantize() ke saath ROUND_HALF_UP jaisa mode do (GST jaise calculation me). Python ka built-in round() ya default rounding mode (Decimal me default ROUND_HALF_EVEN hota hai) se alag result aa sakta hai, to company ka rule pata karke wahi lagao.",
   "Practical rule: API se paisa aaye to JSON number ko float me parse mat karne do; string ya integer paise me lo. Float ko sirf percentage jaise display ke liye, aur final answer me bhi Decimal se quantize karo. Yeh rule team me likh do taaki 'script ek insaan par depend' wali problem na bane."
  ],
- "code": "from decimal import Decimal, ROUND_HALF_UP\n\n# 1) Float bug: paise ka hisaab float me galat ho sakta hai\nprint(0.1 + 0.2)                    # JS jaisa hi: 0.30000000000000004\nprint(0.1 + 0.2 == 0.3)             # False\n\n# 2) Decimal: strings se banao, float se nahi\na = Decimal(\"0.10\") + Decimal(\"0.20\")\nprint(a, a == Decimal(\"0.30\"))      # 0.30 True\nprint(Decimal(0.1))                 # float se banaya to bug andar aa jata hai\n\n# 3) Integer paise: sabse safe, DB/API ke liye best\nprice_paise = 19999                 # Rs 199.99\nqty = 3\ntotal = price_paise * qty\nprint(total, f\"Rs {total // 100}.{total % 100:02d}\")\n\n# 4) GST 18% rounding, explicit rule ke saath\ngst = (Decimal(total) * Decimal(\"0.18\")).quantize(Decimal(\"1\"), rounding=ROUND_HALF_UP)\nprint(gst)                          # paise me GST\n\n# 5) Many small items: float drift vs Decimal\nt = 0.0\nd = Decimal(\"0\")\nfor _ in range(10):                 # 10 baar 0.1 jodo (loop me, sum() nahi)\n    t += 0.1\n    d += Decimal(\"0.1\")\nprint(t == 1.0, t)                  # False 0.9999999999999999\nprint(d == Decimal(\"1\"), d)         # True 1.0",
+ "code": "from decimal import Decimal, ROUND_HALF_UP\n\n# 1) Float bug: paise ka hisaab float me galat ho sakta hai\nprint(0.1 + 0.2)                    # C# double jaisa hi: 0.30000000000000004\nprint(0.1 + 0.2 == 0.3)             # False\n\n# 2) Decimal: strings se banao, float se nahi\na = Decimal(\"0.10\") + Decimal(\"0.20\")\nprint(a, a == Decimal(\"0.30\"))      # 0.30 True\nprint(Decimal(0.1))                 # float se banaya to bug andar aa jata hai\n\n# 3) Integer paise: sabse safe, DB/API ke liye best\nprice_paise = 19999                 # Rs 199.99\nqty = 3\ntotal = price_paise * qty\nprint(total, f\"Rs {total // 100}.{total % 100:02d}\")\n\n# 4) GST 18% rounding, explicit rule ke saath\ngst = (Decimal(total) * Decimal(\"0.18\")).quantize(Decimal(\"1\"), rounding=ROUND_HALF_UP)\nprint(gst)                          # paise me GST\n\n# 5) Many small items: float drift vs Decimal\nt = 0.0\nd = Decimal(\"0\")\nfor _ in range(10):                 # 10 baar 0.1 jodo (loop me, sum() nahi)\n    t += 0.1\n    d += Decimal(\"0.1\")\nprint(t == 1.0, t)                  # False 0.9999999999999999\nprint(d == Decimal(\"1\"), d)         # True 1.0",
  "runnable": true,
  "output": "0.30000000000000004\nFalse\n0.30 True\n0.1000000000000000055511151231257827021181583404541015625\n59997 Rs 599.97\n10799\nFalse 0.9999999999999999\nTrue 1.0",
  "exercise": {
@@ -29,7 +29,7 @@
     "None"
    ],
    "answer": 1,
-   "why": "Python float bhi IEEE-754 hai, JS jaisa; 0.30000000000000004 aata hai."
+   "why": "Python float bhi IEEE-754 hai, C# ke double jaisa; 0.30000000000000004 aata hai."
   },
   {
    "q": "Decimal ko sahi tarah se kaise banana chahiye?",
@@ -54,5 +54,6 @@
    "why": "Rs 199.99 = 19999 paise, integer exact hota hai."
   }
  ],
- "takeaway": "Finance me float nahi: integer paise ya string se bana Decimal, aur rounding rule explicitly likho."
+ "takeaway": "Finance me float nahi: integer paise ya string se bana Decimal, aur rounding rule explicitly likho.",
+ "browser": true
 }

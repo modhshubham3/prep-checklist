@@ -5,9 +5,9 @@
  "minutes": 25,
  "why": "Finance API se aane wale JSON records ko typed objects mein badalna zaroori hai, warna 7 saal ke data mein ek galat field poora profitability calculation bigaad dega. Employee performance matrix ke rows bhi dataclass se clean rahenge. Typed models se code padhna aasan hota hai, jo 'script ek bande par depend karti hai' wali problem kam karta hai.",
  "explain": [
-  "TypeScript mein tum interface likhte ho API response ke shape ke liye. Python mein uska closest cousin hai TypedDict: ye ek plain dict ka shape batata hai (keys aur unke types). Runtime pe ye kuch check nahi karta, sirf type-checker (jaise mypy) ya editor use karta hai, bilkul TS interface ki tarah.",
-  "dataclass TS ki class jaisa hai jahan fields type ke saath likhte ho, aur Python constructor, __repr__ aur == apne aap bana deta hai. @dataclass(frozen=True) ka matlab readonly object. Mutable default (jaise list) ke liye field(default_factory=list) use karo, seedha [] mat likho.",
-  "Bahut important baat: Python ke type hints runtime pe enforce nahi hote. Code mein Sale('Pune-01', 'oops') bina error ke chal jata hai, jaise TS ka type JS mein compile ke baad gayab ho jata hai. Isliye API se aaya data khud validate karna padta hai.",
+  "C# mein tum record ya DTO class likhte ho API response ke shape ke liye (TypeScript mein interface). Python mein uska closest cousin hai TypedDict: ye ek plain dict ka shape batata hai (keys aur unke types). Runtime pe ye kuch check nahi karta, sirf type-checker (jaise mypy) ya editor use karta hai, bilkul TS interface ki tarah.",
+  "dataclass C# ke record jaisa hai jahan fields type ke saath likhte ho, aur Python constructor, __repr__ aur == apne aap bana deta hai. @dataclass(frozen=True) ka matlab readonly object. Mutable default (jaise list) ke liye field(default_factory=list) use karo, seedha [] mat likho.",
+  "Bahut important baat: Python ke type hints runtime pe enforce nahi hote. Code mein Sale('Pune-01', 'oops') bina error ke chal jata hai (C# mein ye compile hi nahi hota), kyunki Python runtime pe type check nahi karta. Isliye API se aaya data khud validate karna padta hai.",
   "Pydantic ek third-party library hai jo ye validation automatically karti hai: BaseModel class banao, data do, aur galat type par ValidationError milta hai (zod jaisa socho). Is machine ke venv mein pydantic installed nahi tha, isliye maine use run nahi kiya; install ke liye pip install pydantic, aur exact API current docs se check karo.",
   "Paisa hamesha integer paise ya Decimal mein rakho. Example mein amount_paise int hai aur rupees property Decimal deti hai, float kabhi nahi."
  ],
@@ -43,7 +43,7 @@
    "why": "Mutable defaults ke liye default_factory use hota hai."
   },
   {
-   "q": "TS interface ka sabse close Python equivalent plain dict ke liye kaunsa hai?",
+   "q": "Plain dict (API JSON) ke shape ka type batane wala sabse close Python tool kaunsa hai?",
    "options": [
     "frozen dataclass",
     "TypedDict",
@@ -54,5 +54,6 @@
    "why": "TypedDict dict ka shape batata hai, runtime pe enforce nahi karta, interface jaisa."
   }
  ],
- "takeaway": "TypedDict aur dataclass shape batate hain, enforce nahi karte; API data ko validate karne ke liye pydantic jaisi library ya manual check chahiye."
+ "takeaway": "TypedDict aur dataclass shape batate hain, enforce nahi karte; API data ko validate karne ke liye pydantic jaisi library ya manual check chahiye.",
+ "browser": true
 }
