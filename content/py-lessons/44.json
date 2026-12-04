@@ -6,14 +6,14 @@
  "why": "Tumhe 7 saal ka grocery data milega aur profitability nikalni hai. Har month ko pichhle saal ke same month se compare karna (YoY) aur rolling average se noise smooth karna isi kaam ka core hai. Pandas me ye 1-2 line ka kaam hai.",
  "explain": [
   "YoY ka matlab: is saal ke January ko pichhle saal ke January se compare karo. Seasonality (Diwali, shaadi season) ka effect cancel ho jaata hai. Formula: (current - previous) / previous * 100.",
-  "Pandas me monthly Series par shift(12) lagao to har row ke saamne 12 mahine pehle ki value aa jaati hai. JavaScript me tum arr[i-12] likhte, yahan poora column ek saath ho jaata hai (vectorized), loop nahi chahiye. Pehle 12 months ke liye NaN aata hai, kyunki pichhla saal data me hai hi nahi.",
-  "Rolling average: rolling(window=3).mean() har row par last 3 months ka average deta hai. JS me ye slice + reduce hota. min_periods=3 rakhoge to jab tak 3 points nahi, NaN aayega; warna chhote window ka average chupchaap aa jaata hai, jo misleading ho sakta hai.",
+  "Pandas me monthly Series par shift(12) lagao to har row ke saamne 12 mahine pehle ki value aa jaati hai. C# mein tum list[i-12] likhte, yahan poora column ek saath ho jaata hai (vectorized), loop nahi chahiye. Pehle 12 months ke liye NaN aata hai, kyunki pichhla saal data me hai hi nahi.",
+  "Rolling average: rolling(window=3).mean() har row par last 3 months ka average deta hai. C# mein ye Skip/Take + Average hota. min_periods=3 rakhoge to jab tak 3 points nahi, NaN aayega; warna chhote window ka average chupchaap aa jaata hai, jo misleading ho sakta hai.",
   "Pandas ka pct_change(periods=12) bhi YoY deta hai, shift se same result. Index sahi order me aur har month present hona chahiye, warna shift(12) galat mahina utha lega. Missing months ho to pehle reindex karo.",
   "Paise ke liye integers use kiye hain. Percentage display ke liye float theek hai, par exact final figure chahiye to Decimal use karo, jaise code me last line me hai. Paise ko float me store mat karo."
  ],
  "code": "import pandas as pd\nfrom decimal import Decimal\n\n# Monthly revenue in paise (integers, never float)\nmonths = pd.period_range(\"2023-01\", \"2024-12\", freq=\"M\")\nrev = [10_000_000 + i * 150_000 + (300_000 if i % 12 == 11 else 0) for i in range(24)]\ns = pd.Series(rev, index=months, name=\"revenue_paise\")\n\n# YoY: compare with the same month 12 rows earlier\nprev = s.shift(12)\nyoy_pct = (s - prev) / prev * 100          # NaN for first 12 months\n# Rolling 3-month average (min_periods=3 -> NaN until 3 points exist)\nroll3 = s.rolling(window=3, min_periods=3).mean()\n\ndf = pd.DataFrame({\"revenue\": s, \"yoy_pct\": yoy_pct.round(2), \"roll3\": roll3.round(0)})\nprint(df.tail(4))\nprint(df.head(3))\n\n# Exact money change with Decimal on the final month\nlast, last_prev = Decimal(int(s.iloc[-1])), Decimal(int(s.iloc[-13]))\nchange = (last - last_prev) / last_prev * 100\nprint(\"Dec-24 YoY %:\", change.quantize(Decimal(\"0.01\")))\nprint(\"Dec-24 revenue Rs:\", (last / 100).quantize(Decimal(\"0.01\")))",
  "runnable": true,
- "output": "revenue  yoy_pct       roll3\n2024-09  13000000    16.07  12850000.0\n2024-10  13150000    15.86  13000000.0\n2024-11  13300000    15.65  13150000.0\n2024-12  13750000    15.06  13400000.0\n          revenue  yoy_pct       roll3\n2023-01  10000000      NaN         NaN\n2023-02  10150000      NaN         NaN\n2023-03  10300000      NaN  10150000.0\nDec-24 YoY %: 15.06\nDec-24 revenue Rs: 137500.00",
+ "output": "          revenue  yoy_pct       roll3\n2024-09  13000000    16.07  12850000.0\n2024-10  13150000    15.86  13000000.0\n2024-11  13300000    15.65  13150000.0\n2024-12  13750000    15.06  13400000.0\n          revenue  yoy_pct       roll3\n2023-01  10000000      NaN         NaN\n2023-02  10150000      NaN         NaN\n2023-03  10300000      NaN  10150000.0\nDec-24 YoY %: 15.06\nDec-24 revenue Rs: 137500.00",
  "exercise": {
   "task": "Series [100,110,120,130,140] ka 3-point rolling average (min_periods=3) aur 2-period pct_change (4 decimals) print karo, dono lists ki tarah.",
   "hint": "s.rolling(3, min_periods=3).mean() aur s.pct_change(periods=2). Pehle values NaN aayengi.",
@@ -54,5 +54,6 @@
    "why": "Same month compare hone se festival jaise seasonal effects cancel hote hain."
   }
  ],
- "takeaway": "YoY = shift(12) ya pct_change(12), smoothing = rolling().mean(); NaN ko samjho aur paise integers me rakho."
+ "takeaway": "YoY = shift(12) ya pct_change(12), smoothing = rolling().mean(); NaN ko samjho aur paise integers me rakho.",
+ "browser": true
 }

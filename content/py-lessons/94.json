@@ -53,5 +53,6 @@
    "why": "ast code ko parse karta hai, execute nahi."
   }
  ],
- "takeaway": "Pehle naksha (entry point, imports, functions), phir chhote sample par chalana, phir git history."
+ "takeaway": "Pehle naksha (entry point, imports, functions), phir chhote sample par chalana, phir git history.",
+ "browser": true
 }

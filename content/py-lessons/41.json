@@ -5,7 +5,7 @@
  "minutes": 25,
  "why": "Job me 7 saal ka grocery data API se aayega aur baar baar padhna padega. CSV badi aur slow hoti hai, aur dtypes bhool jati hai. Parquet se pipeline tez aur safe banti hai.",
  "explain": [
-  "CSV ek plain text file hai: har value text hoti hai, aur schema (type) file me nahi hota. Isliye pandas read_csv ko dtype guess karna padta hai. JS me jaise JSON.parse numbers aur strings me farak karta hai, CSV me wo bhi nahi hota.",
+  "CSV ek plain text file hai: har value text hoti hai, aur schema (type) file me nahi hota. Isliye pandas read_csv ko dtype guess karna padta hai. CSV mein types nahi hote, sab text hota hai (JSON ke numbers aur strings wala farak yahan nahi).",
   "Parquet ek columnar binary format hai. Matlab data row-by-row nahi, column-by-column store hota hai, aur schema (int64, datetime, string) file ke andar hi saved hota hai. Padhte waqt dtypes wapas wahi aate hain.",
   "Fayda 1: size. Ek column me similar values hoti hain, to compression achha chalta hai; Parquet files aam taur par CSV se kaafi chhoti hoti hain (exact ratio data par depend karta hai, apne data par khud naapo). Fayda 2: speed. read_parquet(columns=[...]) se sirf zaroori columns padhe jate hain, poori file parse nahi hoti.",
   "Fayda 3: correctness. CSV me bill_id '00123' padhne par 123 ban sakta hai (leading zeros gaye), aur dates string reh jati hain jab tak parse_dates na do. Parquet me wo string aur datetime hi rehte hain. Finance data me ye bugs mehenge padte hain.",
@@ -55,5 +55,6 @@
    "why": "read_parquet ka columns argument sirf wahi columns padhta hai."
   }
  ],
- "takeaway": "Raw data Parquet me rakho (chhota, tez, dtypes safe), CSV sirf share karne ke liye."
+ "takeaway": "Raw data Parquet me rakho (chhota, tez, dtypes safe), CSV sirf share karne ke liye.",
+ "browser": false
 }

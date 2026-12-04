@@ -54,5 +54,6 @@
    "why": "yield ek-ek value deta hai."
   }
  ],
- "takeaway": "List/tuple, is/==, mutable default, generator, decorator aur GIL: yeh chhe jawab tayyar rakho."
+ "takeaway": "List/tuple, is/==, mutable default, generator, decorator aur GIL: yeh chhe jawab tayyar rakho.",
+ "browser": true
 }

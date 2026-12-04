@@ -5,8 +5,8 @@
  "minutes": 25,
  "why": "Job me app, database aur reports ek saath chalane padte hain on-prem server pe. Compose file ek jagah likhi hoti hai, to 'script ek bande pe depend karti hai' wali problem kam hoti hai: koi bhi `docker compose up` chala sakta hai. Volumes ke bina container delete hote hi 7 saal ka data aur reports ud sakte hain.",
  "explain": [
-  "Docker compose ek YAML file hai jisme tum multiple containers (services) define karte ho: jaise app aur db. JS se compare karo to ye package.json ke scripts + docker run ke lambe flags ek file me likhne jaisa hai. Ek command `docker compose up -d` sab start kar deta hai.",
-  "Compose apne aap ek network banata hai, aur har service ka naam hi hostname ban jata hai. Isliye app ke andar DB_HOST ko `db` likhte hain, localhost nahi. Ye Next.js me `localhost:5432` wali galti se alag hai: container ke andar localhost matlab wo container khud.",
+  "Docker compose ek YAML file hai jisme tum multiple containers (services) define karte ho: jaise app aur db. C# se compare karo to ye launchSettings + docker run ke lambe flags ek file me likhne jaisa hai. Ek command `docker compose up -d` sab start kar deta hai.",
+  "Compose apne aap ek network banata hai, aur har service ka naam hi hostname ban jata hai. Isliye app ke andar DB_HOST ko `db` likhte hain, localhost nahi. Ye .NET mein connection string ke `localhost:5432` wali galti jaisa hai: container ke andar localhost matlab wo container khud.",
   "Container ka filesystem temporary hota hai. Container delete ya recreate hua to andar likha data gaya. Isliye volumes use karte hain. Named volume (`pgdata:/var/lib/postgresql/data`) Docker manage karta hai, database jaisi cheezon ke liye best hai. Bind mount (`./config:/app/config:ro`) host ka folder seedha container me dikhata hai, config ya input files ke liye achha; `:ro` matlab read-only.",
   "`depends_on` sirf start order deta hai, ready hone ka wait nahi karta. Ready ka wait chahiye to healthcheck likho aur `condition: service_healthy` use karo, jaisa code me hai. Secrets (API keys, DB password) image me bake mat karo aur git me commit mat karo: `.env` ya secrets file use karo aur use .gitignore me rakho.",
   "Yaad rakho: `docker compose down` containers hatata hai par named volumes bachte hain. `down -v` volumes bhi delete kar deta hai, to production data pe kabhi mat chalana. Exact flags aur current image tags ke liye official Docker docs check karo, kyunki versions badalte rehte hain. Ye lesson yahan run nahi ho sakta kyunki Docker is environment me nahi hai."
@@ -54,5 +54,6 @@
    "why": "depends_on akela sirf start order deta hai, readiness nahi."
   }
  ],
- "takeaway": "Compose se poora stack ek file me define hota hai, aur data bachane ke liye named volume use karo; `down -v` se saavdhaan."
+ "takeaway": "Compose se poora stack ek file me define hota hai, aur data bachane ke liye named volume use karo; `down -v` se saavdhaan.",
+ "browser": false
 }

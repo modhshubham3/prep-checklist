@@ -5,9 +5,9 @@
  "minutes": 25,
  "why": "Job mein script 'ek insaan par depend' nahi karni chahiye. Dockerfile likh do to koi bhi Dell/Lenovo server par same Python version aur same libraries ke saath script chala sakta hai. Ye ek file poori setup ka written recipe hai.",
  "explain": [
-  "Dockerfile ek text file hai jisme step-by-step instructions hote hain ki image kaise banegi. JavaScript mein socho: package.json + node version + 'npm install' + 'npm start', sab ek hi file mein likha hua. Har instruction (FROM, COPY, RUN) ek layer banata hai, jo pichhle lesson mein dekha tha.",
-  "Main instructions: FROM base image chunta hai (jaise python:3.13-slim, ye Node ke node:20-slim jaisa hai). WORKDIR container ke andar folder set karta hai. COPY tumhare machine se files image mein daalta hai. RUN build time par command chalata hai (pip install). CMD container start hone par chalta hai. RUN aur CMD ka farak yaad rakho: RUN image banate waqt, CMD container chalate waqt.",
-  "Sabse important trick layer caching hai. Pehle sirf requirements.txt copy karke pip install karo, phir baaki code copy karo. Agar tumne sirf main.py badli, to Docker pip install wali layer cache se utha leta hai aur rebuild second mein ho jata hai. Agar pehle COPY . . kar diya, to har code change par saari libraries dobara install hongi. Ye npm mein package.json pehle copy karne wali same trick hai.",
+  "Dockerfile ek text file hai jisme step-by-step instructions hote hain ki image kaise banegi. C# mein socho: .csproj + runtime version + 'dotnet restore' + 'dotnet run', sab ek hi file mein likha hua. Har instruction (FROM, COPY, RUN) ek layer banata hai, jo pichhle lesson mein dekha tha.",
+  "Main instructions: FROM base image chunta hai (jaise python:3.13-slim, ye .NET ke mcr.microsoft.com/dotnet/aspnet jaisa hai). WORKDIR container ke andar folder set karta hai. COPY tumhare machine se files image mein daalta hai. RUN build time par command chalata hai (pip install). CMD container start hone par chalta hai. RUN aur CMD ka farak yaad rakho: RUN image banate waqt, CMD container chalate waqt.",
+  "Sabse important trick layer caching hai. Pehle sirf requirements.txt copy karke pip install karo, phir baaki code copy karo. Agar tumne sirf main.py badli, to Docker pip install wali layer cache se utha leta hai aur rebuild second mein ho jata hai. Agar pehle COPY . . kar diya, to har code change par saari libraries dobara install hongi. Ye dotnet mein .csproj pehle copy karke restore karne wali same trick hai.",
   "pip install mein --no-cache-dir lagao taaki pip ka download cache image mein na bhare. Base image ka tag pin karo (python:3.13-slim, 'latest' nahi) taaki kal ko build achanak na toote. API keys ya passwords Dockerfile mein kabhi mat likho; unhe docker run -e ya compose se runtime par do.",
   "Ye lesson runnable nahi hai kyunki is environment mein Docker nahi chalta, isliye code real-world Dockerfile hai. Exercise mein ek chhota Python checker hai jo Dockerfile text ke basic rules (FROM pehle, CMD hai, requirements pehle copy) verify karta hai. Non-root user aur .dockerignore agle lesson mein aayenge."
  ],
@@ -54,5 +54,6 @@
    "why": "Secrets image mein bake nahi karte; runtime par inject karte hain."
   }
  ],
- "takeaway": "Dockerfile = FROM, WORKDIR, requirements pehle COPY + pip install, phir code COPY, aur end mein CMD; yahi order caching se rebuild fast rakhta hai."
+ "takeaway": "Dockerfile = FROM, WORKDIR, requirements pehle COPY + pip install, phir code COPY, aur end mein CMD; yahi order caching se rebuild fast rakhta hai.",
+ "browser": false
 }

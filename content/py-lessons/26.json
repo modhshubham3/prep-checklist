@@ -5,7 +5,7 @@
  "minutes": 25,
  "why": "Finance API 7 saal ka data khinchte waqt kabhi 503/429/timeout aayega hi. Bina retry ke script raat ko beech me mar jayegi aur 'ek bande par depend' wali problem badhegi. Hand-rolled retry samajh lo to tenacity jaisi library bhi aasani se samajh aayegi.",
  "explain": [
-  "Retry ka simple idea: agar error temporary hai (429, 502, 503, timeout), to thodi der ruk ke dobara try karo. JS me tum shayad ek `for` loop me `await sleep(ms)` likhte ho, Python me bhi wahi pattern hai, bas `time.sleep(seconds)` use hota hai.",
+  "Retry ka simple idea: agar error temporary hai (429, 502, 503, timeout), to thodi der ruk ke dobara try karo. C# mein tum `await Task.Delay(ms)` likhte ho, Python mein `time.sleep(seconds)` wahi kaam karta hai.",
   "Exponential backoff: har failure ke baad wait double hota hai (0.5s, 1s, 2s, 4s...). Isse server ko recover hone ka time milta hai. Ek cap (max wait) zaroor lagao, warna wait bahut lamba ho jayega.",
   "Jitter: agar 100 jobs ek saath fail hui aur sab exactly 2s baad retry karein, to server par phir ek saath load aayega. Isliye wait me randomness add karte hain. Code me 'full jitter' use kiya hai: random number 0 se min(cap, base * 2**attempt) ke beech. Ye ek common approach hai, par tumhari company ki API ke rules alag ho sakte hain.",
   "Sirf transient errors retry karo. 401 (galat key) ya 404 par retry karna bekaar hai. Aur 429 par server `Retry-After` header de to usse priority do (pichhla lesson). Max attempts ke baad error ko `raise` karo, chupchap mat nigal jao.",
@@ -13,7 +13,7 @@
  ],
  "code": "import random\nimport time\nfrom decimal import Decimal\n\nclass TransientError(Exception):\n    \"\"\"Temporary failure (HTTP 429/502/503, timeout). Safe to retry.\"\"\"\n\ndef backoff_delay(attempt, base=0.5, cap=30.0, rng=random.random):\n    # \"Full jitter\": random number between 0 and min(cap, base * 2**attempt)\n    return rng() * min(cap, base * (2 ** attempt))\n\ndef retry(fn, max_attempts=5, sleep=time.sleep, rng=random.random):\n    for attempt in range(max_attempts):\n        try:\n            return fn()\n        except TransientError as e:\n            if attempt == max_attempts - 1:\n                raise  # last attempt: give up, let caller see the error\n            delay = backoff_delay(attempt, rng=rng)\n            print(f\"attempt {attempt + 1} failed ({e}); sleeping {delay:.2f}s\")\n            sleep(delay)\n\n# Fake API: fails twice, then returns a finance record (paise = integer)\ncalls = {\"n\": 0}\ndef fake_fetch_invoice():\n    calls[\"n\"] += 1\n    if calls[\"n\"] <= 2:\n        raise TransientError(\"503 Service Unavailable\")\n    return {\"invoice\": \"INV-1\", \"amount_paise\": 125050}\n\nslept = []\nrandom.seed(42)\nresult = retry(fake_fetch_invoice, sleep=slept.append)\nprint(\"result:\", result, \"| total calls:\", calls[\"n\"])\nprint(\"amount Rs:\", Decimal(result[\"amount_paise\"]) / 100)\n\n# Ceiling grows 0.5, 1, 2, 4 ... and is capped at 30 (rng=1 gives the max)\nprint(\"ceilings:\", [backoff_delay(a, rng=lambda: 1.0) for a in range(8)])\n\n# Always-failing call: after max_attempts the error is re-raised\ntry:\n    retry(lambda: (_ for _ in ()).throw(TransientError(\"429\")), max_attempts=3, sleep=lambda s: None)\nexcept TransientError as e:\n    print(\"gave up:\", e)\n",
  "runnable": true,
- "output": "attempt 1 failed (503 Service Unavailable); sleeping 0.32s\nattempt 2 failed (503 Service Unavailable); sleeping 0.03s\nresult: {'invoice': 'INV-1', 'amount_paise': 125050} | total calls: 3\namount Rs: 1250.5\nceilings: [0.5, 1.0, 2.0, 4.0, 8.0, 16.0, 30.0, 30.0]\nattempt 1 failed (429); sleeping 0.14s\nattempt 2 failed (429); sleeping 0.22s\ngave up: 429\n",
+ "output": "attempt 1 failed (503 Service Unavailable); sleeping 0.32s\nattempt 2 failed (503 Service Unavailable); sleeping 0.03s\nresult: {'invoice': 'INV-1', 'amount_paise': 125050} | total calls: 3\namount Rs: 1250.5\nceilings: [0.5, 1.0, 2.0, 4.0, 8.0, 16.0, 30.0, 30.0]\nattempt 1 failed (429); sleeping 0.14s\nattempt 2 failed (429); sleeping 0.22s\ngave up: 429",
  "exercise": {
   "task": "Ek function delay(attempt, base=1.0, cap=10.0, rng=random.random) likho jo full-jitter wait return kare. Check karo ki rng=lambda: 1.0 par attempts 0..5 ke liye ceiling [1, 2, 4, 8, 10, 10] aati hai.",
   "hint": "rng() * min(cap, base * 2 ** attempt)",
@@ -54,5 +54,6 @@
    "why": "Galat key retry se theek nahi hogi; sirf transient errors retry hote hain."
   }
  ],
- "takeaway": "Backoff + jitter + cap + max attempts: sirf transient errors par, aur sleep/rng inject karo taaki test easy rahe."
+ "takeaway": "Backoff + jitter + cap + max attempts: sirf transient errors par, aur sleep/rng inject karo taaki test easy rahe.",
+ "browser": true
 }

@@ -5,9 +5,9 @@
  "minutes": 25,
  "why": "Tumhare job mein LLM se transactions classify hongi aur result JSON mein aayega. LLM kabhi extra text, galat category ya bad amount bhej deta hai. Agar parse defensively nahi kiya to ek bad reply poori finance pipeline tod sakta hai.",
  "explain": [
-  "LLM ka output ek string hai, guaranteed JSON nahi. JS mein tum JSON.parse(text) try/catch mein daalte ho; Python mein json.loads(text) same kaam karta hai aur galat input par json.JSONDecodeError (ValueError ki subclass) throw karta hai.",
+  "LLM ka output ek string hai, guaranteed JSON nahi. C# mein tum JsonSerializer.Deserialize ko try/catch mein daalte ho; Python mein json.loads(text) same kaam karta hai aur galat input par json.JSONDecodeError (ValueError ki subclass) throw karta hai.",
   "Pehla step extract: LLM aksar ```json fences ya 'Sure! Here you go' jaisa text add kar deta hai. Isliye pehla balanced { ... } block nikaalo aur sirf use parse karo. Code mein extract_json() yahi karta hai (simple brace counting; braces wali strings ke andar ye fail ho sakta hai, real project mein isko test karo).",
-  "Doosra step validate: JSON valid hone ka matlab ye nahi ki data sahi hai. Check karo ki category allowed list mein hai ya nahi, aur amount number jaisa hai ya nahi. JS mein tum zod use karte ho; Python mein pydantic aisa library hai, par hum yahan plain code se concept samajh rahe hain.",
+  "Doosra step validate: JSON valid hone ka matlab ye nahi ki data sahi hai. Check karo ki category allowed list mein hai ya nahi, aur amount number jaisa hai ya nahi. C# mein tum FluentValidation ya DataAnnotations use karte ho; Python mein pydantic aisa library hai, par hum yahan plain code se concept samajh rahe hain.",
   "Money rule: amount ko float mein mat badlo. String se Decimal banao aur paise (integer) mein store karo, jaise '125.50' se 12550 paise.",
   "Teesra step: kabhi exception bahar mat jaane do. parse_llm() ek result deta hai, {ok: True, data} ya {ok: False, error}. Caller error dekh kar retry kare ya record ko manual review queue mein daale (retry agle lesson mein)."
  ],
@@ -54,5 +54,6 @@
    "why": "Money ke liye Decimal ya integer paise use hota hai, float nahi."
   }
  ],
- "takeaway": "LLM output pe bharosa mat karo: extract, parse, validate, aur error ko value ki tarah return karo."
+ "takeaway": "LLM output pe bharosa mat karo: extract, parse, validate, aur error ko value ki tarah return karo.",
+ "browser": true
 }

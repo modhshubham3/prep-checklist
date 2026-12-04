@@ -5,8 +5,8 @@
  "minutes": 25,
  "why": "Is job mein script Docker mein chalegi aur 7 saal ka finance data handle karegi. Agar image mein .env ya API keys chali gayi to leak ho sakti hai, aur root user se container chalana security risk hai. Chhoti, safe image se 'script ek bande par depend karti hai' wali problem bhi kam hoti hai, kyunki koi bhi same image build kar sakta hai.",
  "explain": [
-  ".dockerignore bilkul .gitignore jaisi file hai, lekin Docker ke liye. Jab tum `docker build .` chalate ho, poora folder (build context) Docker daemon ko bheja jaata hai. Agar .git, .venv, __pycache__ aur .env bhi context mein hain, to build slow hota hai aur `COPY . .` se secrets image ke andar ja sakte hain. JavaScript mein tum node_modules ko ignore karte ho, yahan .venv aur __pycache__ ka wahi role hai.",
-  "Slim image ka matlab chhota base image, jaise `python:3.13-slim` (Debian ka chhota version, bina extra tools ke). Chhoti image ka fayda: download/deploy fast, aur attack surface kam. Alpine bhi option hai, lekin Python ke kuch packages (jinke compiled wheels hote hain) Alpine par dikkat de sakte hain, isliye pehle slim se shuru karo. Ye JS ke `node:20-slim` jaisa hi concept hai.",
+  ".dockerignore bilkul .gitignore jaisi file hai, lekin Docker ke liye. Jab tum `docker build .` chalate ho, poora folder (build context) Docker daemon ko bheja jaata hai. Agar .git, .venv, __pycache__ aur .env bhi context mein hain, to build slow hota hai aur `COPY . .` se secrets image ke andar ja sakte hain. C# mein tum bin/ aur obj/ ko ignore karte ho, yahan .venv aur __pycache__ ka wahi role hai.",
+  "Slim image ka matlab chhota base image, jaise `python:3.13-slim` (Debian ka chhota version, bina extra tools ke). Chhoti image ka fayda: download/deploy fast, aur attack surface kam. Alpine bhi option hai, lekin Python ke kuch packages (jinke compiled wheels hote hain) Alpine par dikkat de sakte hain, isliye pehle slim se shuru karo. Ye .NET ke aspnet runtime image jaisa hi concept hai.",
   "Non-root user: by default container ke andar process root chalta hai. Agar app mein bug ya exploit ho, to attacker ko container ke andar full power milti hai. Isliye Dockerfile mein ek normal user banao (`useradd`) aur `USER app` likho. Uske baad ke saare commands aur CMD us user se chalenge.",
   "Layer caching ka tip: pehle sirf requirements.txt copy karke `pip install` chalao, phir baaki code copy karo. Code badalne par dependencies dobara install nahi hongi. `pip install --no-cache-dir` se pip ka cache image mein nahi rehta, to image aur chhoti hoti hai. `COPY --chown=app:app` se files us user ki ho jaati hain.",
   "Dhyan rahe: .dockerignore ki exact pattern syntax (jaise `**` aur `!` exceptions) Docker docs mein check kar lena, ye bilkul .gitignore jaisi nahi hai. Aur .dockerignore se .env ignore karne ke baad bhi, secrets runtime par environment variables ya secret manager se do, image mein bake mat karo. Yahan Docker nahi chal sakta, isliye code real-world Dockerfile hai aur exercise ek chhota Python linter hai."
@@ -54,5 +54,6 @@
    "why": "Dependency layer tab tak cache rehti hai jab tak requirements.txt na badle."
   }
  ],
- "takeaway": "Chhoti slim image, .dockerignore se secrets bahar, aur USER non-root: ye teeno har Python Dockerfile ka default hona chahiye."
+ "takeaway": "Chhoti slim image, .dockerignore se secrets bahar, aur USER non-root: ye teeno har Python Dockerfile ka default hona chahiye.",
+ "browser": false
 }

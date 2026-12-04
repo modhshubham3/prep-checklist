@@ -7,13 +7,13 @@
  "explain": [
   "Python mein type hints optional annotations hain, bilkul TypeScript ke types jaise dikhte hain: def f(x: int) -> str. Fark ye hai ki TS compiler error deta hai, par Python runtime hints ko ignore karta hai. Upar ke code mein add('2', '3') chal gaya aur '23' mila.",
   "Checking ke liye alag tool chalta hai (mypy ya pyright, jaise tsc). Editor (VS Code/Pylance) bhi hints dekh kar autocomplete aur warnings deta hai. Ye tools install karna alag step hai, is lesson mein hum sirf syntax seekh rahe hain.",
-  "Collections: list[str] = TS ka string[], dict[str, int] = Record<string, number>, tuple[int, str] = [number, string]. Python 3.9+ mein built-in list/dict seedha generic ki tarah use hote hain, typing.List purana tareeka hai.",
-  "Optional: JS mein T | null | undefined hota hai, Python mein sirf None hai. Optional[str] aur str | None dono same hain; Python 3.10+ mein str | None naya aur saaf style hai. Jab function None return kar sakta hai, caller ko None check karna padta hai, jaise find_sale mein.",
-  "TypedDict se dict ke keys aur unke types likh sakte ho, bilkul TS interface jaisa. Runtime pe ye normal dict hi rehta hai. Alias jaise Paise = int se code padhna aasan hota hai, aur paise hamesha int paise (ya Decimal) mein rakhte hain, float mein nahi."
+  "Collections: list[str] = C# ka List<string> (TS ka string[]), dict[str, int] = Dictionary<string, int> (TS ka Record<string, number>), tuple[int, str] = ValueTuple<int, string>. Python 3.9+ mein built-in list/dict seedha generic ki tarah use hote hain, typing.List purana tareeka hai.",
+  "Optional: C# mein int? / string? hota hai, Python mein `int | None` (ya Optional[int]) likhte hain. Optional[str] aur str | None dono same hain; Python 3.10+ mein str | None naya aur saaf style hai. Jab function None return kar sakta hai, caller ko None check karna padta hai, jaise find_sale mein.",
+  "TypedDict se dict ke keys aur unke types likh sakte ho, TS interface (ya C# record) jaisa. Runtime pe ye normal dict hi rehta hai. Alias jaise Paise = int se code padhna aasan hota hai, aur paise hamesha int paise (ya Decimal) mein rakhte hain, float mein nahi."
  ],
- "code": "from decimal import Decimal\nfrom typing import Optional, TypedDict\n\n# list[str], dict[str, int]: JS ke string[] aur Record<string, number> jaisa\nPaise = int  # alias: money integer paise mein\n\nclass Sale(TypedDict):\n    sku: str\n    qty: int\n    price_paise: Paise\n    note: Optional[str]      # str ya None (purana style)\n\ndef total_paise(sales: list[Sale]) -> Paise:\n    return sum(s[\"qty\"] * s[\"price_paise\"] for s in sales)\n\ndef find_sale(sales: list[Sale], sku: str) -> Sale | None:  # naya style X | None\n    for s in sales:\n        if s[\"sku\"] == sku:\n            return s\n    return None\n\ndef rupees(p: Paise) -> Decimal:\n    return Decimal(p) / 100\n\ndef by_sku(sales: list[Sale]) -> dict[str, int]:\n    out: dict[str, int] = {}\n    for s in sales:\n        out[s[\"sku\"]] = out.get(s[\"sku\"], 0) + s[\"qty\"]\n    return out\n\nsales: list[Sale] = [\n    {\"sku\": \"RICE\", \"qty\": 3, \"price_paise\": 6550, \"note\": None},\n    {\"sku\": \"DAL\", \"qty\": 2, \"price_paise\": 14000, \"note\": \"bulk\"},\n    {\"sku\": \"RICE\", \"qty\": 1, \"price_paise\": 6550, \"note\": None},\n]\nprint(total_paise(sales), rupees(total_paise(sales)))\nprint(by_sku(sales))\nprint(find_sale(sales, \"OIL\"))        # None\nprint(find_sale(sales, \"DAL\")[\"qty\"] if find_sale(sales, \"DAL\") else 0)\n# Hints runtime pe enforce nahi hote:\ndef add(a: int, b: int) -> int:\n    return a + b\nprint(add(\"2\", \"3\"))  # galat type, phir bhi chala: '23' (mypy/pyright pakdega)\nprint(add.__annotations__)",
+ "code": "from typing import Optional, TypedDict\n\nclass Invoice(TypedDict):\n    id: str\n    total_paise: int\n    tags: list[str]\n\ndef find(invoices: list[Invoice], id: str) -> Optional[Invoice]:    # C#: Invoice?\n    for inv in invoices:\n        if inv[\"id\"] == id:\n            return inv\n    return None\n\ndata: list[Invoice] = [{\"id\": \"INV-1\", \"total_paise\": 125050, \"tags\": [\"dairy\"]}]\nfound = find(data, \"INV-1\")\nprint(found[\"id\"] if found else \"nahi mila\", found[\"tags\"] if found else \"\")\nprint(find(data, \"INV-9\") is None)\n\nx: int = \"hello\"            # Python chalate waqt nahi rokta (pyright rokega)\nprint(type(x).__name__)",
  "runnable": true,
- "output": "<class 'dict'> Fresh Mart\nINV-1 True ['dairy']\nINV-2 False no tags\ntotal: 1350.49\nNone\n{\n  \"none\": null,\n  \"ok\": true,\n  \"total\": \"1350.49\"\n}\n1250.50\nbad json: Expecting property name enclosed in double quotes",
+ "output": "INV-1 ['dairy']\nTrue\nstr",
  "exercise": {
   "task": "Ek function avg_paise(values) likho jo paise ki list ka integer average (// se) return kare, aur khali list par None. Poore signature par type hints lagao.",
   "hint": "Return type int | None hoga. Pehle if not values check karo.",
@@ -32,7 +32,7 @@
    "why": "add('2','3') chal gaya aur '23' diya; hints runtime pe enforce nahi hote."
   },
   {
-   "q": "TS ke string[] ka Python hint kya hai?",
+   "q": "C# ke List<string> ka Python hint kya hai?",
    "options": [
     "array[str]",
     "str[]",
@@ -54,5 +54,6 @@
    "why": "Loop mein match na mile to function None return karta hai, isliye caller ko check karna padta hai."
   }
  ],
- "takeaway": "Type hints runtime pe nahi, tools aur padhne walon ke liye hote hain: list[str], dict[str, int], X | None likho aur paise int paise mein rakho."
+ "takeaway": "Type hints runtime pe nahi, tools aur padhne walon ke liye hote hain: list[str], dict[str, int], X | None likho aur paise int paise mein rakho.",
+ "browser": true
 }

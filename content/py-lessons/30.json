@@ -5,7 +5,7 @@
  "minutes": 30,
  "why": "Job mein 7 saal ka data finance API se aayega, aur real API pe test karna slow, risky aur kabhi-kabhi paid hota hai. Fake local server se tum retry, error aur timeout logic bina network ke test kar sakte ho. Isse 'script sirf ek bande pe depend karti hai' wali problem bhi kam hoti hai, kyunki tests batate hain code kaam kar raha hai ya nahi.",
  "explain": [
-  "JavaScript mein tum shayad msw ya nock use karte ho API mock karne ke liye, ya Express ka chhota server test mein chala dete ho. Python mein same idea hai: standard library ka http.server ek real HTTP server hai jo tumhare machine pe chalta hai, aur tumhara client usse bilkul real API ki tarah baat karta hai.",
+  "C# mein tum WireMock ya HttpMessageHandler ka fake use karke API mock karte ho, ya test mein chhota local server chala dete ho. Python mein same idea hai: standard library ka http.server ek real HTTP server hai jo tumhare machine pe chalta hai, aur tumhara client usse bilkul real API ki tarah baat karta hai.",
   "Trick yeh hai ki client function ko base_url parameter se lo, hardcode mat karo. Production mein base_url real API ka hoga, test mein 'http://127.0.0.1:<port>' jo fake server ka hai. Port 0 dene se OS khud ek free port de deta hai, to tests parallel mein bhi clash nahi karte (srv.server_port se port milta hai).",
   "Server ko daemon thread mein chalate hain (threading.Thread(..., daemon=True)), taaki main code aage badh sake aur program band hone pe thread apne aap khatam ho jaye. Test ke end mein srv.shutdown() call karo. Pytest mein yeh normally fixture mein hota hai, par idea wahi hai.",
   "Fake server se tum failures bhi simulate kar sakte ho jo real API se maangna mushkil hai: pehli do calls pe 503, phir success. Upar ke code mein counter se yeh hota hai, aur client ka retry logic prove ho jata hai. Dhyan rahe: 5xx (server error) pe retry karna theek hai, par 4xx (jaise 404 ya 401) pe retry nahi karte, kyunki wahan galti hamari request mein hai.",
@@ -54,5 +54,6 @@
    "why": "4xx matlab request mein galti hai, retry se wahi galti repeat hogi; 5xx server-side hota hai to retry ka matlab banta hai."
   }
  ],
- "takeaway": "Client mein base_url parameter rakho, test mein local fake server chalao, aur retry sirf 5xx pe karo."
+ "takeaway": "Client mein base_url parameter rakho, test mein local fake server chalao, aur retry sirf 5xx pe karo.",
+ "browser": false
 }

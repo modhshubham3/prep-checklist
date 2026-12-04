@@ -159,14 +159,14 @@ function lesson(n){
   var l=L.filter(function(x){return x.n===n})[0];
   if(!l){$("main").innerHTML='<div class="card">Ye lesson abhi bana nahi hai.</div>';return}
   var q=S.quiz[n]||{};
-  var h='<div class="card"><h1>'+l.n+'. '+esc(l.title)+'</h1><div class="meta">'+esc(WEEKS[l.week]||"")+' | '+l.minutes+' min '+(l.runnable?'<span class="tag">code chala sakte ho</span>':'<span class="tag">sirf padho (yahan chalega nahi)</span>')+'</div>';
+  var h='<div class="card"><h1>'+l.n+'. '+esc(l.title)+'</h1><div class="meta">'+esc(WEEKS[l.week]||"")+' | '+l.minutes+' min '+(l.runnable&&l.browser!==false?'<span class="tag">code browser mein chala sakte ho</span>':l.runnable?'<span class="tag">apne computer par chalao (asli output niche)</span>':'<span class="tag">sirf padho (yahan chalega nahi)</span>')+'</div>';
   h+='<div class="tk" style="margin-top:0"><b>Kyun zaroori:</b> '+esc(l.why)+'</div>';
   h+='<h2>Samjho</h2>'+l.explain.map(function(p){return '<p>'+esc(p)+'</p>'}).join("");
   h+=viz(n)+enrich(n);
   h+='<h2>Code</h2><textarea class="code" id="c1" spellcheck="false"></textarea>';
-  if(l.runnable)h+='<button class="b" data-run="c1" data-out="o1">Run</button>';
+  if(l.runnable&&l.browser!==false)h+='<button class="b" data-run="c1" data-out="o1">Run</button>';
   h+='<button class="b g" data-reset="c1">Original code</button>';
-  h+='<div class="lbl">'+(l.runnable?'Expected output:':'Output:')+'</div><pre class="out" id="o1">'+esc(l.runnable?l.output:"(ye code real-world snippet hai, yahan chalega nahi)")+'</pre>';
+  h+='<div class="lbl">'+(l.runnable?'Expected output (asli run se):':'Output:')+'</div><pre class="out" id="o1">'+esc(l.runnable?l.output:"(ye code real-world snippet hai, yahan chalega nahi)")+'</pre>';
   h+='<h2>Exercise</h2><p>'+esc(l.exercise.task)+'</p><details><summary>Hint</summary><p>'+esc(l.exercise.hint)+'</p></details>';
   h+='<textarea class="code" id="c2" spellcheck="false" placeholder="# apna code yahan likho"></textarea><button class="b" data-run="c2" data-out="o2">Run</button><pre class="out" id="o2"></pre>';
   h+='<details><summary>Solution dekho (pehle khud try karo)</summary><pre class="out">'+esc(l.exercise.solution)+'</pre></details>';

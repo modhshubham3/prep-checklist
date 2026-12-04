@@ -5,9 +5,9 @@
  "minutes": 25,
  "why": "Job mein 7 saal ka data aur employee performance matrix store karna hai. sqlite3 Python ke saath built-in aata hai, koi server install nahi chahiye. Ek chhoti .db file se tum prototype aur local reports bana sakte ho, aur script ek insaan ke laptop pe nahi atkegi.",
  "explain": [
-  "sqlite3 ek database hai jo ek single file (ya memory) mein rehta hai. Python ki standard library mein built-in hai, to pip install nahi. JS mein jaise better-sqlite3 use karte ho, waise hi yahan `import sqlite3`.",
+  "sqlite3 ek database hai jo ek single file (ya memory) mein rehta hai. Python ki standard library mein built-in hai, to pip install nahi. C# mein jaise Microsoft.Data.Sqlite use karte ho, waise hi yahan `import sqlite3`.",
   "Flow: sqlite3.connect() se connection lo, conn.execute() se SQL chalao, aur result rows pe loop karo. Path ki jagah \":memory:\" doge to database sirf RAM mein banta hai, testing ke liye perfect. Real use mein file path doge, jaise \"store.db\".",
-  "Hamesha `?` placeholders use karo aur values alag tuple mein do. f-string se SQL banana SQL injection ka darwaza hai, bilkul jaise JS mein template string se query banana. executemany() se ek saath bahut rows insert hoti hain.",
+  "Hamesha `?` placeholders use karo aur values alag tuple mein do. f-string se SQL banana SQL injection ka darwaza hai, bilkul jaise C# mein string interpolation se query banana. executemany() se ek saath bahut rows insert hoti hain.",
   "`with conn:` ek transaction banata hai: andar sab theek chala to commit, exception aaya to rollback. Dhyan rahe, yeh connection close nahi karta, close alag se karna padta hai. Finance data mein yeh important hai, aadhi-adhuri writes nahi chahiye.",
   "conn.row_factory = sqlite3.Row set karo to row ko r['store'] jaise naam se access kar sakte ho, tuple index yaad rakhne ki zarurat nahi. Paisa integer paise mein store kiya hai (amount_paise), float mein nahi, aur sirf display ke time Decimal se rupees banaya."
  ],
@@ -54,5 +54,6 @@
    "why": "amount_paise INTEGER column use hua, taaki float rounding errors na aayein."
   }
  ],
- "takeaway": "sqlite3 built-in hai: connect, ? placeholders, with conn: transaction, aur paisa integer paise mein."
+ "takeaway": "sqlite3 built-in hai: connect, ? placeholders, with conn: transaction, aur paisa integer paise mein.",
+ "browser": true
 }

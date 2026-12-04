@@ -5,13 +5,13 @@
  "minutes": 25,
  "why": "Job mein employee performance matrix banana hai: processing time, accuracy, follow-ups per employee. Ye sab ek SQL GROUP BY query se nikal sakta hai. Sqlite Python ke saath built-in aata hai, to bina server ke practice ho jata hai.",
  "explain": [
-  "GROUP BY user ka matlab: table ki rows ko user ke hisaab se buckets mein baanto, phir har bucket par aggregate functions chalao (COUNT, SUM, AVG, MIN, MAX). JavaScript mein ye arr.reduce() se grouping karne jaisa hai, par yahan database khud karta hai.",
+  "GROUP BY user ka matlab: table ki rows ko user ke hisaab se buckets mein baanto, phir har bucket par aggregate functions chalao (COUNT, SUM, AVG, MIN, MAX). C# mein ye LINQ GroupBy().Select(g => g.Sum()) jaisa hai, par yahan database khud karta hai.",
   "Rule: SELECT mein ya to GROUP BY wala column hoga, ya aggregate function. Isliye 'user' ke saath COUNT(*) aur AVG(duration_sec) likh sakte hain.",
   "Accuracy ka trick: agar correct column 0 ya 1 hai, to AVG(correct) seedha accuracy fraction deta hai. 100.0 se multiply karo to percent mil jata hai. 100.0 likhna zaroori hai, warna integer division ho sakta hai.",
   "WHERE aur HAVING ka fark: WHERE rows ko GROUP BY se pehle filter karta hai, HAVING groups ko aggregate ke baad filter karta hai. Jaise HAVING COUNT(*) >= 3 matlab sirf wo users jinke kam se kam 3 tasks hain. Is example mein ravi ke sirf 2 tasks hain, isliye wo output se gayab hai.",
   "Python mein sqlite3 module standard library mein hai. Values ke liye ? placeholders use karo (executemany), string jod ke query mat banao, warna SQL injection ka risk hota hai. Durations integer seconds mein rakhe hain."
  ],
- "code": "import sqlite3\n\n# In-memory DB: koi file nahi banegi\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"\"\"CREATE TABLE task_events (\n    user TEXT, duration_sec INTEGER, correct INTEGER, followups INTEGER)\"\"\")\n\nrows = [\n    (\"asha\", 120, 1, 0), (\"asha\", 200, 1, 1), (\"asha\", 160, 0, 2),\n    (\"ravi\", 300, 1, 0), (\"ravi\", 240, 1, 0),\n    (\"meena\", 90, 0, 3), (\"meena\", 110, 1, 1), (\"meena\", 100, 1, 0),\n]\ncon.executemany(\"INSERT INTO task_events VALUES (?,?,?,?)\", rows)\n\n# GROUP BY: JS ke reduce() jaisa, par DB ke andar\n# correct 0/1 hai, isliye AVG(correct) = accuracy\nquery = \"\"\"\nSELECT user,\n       COUNT(*)                       AS tasks,\n       ROUND(AVG(duration_sec), 1)    AS avg_sec,\n       ROUND(100.0 * AVG(correct), 1) AS accuracy_pct,\n       SUM(followups)                 AS total_followups\nFROM task_events\nGROUP BY user\nHAVING COUNT(*) >= 3          -- HAVING = group ke baad filter\nORDER BY accuracy_pct DESC, user\n\"\"\"\nfor r in con.execute(query):\n    print(r)\n\n# WHERE row-level filter hai, GROUP BY se pehle chalta hai\nn = con.execute(\"SELECT COUNT(*) FROM task_events WHERE correct = 0\").fetchone()[0]\nprint(\"wrong tasks:\", n)",
+ "code": "import sqlite3\n\n# In-memory DB: koi file nahi banegi\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"\"\"CREATE TABLE task_events (\n    user TEXT, duration_sec INTEGER, correct INTEGER, followups INTEGER)\"\"\")\n\nrows = [\n    (\"asha\", 120, 1, 0), (\"asha\", 200, 1, 1), (\"asha\", 160, 0, 2),\n    (\"ravi\", 300, 1, 0), (\"ravi\", 240, 1, 0),\n    (\"meena\", 90, 0, 3), (\"meena\", 110, 1, 1), (\"meena\", 100, 1, 0),\n]\ncon.executemany(\"INSERT INTO task_events VALUES (?,?,?,?)\", rows)\n\n# GROUP BY: LINQ GroupBy jaisa, par DB ke andar\n# correct 0/1 hai, isliye AVG(correct) = accuracy\nquery = \"\"\"\nSELECT user,\n       COUNT(*)                       AS tasks,\n       ROUND(AVG(duration_sec), 1)    AS avg_sec,\n       ROUND(100.0 * AVG(correct), 1) AS accuracy_pct,\n       SUM(followups)                 AS total_followups\nFROM task_events\nGROUP BY user\nHAVING COUNT(*) >= 3          -- HAVING = group ke baad filter\nORDER BY accuracy_pct DESC, user\n\"\"\"\nfor r in con.execute(query):\n    print(r)\n\n# WHERE row-level filter hai, GROUP BY se pehle chalta hai\nn = con.execute(\"SELECT COUNT(*) FROM task_events WHERE correct = 0\").fetchone()[0]\nprint(\"wrong tasks:\", n)",
  "runnable": true,
  "output": "('asha', 3, 160.0, 66.7, 3)\n('meena', 3, 100.0, 66.7, 4)\nwrong tasks: 2",
  "exercise": {
@@ -54,5 +54,6 @@
    "why": "Non-aggregated columns grouping column hone chahiye."
   }
  ],
- "takeaway": "GROUP BY + COUNT/AVG/SUM se ek query mein poori per-user performance table ban jati hai; WHERE rows filter karta hai, HAVING groups."
+ "takeaway": "GROUP BY + COUNT/AVG/SUM se ek query mein poori per-user performance table ban jati hai; WHERE rows filter karta hai, HAVING groups.",
+ "browser": true
 }

@@ -5,9 +5,9 @@
  "minutes": 25,
  "why": "Is job mein 7 saal ka grocery data files mein save aur read hoga (raw API responses, CSV, logs). pathlib aur with open sahi aate hon toh script kisi ek bande par depend nahi karegi, koi bhi folder structure samajh sakta hai.",
  "explain": [
-  "JS mein tum fs.readFileSync aur path.join use karte ho. Python mein pathlib.Path ek object hai jo path ko represent karta hai: Path('data') / 'raw' / 'a.csv'. Yahan '/' operator path jodta hai, aur Windows/Linux dono par sahi chalta hai.",
+  "C# mein tum File.ReadAllText aur Path.Combine use karte ho. Python mein pathlib.Path ek object hai jo path ko represent karta hai: Path('data') / 'raw' / 'a.csv'. Yahan '/' operator path jodta hai, aur Windows/Linux dono par sahi chalta hai.",
   "Path ke methods: .exists(), .mkdir(parents=True, exist_ok=True) (mkdir -p jaisa), .glob('*.csv') (files dhundna), .name, .stem, .suffix, .read_text(), .write_text(). Chhoti files ke liye read_text/write_text kaafi hain.",
-  "with open(path, 'w', encoding='utf-8') as fh: ... ek context manager hai. Block khatam hote hi file apne aap close ho jaati hai, error aaye tab bhi (JS ke try/finally + close jaisa, par automatic). Mode: 'r' read, 'w' write (purana content mita deta hai), 'a' append.",
+  "with open(path, 'w', encoding='utf-8') as fh: ... ek context manager hai. Block khatam hote hi file apne aap close ho jaati hai, error aaye tab bhi (C# ke using block jaisa). Mode: 'r' read, 'w' write (purana content mita deta hai), 'a' append.",
   "Badi file ho (7 saal ka data) toh poori file memory mein mat laao. 'for line in fh' line-by-line padhta hai, memory kam lagti hai. Hamesha encoding='utf-8' likho, warna machine ke default par depend karoge.",
   "Missing file par FileNotFoundError aata hai; ise try/except se pakad sakte ho (exceptions ka lesson aage aayega). Paisa hamesha integer paise mein rakho, float mein nahi."
  ],
@@ -54,5 +54,6 @@
    "why": "'w' truncate karta hai; jodne ke liye 'a' use karo."
   }
  ],
- "takeaway": "Path se paths jodo, with open se files kholo, utf-8 likho, aur badi files line-by-line padho."
+ "takeaway": "Path se paths jodo, with open se files kholo, utf-8 likho, aur badi files line-by-line padho.",
+ "browser": true
 }

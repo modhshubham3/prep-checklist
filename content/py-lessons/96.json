@@ -53,5 +53,6 @@
    "why": "Tez par galat jawab bekaar hai."
   }
  ],
- "takeaway": "Pehle sahi, phir naapo, phir vectorise. Loop-per-row 7 saal ke data par bhaari padta hai."
+ "takeaway": "Pehle sahi, phir naapo, phir vectorise. Loop-per-row 7 saal ke data par bhaari padta hai.",
+ "browser": true
 }

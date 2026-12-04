@@ -5,9 +5,9 @@
  "minutes": 25,
  "why": "Tumhe 7 saal ke grocery records pandas mein load karne hain, aur wo lakhon rows honge. Galat dtype se RAM bharti hai aur script slow chalti hai, on-prem server pe ye dard badhta hai. Sahi dtypes se wahi data kai guna chhota ho jata hai.",
  "explain": [
-  "Pandas mein har column ka ek dtype hota hai, jaise JS typed arrays (Int16Array, Float64Array) ka type. Default mein integers int64 (8 bytes) bante hain, chahe values chhoti hon. df.dtypes se dekh lo kaunsa column kya hai.",
+  "Pandas mein har column ka ek dtype hota hai, jaise C# mein int[] aur double[] ka type. Default mein integers int64 (8 bytes) bante hain, chahe values chhoti hon. df.dtypes se dekh lo kaunsa column kya hai.",
   "Text columns (store name, status) sabse zyada memory khate hain, kyunki har row mein poori string alag object ke roop mein store hoti hai. Newer pandas versions (jo maine yahan chalaya) mein ye 'str' type dikhta hai; purane versions mein 'object'. Dono ka memory-behaviour is lesson ke liye same samjho.",
-  "Category dtype ka idea JS ke enum jaisa hai: unique values (PAID, PENDING, REFUND) ek baar store hoti hain, aur har row mein sirf ek chhota integer code. Jab column mein values kam unique hon aur baar baar repeat hon (store, status, department), tab astype('category') bahut memory bachata hai.",
+  "Category dtype ka idea C# ke enum jaisa hai: unique values (PAID, PENDING, REFUND) ek baar store hoti hain, aur har row mein sirf ek chhota integer code. Jab column mein values kam unique hon aur baar baar repeat hon (store, status, department), tab astype('category') bahut memory bachata hai.",
   "Integers ke liye pd.to_numeric(col, downcast='integer') sabse chhota int type chun leta hai jisme saari values fit hon. Dhyan rakho: agar baad mein badi value aayi to overflow ka risk hai, isliye pehle max value check karo. Paise ko hamesha integer mein rakho, float mein nahi.",
   "Memory naapne ke liye df.memory_usage(deep=True).sum() use karo. deep=True zaroori hai, warna text columns ki asli size nahi dikhti. Exact bytes tumhari pandas version aur machine pe thode alag ho sakte hain."
  ],
@@ -54,5 +54,6 @@
    "why": "Chhote int type mein badi value overflow kar sakti hai."
   }
  ],
- "takeaway": "Repeating text ko category aur integers ko chhote dtype mein badlo, aur memory_usage(deep=True) se naapo."
+ "takeaway": "Repeating text ko category aur integers ko chhote dtype mein badlo, aur memory_usage(deep=True) se naapo.",
+ "browser": true
 }

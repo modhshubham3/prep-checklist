@@ -53,5 +53,6 @@
    "why": "Symptom, check, fix aur escalate ek entry banate hain."
   }
  ],
- "takeaway": "Do chhote documents (architecture note + runbook) bus-factor sabse jaldi ghataate hain."
+ "takeaway": "Do chhote documents (architecture note + runbook) bus-factor sabse jaldi ghataate hain.",
+ "browser": true
 }
