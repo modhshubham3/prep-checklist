@@ -96,7 +96,9 @@ var KEY="python-academy-v1";
 var DEF={done:{},quiz:{},code:{},log:[],notes:"",chk:{},jd:"2027-01-18",place:{hist:[],gaps:[]}};
 var S=JSON.parse(JSON.stringify(DEF));
 try{var r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}writeSum()}
+/* A small summary the Prep site reads (js/py.js) to show Python progress on the Android pinned card; written on every save and once at start. */
+function writeSum(){try{var s=stats();localStorage.setItem("python-academy-sum",JSON.stringify({d:L.filter(function(l){return S.done[l.n]}).map(function(l){return l.n}),qc:s.qc,qt:s.qt,hrs:s.hrs,jd:S.jd,at:Date.now()}))}catch(e){}}
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function today(){var d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)}
@@ -343,7 +345,7 @@ function mountVisuals(){document.querySelectorAll(".vz[data-v]").forEach(functio
 /* #v=<id>: the explainer alone, autoplaying (used by tools/record-py-videos.js to make the mp4 files) */
 var vm=/^#v=([a-z0-9]+)$/.exec(location.hash),VV=vm&&VZ.filter(function(v){return v.id===vm[1]})[0];
 if(VV){document.body.dataset.view="video";document.body.innerHTML='<div id="vrec"><h1>'+esc(VV.title)+'</h1><div id="vhost"></div></div>';var vh=document.getElementById("vhost");mountVisual(vh,Object.assign({},VV,{video:null}));setTimeout(function(){vh._play()},800)}
-else show();
+else{show();writeSum()}
 </script>
 </body>
 </html>

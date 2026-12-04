@@ -4,6 +4,7 @@
 // The sync code is the key (it is the password of the progress record already); nothing here is readable without it.
 const { redis } = require("./_redis");
 const QUESTIONS = require("./_questions.json");
+const LESSONS = require("./_pylessons.json");          // [n, title, minutes] (built by tools/build-py.js)
 
 const CODE_RE = /^[A-Za-z0-9_-]{20,64}$/;
 const TARGET = 5;                                   // practice target per day (the bar on the card)
@@ -20,7 +21,28 @@ async function load(code) {
   return { e: (isNew ? raw.e : raw) || {}, x: (isNew ? raw.x : null) || {} };
 }
 
-function compute(rec, now) {
+/* Python Academy progress lives on the device that studied it (the academy page keeps it in localStorage, not synced), so each device that has
+   the sync code sends a small summary: py:<code> is a hash device -> summary. The card uses the one furthest along (ties: the newest). */
+async function loadPy(code) {
+  try {
+    const flat = (await redis(["HGETALL", "py:" + code])) || [], arr = Array.isArray(flat) ? flat : Object.entries(flat).flat();
+    let best = null;
+    for (let i = 0; i < arr.length; i += 2) {
+      const v = parse(arr[i + 1]); if (!v || !Array.isArray(v.d)) continue;
+      if (!best || v.d.length > best.d.length || (v.d.length === best.d.length && v.at > best.at)) best = v;
+    }
+    return best;
+  } catch (e) { return null; }
+}
+function pyCard(v, now) {
+  if (!v) return null;
+  const done = new Set(v.d), nx = LESSONS.find(l => !done.has(l[0]));
+  const days = /^\d{4}-\d{2}-\d{2}$/.test(v.jd || "") ? Math.round((Date.parse(v.jd) - Date.parse(istDay(now))) / 86400000) : null;
+  return { done: v.d.filter(n => LESSONS.some(l => l[0] === n)).length, total: LESSONS.length, hrs: Math.round((v.hrs || 0) * 10) / 10, qc: v.qc || 0, qt: v.qt || 0, days,
+    next: nx ? { n: nx[0], title: clip(nx[1], 60), minutes: nx[2] } : null };
+}
+
+function compute(rec, now, py) {
   const e = rec.e, x = rec.x;
   const mark = q => e["a:" + q.id] && e["a:" + q.id].v || null;
   const groups = {};
@@ -60,9 +82,9 @@ function compute(rec, now) {
   }
   if (follow) follow.days = Math.round((Date.parse(follow.fu) - Date.parse(t0)) / 86400000);
 
-  return { at: new Date(now).toISOString(), target: TARGET, today, streak, total, haan, thoda, naa, weak, next, follow };
+  return { at: new Date(now).toISOString(), target: TARGET, today, streak, total, haan, thoda, naa, weak, next, follow, py: pyCard(py, now) };
 }
 
-async function status(code, now) { const rec = await load(code); return rec ? compute(rec, now || Date.now()) : null; }
+async function status(code, now) { const rec = await load(code); return rec ? compute(rec, now || Date.now(), await loadPy(code)) : null; }
 
-module.exports = { status, compute, load, CODE_RE };
+module.exports = { status, compute, load, loadPy, CODE_RE };

@@ -217,8 +217,8 @@ public class PinService extends Service {
         int n = weak == null ? 0 : weak.length();
         big.setViewVisibility(R.id.b_head2, n > 0 ? View.VISIBLE : View.GONE);
         big.setTextViewText(R.id.b_head2, "KAMZOR TOPIC");
-        int[][] ids = {{R.id.j1, R.id.j1_n, R.id.j1_s, R.id.j1_f, R.id.j1_b}, {R.id.j2, R.id.j2_n, R.id.j2_s, R.id.j2_f, R.id.j2_b}};
-        for (int i = 0; i < 2; i++) {
+        int[][] ids = {{R.id.j1, R.id.j1_n, R.id.j1_s, R.id.j1_f, R.id.j1_b}};
+        for (int i = 0; i < 1; i++) {
             int[] r = ids[i];
             if (i >= n) { big.setViewVisibility(r[0], View.GONE); continue; }
             JSONObject w = weak.optJSONObject(i);
@@ -234,7 +234,25 @@ public class PinService extends Service {
                 big.setColorStateList(r[4], "setProgressTintList", android.content.res.ColorStateList.valueOf(c));
             }
         }
+        // Python Academy: the progress stays on the device that studied it; the Prep page sends a summary (js/py.js)
+        JSONObject py = s.optJSONObject("py");
+        if (py == null) {
+            big.setTextViewText(R.id.py_head, "PYTHON ACADEMY");
+            big.setProgressBar(R.id.py_bar, 100, 0, false);
+            big.setTextViewText(R.id.py_next, "Abhi data nahi aaya: Prep me Python tab ek baar kholo");
+        } else {
+            int pd = py.optInt("done"), pt = Math.max(1, py.optInt("total", 100));
+            StringBuilder ph = new StringBuilder("PYTHON ACADEMY \u00b7 " + pd + " / " + pt + " LESSONS");
+            if (!py.isNull("days")) ph.append(" \u00b7 ").append(py.optInt("days")).append(" DIN BACHE");
+            big.setTextViewText(R.id.py_head, ph.toString());
+            big.setProgressBar(R.id.py_bar, 100, Math.min(100, pd * 100 / pt), false);
+            JSONObject pnx = py.optJSONObject("next");
+            StringBuilder pn = new StringBuilder(pnx == null ? "Saare lessons complete!" : "Agla: " + pnx.optInt("n") + ". " + clip(pnx.optString("title"), 38) + " \u00b7 " + pnx.optInt("minutes") + " min");
+            if (py.optDouble("hrs") > 0) pn.append(" \u00b7 ").append(py.optDouble("hrs")).append(" ghante");
+            big.setTextViewText(R.id.py_next, pn.toString());
+        }
         StringBuilder foot = new StringBuilder();
+        if (known + s.optInt("thoda") + s.optInt("naa") == 0 && done == 0 && streak == 0) foot.append("Is sync code par abhi progress nahi (purana code ho to Me \u2192 Sync) \u00b7 ");
         if (streak > 0) foot.append("🔥 ").append(streak).append(" din streak · ");
         if (fu != null) foot.append("Follow-up: ").append(fu.optString("c")).append(" (").append(when(fu.optInt("days"))).append(") · ");
         foot.append("update ").append(new java.text.SimpleDateFormat("h:mm a", java.util.Locale.ENGLISH).format(new java.util.Date(at)));

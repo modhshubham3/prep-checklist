@@ -183,6 +183,13 @@ const run = async () => {
   let pm = await post({ action: "pinmark", code: PC, qid: qb.id, v: "haan" });
   ok("pinmark: marks, and answers with the fresh card (next moves on)", pm.ok === true && pm.status.haan === 2 && pm.status.next.id === qa.id);
   ok("pinmark: wrong code / question / value refused", (await post({ action: "pinmark", code: "x".repeat(30), qid: qa.id, v: "haan" }))._c === 404 && (await post({ action: "pinmark", code: PC, qid: "nosuchid", v: "haan" }))._c === 400 && (await post({ action: "pinmark", code: PC, qid: qa.id, v: "x" }))._c === 400);
+  /* ---- Python Academy on the card: a device sends its summary, the furthest-along one is used ---- */
+  ok("pin: no python summary yet -> null", (await call(push, { method: "GET", query: { pin: "1", code: PC } })).py === null);
+  ok("pypush: needs a real sync code and a sane body", (await post({ action: "pypush", code: "x".repeat(30), device: "abc", py: { d: [1] } }))._c === 404 && (await post({ action: "pypush", code: PC, device: "BAD!", py: { d: [1] } }))._c === 400 && (await post({ action: "pypush", code: PC, device: "abc", py: {} }))._c === 400);
+  await post({ action: "pypush", code: PC, device: "dev1", py: { d: [1, 2, 3, 3, 999, "x"], qc: 4, qt: 9, hrs: 3.46, jd: "2999-01-10" } });
+  await post({ action: "pypush", code: PC, device: "dev2", py: { d: [], qc: 0, qt: 0, hrs: 0, jd: "2999-01-10" } });          // a fresh device with nothing must not hide real progress
+  pn = await call(push, { method: "GET", query: { pin: "1", code: PC } });
+  ok("pin: python card from the furthest-along device (3 lessons, junk dropped, next is lesson 4)", pn.py && pn.py.done === 3 && pn.py.total === 100 && pn.py.next.n === 4 && pn.py.hrs === 3.5 && pn.py.qc === 4 && pn.py.days > 0);
 
   console.log(bad ? "\n" + bad + " check(s) FAILED" : "\nOK — all notification checks passed");
   process.exit(bad ? 1 : 0);

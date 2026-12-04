@@ -3,7 +3,7 @@
 // Same-origin files: cache-first with background revalidation (stale-while-revalidate). A launch never waits on
 // the network; the fresh copy is stored for the next launch. Bump CACHE on every deploy so the precache is rebuilt.
 // The QR library CDN: cache-first. The sync / push APIs are never cached: progress must always be live.
-const CACHE = "prep-v22";
+const CACHE = "prep-v23";
 const SHELL = [
   "/", "/index.html",
   "/css/style.css", "/css/skin.css", "/css/platform.css", "/css/lamplight.css", "/css/mascot.css", "/css/friday.css",

@@ -2,6 +2,7 @@
 //   GET  /api/push                                 -> { configured, publicKey }
 //   POST /api/push { subscription }                -> remember this phone (at most 10)
 //   POST /api/push { unsubscribe: true, endpoint } -> forget it
+//   POST /api/push { action:"pypush", code, device, py:{d:[done lesson numbers], qc, qt, hrs, jd} } -> this device's Python Academy summary (py:<code>)
 //   GET  /api/push?pin=1&code=<sync code>          -> the Android app's pinned card (api/_pin.js); POST { action:"pinmark", code, qid, v } marks from it
 //   POST /api/push { test: true, subscription }    -> send a test to THAT phone only
 //   POST /api/push { action: "status" | "settings" | "remove" | "clear-log" | "snooze" | "unsnooze" | "mark", subscription, ... }
@@ -83,6 +84,18 @@ module.exports = async function (req, res) {
       if (!(await PIN.load(body.code))) return res.status(404).json({ error: "Sync code nahi mila" });
       await markInSync(body.code, q.id, body.v, Date.now());
       return res.status(200).json({ ok: true, status: await PIN.status(body.code) });
+    }
+    if (body.action === "pypush") {                                      // this device's Python Academy summary, for the Android card
+      const code = body.code, py = body.py || {}, dev = String(body.device || "");
+      if (!(await PIN.load(code))) return res.status(404).json({ error: "Sync code nahi mila" });
+      if (!/^[a-z0-9]{3,12}$/.test(dev) || !Array.isArray(py.d)) return res.status(400).json({ error: "py theek nahi hai" });
+      const num = (v, max) => Number.isFinite(v) && v >= 0 && v <= max ? v : 0;
+      const d = [...new Set(py.d.filter(n => Number.isInteger(n) && n >= 1 && n <= 100))].sort((a, b) => a - b);
+      const row = { d, qc: Math.floor(num(py.qc, 1000)), qt: Math.floor(num(py.qt, 1000)), hrs: num(py.hrs, 5000), jd: /^\d{4}-\d{2}-\d{2}$/.test(py.jd || "") ? py.jd : "", at: Date.now() };
+      const flat = (await redis(["HGETALL", "py:" + code])) || [], have = (Array.isArray(flat) ? flat : Object.entries(flat).flat()).filter((_, i) => i % 2 === 0);
+      if (have.length >= 10 && !have.includes(dev)) return res.status(409).json({ error: "Bahut zyada devices" });
+      await redis(["HSET", "py:" + code, dev, JSON.stringify(row)]);
+      return res.status(200).json({ ok: true });
     }
     if (body.unsubscribe) {
       if (typeof body.endpoint === "string") { await redis(["HDEL", "pushsubs", key(body.endpoint)]); await N.dropDevice(key(body.endpoint)); }
