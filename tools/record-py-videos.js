@@ -32,8 +32,9 @@ async function record(browser, v) {
 
 (async () => {
   const browser = await chromium.launch();
-  for (let i = 0; i < list.length; i += 4) {                              // four at a time: the recordings run in real time
-    const done = await Promise.all(list.slice(i, i + 4).map(v => record(browser, v)));
+  const par = +process.env.PARALLEL || 4;
+  for (let i = 0; i < list.length; i += par) {                           // a few at a time: the recordings run in real time
+    const done = await Promise.all(list.slice(i, i + par).map(v => record(browser, v)));
     done.forEach(f => console.log("wrote " + path.relative(root, f) + " (" + Math.round(fs.statSync(f).size / 1024) + " KB)"));
   }
   await browser.close();

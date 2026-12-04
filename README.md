@@ -59,7 +59,7 @@ The build validates every lesson (keys, 3 quiz questions with 4 options, answer 
 commit the JSON and the built page. The page also has **C# se Python** (`content/py-bridge.json`: 46 side-by-side rows for a .NET / Angular developer, built in by the same script;
 Python snippets are run when the file is written, C# / TypeScript ones are text only) and a **Level check** (placement test).
 Each lesson also has three short boxes (`content/py-enrich.json`: simple explanation, what happens under the hood, an example from the
-grocery / finance job; the build requires all 100), and 14 lessons have an **animated explainer** (`content/py-visuals.json`): a data-driven
+grocery / finance job; the build requires all 100), and every lesson has an **animated explainer** (`content/py-visuals.json`: 14 hand-placed ones, 87 made from three templates, flow / compare / trace; regenerate with `python3 tools/py-visuals/build.py`): a data-driven
 SVG player (boxes, text, arrows; each step sets a few properties and CSS transitions animate it; respects reduced motion). Each explainer
 is also an mp4 in `py/videos/` (`node tools/record-py-videos.js`, needs playwright and ffmpeg) and the page links it for download.
 Three shareable posters (`py/posters/*.png`) are drawn by `node tools/make-py-posters.js`. Order after editing a visual: `record-py-videos`, then `build-py`.
