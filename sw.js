@@ -3,7 +3,7 @@
 // Same-origin files: cache-first with background revalidation (stale-while-revalidate). A launch never waits on
 // the network; the fresh copy is stored for the next launch. Bump CACHE on every deploy so the precache is rebuilt.
 // The QR library CDN: cache-first. The sync / push APIs are never cached: progress must always be live.
-const CACHE = "prep-v24";
+const CACHE = "prep-v25";
 const SHELL = [
   "/", "/index.html",
   "/css/style.css", "/css/skin.css", "/css/platform.css", "/css/lamplight.css", "/css/mascot.css", "/css/friday.css",
@@ -37,6 +37,8 @@ self.addEventListener("fetch", e => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin === location.origin && url.pathname.startsWith("/api/")) return;
+  // the app's own update check and the APK itself must always come from the network: a cached apk.json hides every new build
+  if (url.origin === location.origin && (url.pathname === "/apk.json" || /\.apk$/.test(url.pathname))) return;
 
   if (url.origin === location.origin) {
     e.respondWith(caches.open(CACHE).then(async c => {
