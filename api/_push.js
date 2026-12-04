@@ -19,11 +19,12 @@ function init() {
     process.env.VAPID_PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY);
 }
 
-// { title, body, url, tag } -> { sent, failed, removed }. `only` limits it to one subscription (the test button).
+// { title, body, url, tag, actions?, qid?, kind? } -> { sent, failed, removed }. `only` limits it to one subscription (the test button).
+// `actions` are the buttons on the notification ({ action, title }, at most two): the service worker acts on them without opening the app.
 async function sendPush(msg, only) {
   if (!configured()) return { sent: 0, failed: 0, removed: 0, total: 0, reason: "VAPID keys are not set" };
   init();
-  const payload = JSON.stringify({ title: msg.title, body: msg.body, url: msg.url || "/", tag: msg.tag || "prep" });
+  const payload = JSON.stringify({ title: msg.title, body: msg.body, url: msg.url || "/", tag: msg.tag || "prep", actions: (msg.actions || []).slice(0, 2), qid: msg.qid || "", kind: msg.kind || "" });
   const out = { sent: 0, failed: 0, removed: 0 };
   const list = only ? [{ key: null, sub: only }] : await devices();
   out.total = list.length;        // 0 means no phone is registered: nothing can ever arrive

@@ -280,3 +280,4 @@
 .al-help summary{ cursor:pointer; font-weight:700; min-height:44px; display:flex; align-items:center; }
 .al-help ul{ margin:4px 0 0; padding-left:20px; color:var(--ink-soft); }
 .al-help li{ margin:6px 0; }
+.al-url{ flex:1; min-width:0; padding:10px 12px; border-radius:12px; background:var(--card); border:1px solid var(--rule); font:500 .8rem/1.4 ui-monospace,Menlo,monospace; overflow-x:auto; white-space:nowrap; }

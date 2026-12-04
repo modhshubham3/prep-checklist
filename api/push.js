@@ -3,20 +3,35 @@
 //   POST /api/push { subscription }                -> remember this phone (at most 10)
 //   POST /api/push { unsubscribe: true, endpoint } -> forget it
 //   POST /api/push { test: true, subscription }    -> send a test to THAT phone only
-//   POST /api/push { action: "status" | "settings" | "remove" | "clear-log", subscription, ... }
-//        the Alerts screen. Only a phone that is registered here may read or change anything (its own subscription
-//        endpoint is the key; there is no login). status -> { registered, settings, nextAt, devices[], log[] }.
+//   POST /api/push { action: "status" | "settings" | "remove" | "clear-log" | "snooze" | "unsnooze" | "mark", subscription, ... }
+//        the Alerts screen and the buttons on a notification. Only a phone that is registered here may read or change anything
+//        (its own subscription endpoint is the key; there is no login). status -> { registered, settings, nextAt, tick, devices[], log[] }.
+//        snooze { hours: 1-12 } pauses for a while; unsnooze ends it; mark { qid, v: "haan" | "thoda" | "naa" } marks a question in the
+//        synced progress (the "Aata hai" / "Nahi aata" buttons), by the same newest-wins rule the app uses.
 // There is no login on this site, so nothing here can notify anyone but the phone that asks.
 const crypto = require("crypto");
 const { redis, configured: redisOk } = require("./_redis");
 const { sendPush, configured, devices } = require("./_push");
 const N = require("./_notif");
+const QUESTIONS = require("./_questions.json");
 
 const MAX_DEVICES = 10;
 const key = endpoint => crypto.createHash("sha256").update(String(endpoint)).digest("hex").slice(0, 24);
 const valid = s => s && typeof s.endpoint === "string" && /^https:\/\//.test(s.endpoint) && s.keys && s.keys.p256dh && s.keys.auth;
 
-const ACTIONS = ["status", "settings", "remove", "clear-log"];
+const ACTIONS = ["status", "settings", "remove", "clear-log", "snooze", "unsnooze", "mark"];
+const SYNC_RE = /^[A-Za-z0-9_-]{20,64}$/;
+const parse = v => { try { return v ? JSON.parse(v) : null; } catch (e) { return null; } };
+
+// A mark from a notification button, merged into the record the app syncs: the newer timestamp wins, notes and records are kept.
+async function markInSync(code, qid, v, now) {
+  const rk = "prep:" + code, raw = parse(await redis(["GET", rk])) || {};
+  const isNew = raw && typeof raw.e === "object" && !Array.isArray(raw.e);
+  const rec = isNew ? raw : { e: (raw && typeof raw === "object") ? raw : {}, n: {}, x: {} };       // a bare marks map is the old shape
+  const k = "a:" + qid;
+  if (!rec.e[k] || rec.e[k].t < now) rec.e[k] = { v: v, t: now };
+  await redis(["SET", rk, JSON.stringify(rec)]);
+}
 
 // Everything the Alerts screen shows, and the few things it may change.
 async function control(body, sub, res) {
@@ -24,6 +39,16 @@ async function control(body, sub, res) {
   const me = key(sub.endpoint), have = await devices();
   if (!have.some(d => d.key === me)) return res.status(200).json({ registered: false });   // not a registered phone: nothing to show or change
   if (body.action === "settings") await N.saveSettings(body.settings);
+  if (body.action === "snooze") await N.saveSettings({ snoozeUntil: Date.now() + Math.max(1, Math.min(12, parseInt(body.hours, 10) || 1)) * 3600000 });
+  if (body.action === "unsnooze") await N.saveSettings({ snoozeUntil: 0 });
+  if (body.action === "mark") {
+    const q = QUESTIONS.find(x => x.id === body.qid);
+    if (!q || !["haan", "thoda", "naa"].includes(body.v)) return res.status(400).json({ error: "mark theek nahi hai" });
+    const code = await redis(["GET", "prep_sync"]);
+    if (!code || !SYNC_RE.test(code)) return res.status(200).json({ registered: true, ok: false, nosync: true });   // no sync code: the button opens the card instead
+    await markInSync(code, q.id, body.v, Date.now());
+    return res.status(200).json({ registered: true, ok: true });
+  }
   if (body.action === "clear-log") await N.clearLog();
   if (body.action === "remove") {                       // another phone; this phone turns itself off with { unsubscribe }
     const id = String(body.id || "");
@@ -31,8 +56,9 @@ async function control(body, sub, res) {
   }
   const [settings, meta, log] = [await N.getSettings(), await N.deviceMeta(), await N.readLog(20)];
   const now = Date.now(), left = body.action === "remove" ? await devices() : have;
+  let tick = 0; try { tick = parseInt(await redis(["GET", "tickat"]), 10) || 0; } catch (e) {}      // when the timer last ran (any caller)
   return res.status(200).json({
-    registered: true, settings, now, nextAt: N.nextAt(now, settings), log,
+    registered: true, settings, now, nextAt: N.nextAt(now, settings), tick, log,
     devices: left.map(d => { const m = meta[d.key] || {}; return { id: d.key, label: m.label || N.labelOf(d.sub.endpoint), added: m.added || null, seen: m.seen || null, current: d.key === me }; }),
   });
 }

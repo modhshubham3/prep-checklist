@@ -3,7 +3,7 @@
 // Same-origin files: cache-first with background revalidation (stale-while-revalidate). A launch never waits on
 // the network; the fresh copy is stored for the next launch. Bump CACHE on every deploy so the precache is rebuilt.
 // The QR library CDN: cache-first. The sync / push APIs are never cached: progress must always be live.
-const CACHE = "prep-v20";
+const CACHE = "prep-v21";
 const SHELL = [
   "/", "/index.html",
   "/css/style.css", "/css/skin.css", "/css/platform.css", "/css/lamplight.css", "/css/mascot.css", "/css/friday.css",
@@ -69,7 +69,9 @@ self.addEventListener("push", e => {
   try { d = e.data ? e.data.json() : {}; } catch (x) {}
   e.waitUntil(self.registration.showNotification(d.title || "Prep", {
     body: d.body || "", tag: d.tag || "prep", renotify: true,
-    icon: "/icons/icon-192.png", badge: "/icons/icon-192.png", data: { url: d.url || "/" }
+    icon: "/icons/icon-192.png", badge: "/icons/icon-192.png",
+    actions: Array.isArray(d.actions) ? d.actions.slice(0, 2) : [],           // buttons on the notification, see notificationclick
+    data: { url: d.url || "/", qid: d.qid || "", kind: d.kind || "" }
   }));
 });
 
@@ -87,13 +89,45 @@ self.addEventListener("pushsubscriptionchange", e => {
   })());
 });
 
-self.addEventListener("notificationclick", e => {
-  e.notification.close();
-  const url = (e.notification.data && e.notification.data.url) || "/";
-  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
+// The buttons on a notification work without opening the app. The phone is identified by its own push subscription.
+async function control(body) {
+  try {
+    const sub = await self.registration.pushManager.getSubscription();
+    if (!sub) return null;
+    const r = await fetch("/api/push", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ subscription: sub.toJSON() }, body)) });
+    return await r.json();
+  } catch (x) { return null; }
+}
+// A short confirmation that removes itself, so pressing a button never looks like nothing happened.
+function ack(title, body) {
+  return self.registration.showNotification(title, { body: body, tag: "prep-ack", silent: true, icon: "/icons/icon-192.png", badge: "/icons/icon-192.png" })
+    .then(() => new Promise(r => setTimeout(r, 3500)))
+    .then(() => self.registration.getNotifications({ tag: "prep-ack" }))
+    .then(list => list.forEach(n => n.close()));
+}
+function openApp(url) {
+  return self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
     for (const c of list) {
       if ("focus" in c) { c.postMessage({ open: url }); return c.focus(); }
     }
     return self.clients.openWindow(url);
-  }));
+  });
+}
+
+self.addEventListener("notificationclick", e => {
+  const d = e.notification.data || {}, url = d.url || "/";
+  e.notification.close();
+  // "Aata hai" / "Nahi aata": mark the question in the synced progress. With no sync code (or no network) the card opens instead, to mark it there.
+  if (e.action === "haan" || e.action === "naa") {
+    e.waitUntil(control({ action: "mark", qid: d.qid, v: e.action }).then(r => {
+      if (r && r.ok) return ack(e.action === "haan" ? "Aata hai: noted" : "Nahi aata: noted", e.action === "haan" ? "Ye sawaal ab kam aayega." : "Ye sawaal jaldi dobara aayega.");
+      return openApp(url);
+    }));
+    return;
+  }
+  if (e.action === "snooze") {
+    e.waitUntil(control({ action: "snooze", hours: 1 }).then(r => (r && r.registered) ? ack("1 ghante ke liye chup", "Alerts screen se pehle bhi chalu kar sakte ho.") : null));
+    return;
+  }
+  e.waitUntil(openApp(url));
 });

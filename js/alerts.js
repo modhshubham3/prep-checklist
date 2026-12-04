@@ -4,7 +4,8 @@
    3. Controls: pause, how often, quiz cadence, quiet hours (saved on the server, so the hourly sender obeys them)
    4. This phone: test / turn off, and the other phones (remove)
    5. History of the last sends, and a short "not arriving?" checklist
-   Data: POST /api/push { action: "status" | "settings" | "remove" | "clear-log" } (api/push.js). Subscription code: js/push-client.js. */
+   Also: a "Server ka timer" card (is the timer that triggers the sends alive, and how to make it reliable), and "abhi ke liye chup" buttons.
+   Data: POST /api/push { action: "status" | "settings" | "remove" | "clear-log" | "snooze" | "unsnooze" } (api/push.js). Subscription code: js/push-client.js. */
 (() => {
   const { el, btn } = P;
   const PP = () => window.prepPush;
@@ -46,6 +47,7 @@
     if(!c.sub) return { level: "warn", title: "Is device par notification band hai", detail: "ON karne ke baad app band ho tab bhi sawaal aayenge.", action: "enable" };
     if(!c.data || !c.data.registered) return { level: "bad", title: "Server is phone ko pehchaan nahi raha", detail: "Dobara jodne ki koshish ki par nahi hua. Neeche se band karke phir ON karo.", action: "reset" };
     if(!c.data.settings.on) return { level: "warn", title: "Notification pause hain", detail: "Chalu karne ke liye neeche wala button dabao.", action: "resume" };
+    if(c.data.settings.snoozeUntil > c.data.now) return { level: "warn", title: "Thodi der ke liye chup hain", detail: "Chup hai " + when(c.data.settings.snoozeUntil) + " tak. Phir apne aap shuru.", action: "unsnooze" };
     return { level: "ok", title: "Notification chal rahi hain", detail: (c.healed ? "Phone server par dobara jod diya gaya. " : "") + "Agli: " + when(c.data.nextAt) + "." };
   }
 
@@ -76,6 +78,7 @@
       enable: () => act("Notification ON karo", "pbtn", () => pp.enable(), "ON ho gaya"),
       reload: () => act("Dobara check karo", "pbtn", async () => {}),
       resume: () => act("Chalu karo", "pbtn", () => pp.control(c.sub, { action: "settings", settings: { on: true } }), "Chalu"),
+      unsnooze: () => act("Abhi chalu karo", "pbtn", () => pp.control(c.sub, { action: "unsnooze" }), "Chalu"),
       reset: () => act("Band karke phir ON karo", "pbtn", async () => { await pp.disable(); await pp.enable(); }, "Dobara ON ho gaya"),
     }[d.action];
     if(fix) card.appendChild(fix());
@@ -88,12 +91,19 @@
     [["Devices", String(data.devices.length)], ["Last bheji", lastOk ? ago(lastOk.t) : "abhi tak nahi"], ["Agli", data.settings.on ? when(data.nextAt) : "Pause"]]
       .forEach(([l, v]) => { const x = el("div"); x.append(el("b", null, v), el("span", null, l)); g.appendChild(x); });
     body.appendChild(g);
+    body.appendChild(timerBox(data.tick, data.now));
 
     /* 3. controls: every change is saved on the server at once */
     const s = data.settings, save = patch => pp.control(c.sub, { action: "settings", settings: patch }).then(() => { P.toast("Save ho gaya"); reload(); }).catch(() => P.toast("Save nahi hua", 4000));
     const ctl = el("div", "pbox"); ctl.appendChild(el("h3", null, "Control"));
     const row = (label, node, hint) => { const r = el("div", "al-row"); const t = el("div", "al-lab"); t.appendChild(el("span", null, label)); if(hint) t.appendChild(el("small", null, hint)); r.append(t, node); ctl.appendChild(r); };
     row("Notification", btn(s.on ? "Pause karo" : "Chalu karo", "pbtn ghost", () => save({ on: !s.on })), s.on ? "Abhi chalu hain" : "Abhi pause hain");
+    // its own block: the three buttons sit on one line under the label instead of squeezing beside it
+    const snzRow = el("div", "al-row"), snzLab = el("div", "al-lab"), snz = el("div", "al-acts");
+    snzRow.style.cssText = "flex-direction:column;align-items:stretch;gap:6px"; snz.style.margin = "0";
+    snzLab.append(el("span", null, "Abhi ke liye chup"), el("small", null, "Notification ke \u201c1 ghanta chup\u201d button jaisa"));
+    [1, 3, 6].forEach(h => snz.appendChild(act(h + " ghante", "pbtn ghost", () => pp.control(c.sub, { action: "snooze", hours: h }), h + " ghante chup")));
+    snzRow.append(snzLab, snz); ctl.appendChild(snzRow);
     row("Sawaal kab", select(EVERY, s.every, v => save({ every: v }), "Kitni der mein"), "Clock ke ghanton par (jaise 12 PM, 6 PM). Chup ghante chhod diye jaate hain");
     row("Quiz kab", select(QUIZ, s.quizEvery, v => save({ quizEvery: v }), "Quiz kitni der mein"), "Sirf us ghante jab notification ka time ho");
     row("Chup raho se", select(HOURS, s.quietFrom, v => save({ quietFrom: v }), "Chup hone ka time"));
@@ -131,10 +141,30 @@
     body.appendChild(help());
   }
 
+  /* The timer that triggers every send. GitHub's scheduler runs a few times a day, so the reliable one is an outside pinger on /api/cron?tick=1. */
+  function timerBox(tick, now) {
+    const age = tick ? now - tick : Infinity, level = !tick ? "bad" : age <= 20 * 60000 ? "ok" : age <= 3 * 3600000 ? "warn" : "bad";
+    const url = location.origin + "/api/cron?tick=1";
+    const line = !tick ? "Server ka timer ek baar bhi chalta nahi dikha." : level === "ok" ? "Timer theek chal raha hai (" + ago(tick) + " chala)." : "Timer dheema hai (" + ago(tick) + " chala): kuch notification chhoot sakti hain.";
+    const card = el("div", "pbox al-status al-" + level), head = el("div", "al-head");
+    head.append(el("span", "al-dot"), el("strong", null, "Server ka timer")); card.append(head, el("p", "al-detail", line));
+    const d = el("details", "al-help"); d.open = level !== "ok";
+    d.appendChild(el("summary", null, "Timer pakka karo (3 minute, ek baar)"));
+    d.appendChild(el("p", "al-detail", "Notification tabhi aati hai jab server ka timer chalta hai. GitHub ka timer din me kuch hi baar chalta hai (har 10 minute likha ho tab bhi), isliye kai ghante ki notification chhoot jaati hain. Koi bhi free pinger neeche ka link har 10 minute kholega to server khud dekhega ab kya bhejna hai, aur ek ghante me ek hi baar bhejega."));
+    const row = el("div", "al-row"), code = el("code", "al-url", url), copy = btn("Copy", "pbtn ghost");
+    copy.addEventListener("click", async () => { try{ await navigator.clipboard.writeText(url); P.toast("Copy ho gaya"); }catch(e){ P.toast("Copy nahi hua, haath se chuno", 4000); } });
+    row.append(code, copy); d.appendChild(row);
+    const ul = el("ul");
+    ["Aasan: cron-job.org ya UptimeRobot par free account, naya job, ye link, har 10 minute.",
+     "Ya Google se: script.google.com par naya project, function tick() { UrlFetchApp.fetch(\"" + url + "\"); }, phir Triggers me tick ko \u201cEvery 10 minutes\u201d par lagao."].forEach(t => ul.appendChild(el("li", null, t)));
+    d.appendChild(ul); card.appendChild(d); return card;
+  }
+
   function help() {
     const d = el("details", "pbox al-help"); d.appendChild(el("summary", null, "Notification nahi aa rahi? Ye dekho"));
     const ul = el("ul");
-    ["Installed app se kholo: iPhone par Safari tab se nahi chalti, Share → Add to Home Screen zaroori hai (iOS 16.4+).",
+    ["Upar 'Server ka timer' laal ya peela hai? Notification isi wajah se kam aati hain: wahan likha timer pakka karo.",
+     "Installed app se kholo: iPhone par Safari tab se nahi chalti, Share → Add to Home Screen zaroori hai (iOS 16.4+).",
      "Phone Settings mein is app/browser ki notification Allow honi chahiye aur Do Not Disturb band.",
      "Android par battery saver ya 'app sleep' notifications rok sakta hai: is app ko 'Unrestricted' karo.",
      "Chup ghante (upar Control mein) ke dauran kuch nahi aata, aur 'Pause' mein bhi nahi.",

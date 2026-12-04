@@ -28,6 +28,18 @@ the other phones (remove) and a history of the last sends.
 | Bell, deep links | `js/notify.js` | bell opens the screen; `/?q=` and `/?quiz=` links; re-registers this phone on every open |
 | Service worker | `sw.js` | shows the push, opens the tapped card, re-subscribes on `pushsubscriptionchange` |
 
+**Buttons on the notification** (they work without opening the app): a question has *Aata hai* / *Nahi aata*, which mark it in the
+synced progress (`api/push.js` action `mark`, merged into `prep:<sync>` by the app's own newest-timestamp-wins rule, notes and records
+kept; with no sync code the button opens the card instead). A quiz has *Quiz kholo* / *1 ghanta chup*. The Alerts screen has the same
+pause ("Abhi ke liye chup": 1, 3 or 6 hours; `snoozeUntil` in `notif_settings`).
+
+**The timer is the weak point.** GitHub Actions' `schedule` is best-effort: the old hourly one ran only about 2 to 3 times a day (5 to 12 hour
+gaps in the workflow's own run list), and every hour it misses is a notification lost. The 10-minute schedule is newer and may do better; the
+Alerts screen shows when the timer last ran, so you can see. To not depend on it, the real timer should be an outside pinger on `https://<your-site>/api/cron?tick=1` every 10 minutes: cron-job.org, UptimeRobot, or a Google Apps
+Script trigger. That URL needs no secret. A tick only asks "send what is due": it can never force or pick a kind (that needs the secret), the
+once-per-IST-hour claim stops a second send in the same hour, and at most one real run happens per 45 seconds. The Alerts screen has a
+**Server ka timer** card: when the timer last ran (`tickat`), green / amber / red, and the link with the steps. Keep the GitHub workflow as a backup.
+
 `node tools/check-notif.js` checks the server logic with a fake Redis and fake web-push (no keys or phone needed).
 Env: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, Redis (see above), `CRON_SECRET`; `QUIET_FROM` / `QUIET_TO` only set the
 starting quiet hours. Repo secrets for the workflow: `APP_URL`, `CRON_SECRET`.
